@@ -12,7 +12,7 @@ function signInCard(note){
     <button type="button" class="eb primary big" id="go">Sign in with Google</button>
     <p class="gate-small">Use your goalkeep.net or goalkeep.org account.</p>`);
   document.getElementById('go').addEventListener('click', () => sb.auth.signInWithOAuth({
-    provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } }));
+    provider: 'google', options: { redirectTo: location.origin, queryParams: { prompt: 'select_account' } } }));
 }
 async function signOut(){ await sb.auth.signOut(); location.hash = ''; location.reload(); }
 
