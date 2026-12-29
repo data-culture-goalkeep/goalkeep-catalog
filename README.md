@@ -1,0 +1,51 @@
+# Goalkeep catalog
+
+The catalog of Goalkeep's past projects and BD opportunities, for staff to look up, review and edit.
+It is a single static page on Vercel. It holds no catalog data itself: after Google sign-in it reads everything from the
+`knowledge` schema of the Goalkeep WM Supabase project.
+
+## Who can use it
+
+Anyone who signs in with Google using a **goalkeep.net** or **goalkeep.org** account can view and edit.
+The rule lives in the database (`knowledge_private.is_editor()`), so the page can't bypass it. Other Google accounts,
+email-and-password sign-ins and anonymous visitors see nothing.
+
+## What can be edited
+
+| Projects | Opportunities |
+|---|---|
+| What we did, About the client | What they needed, What Goalkeep proposed |
+| How the project went (all five parts) | How it went (the dated history behind the timeline) |
+| Tags: domains, type of work, methods, tools, who it served | Tags: domains, type of work, who it served, geography |
+| Deliverables (title, Drive link or web address, file type) | Outputs proposed, proposal files |
+| Outcome | |
+| Mark as reviewed | Mark as reviewed |
+
+Edits save straight to the database. Every change is written to `knowledge.edit_log` with the field, the old and new
+value, who made it and when, and each record's **Edit history** can restore an earlier version. Nothing can be deleted
+from the page. If two people edit the same record at once, the second save is refused and the latest version shown,
+so nobody overwrites someone else's change without seeing it.
+
+"Mark as reviewed" sets `review_status = 'approved'`; the database stamps `reviewed_by` and `reviewed_at` from the
+signed-in account.
+
+## How it's put together
+
+- `index.html` is generated. Its parts are in `src/`: `catalog_template.html` (the catalog views), `hist.js` and
+  `hist.css` (project history layout), `parse.js` (opportunity timeline), `edit.js` and `edit.css` (editing),
+  `loader.js` (sign-in and data loading).
+- Read-only parts of the page (IDS entity records and links, labels, Slack channel names, PM names, project types)
+  come from `knowledge.catalog_snapshot`, rebuilt when the catalog is re-cataloged. Every editable field is read live.
+- `supabase/migrations/` has the database changes for sign-in, access rules, the review stamp and the change log.
+
+## Setup checklist
+
+1. Supabase > Project Settings > Data API: add `knowledge` to **Exposed schemas**.
+2. Supabase > Authentication > URL Configuration: add the site's address (and `https://*-team-2955.vercel.app/**` for
+   previews) to **Redirect URLs**.
+3. Google sign-in is already enabled for the project (shared with the IDS prototype).
+
+## Deploying
+
+Vercel project `goalkeep-catalog` deploys `main` automatically. No build step; no environment variables (the
+Supabase URL and publishable key in the page are public by design; access is enforced in the database).

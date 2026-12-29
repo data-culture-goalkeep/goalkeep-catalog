@@ -1,0 +1,52 @@
+/* ---------- sign-in gate ---------- */
+.gate{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:24px}
+.gate-card{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-pane);padding:32px 30px;max-width:420px;width:100%}
+.gate-card h1{font-size:24px;letter-spacing:-.015em;margin:0 0 10px}
+.gate-card p{margin:0 0 18px;color:var(--slate)}
+.gate-note{background:var(--rose-tint);color:var(--rose);padding:8px 10px;border-radius:8px}
+.gate-small{font-size:13px;margin:14px 0 0!important}
+.gate-load{margin:0!important}
+.who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--slate)}
+/* ---------- buttons ---------- */
+.eb{border:1px solid var(--rule);background:var(--sheet);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px;font-weight:550}
+.eb:hover{border-color:var(--slate)}
+.eb.primary{background:var(--sage);border-color:var(--sage);color:var(--sheet)}
+.eb.primary:hover{filter:brightness(1.08)}
+.eb.quiet{background:transparent}
+.eb.small{padding:2px 9px;font-size:12.5px;font-weight:500}
+.eb.big{padding:10px 18px;font-size:15px;width:100%}
+.eb:disabled{opacity:.6;cursor:default}
+/* ---------- edit affordances ---------- */
+h2.eh{display:flex;align-items:center;gap:10px}
+h2.eh .eb{opacity:.75}
+[data-edit]:hover h2.eh .eb,h2.eh .eb:focus-visible{opacity:1}
+.revbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--mari-tint);color:var(--mari-ink);border-radius:10px;padding:8px 10px 8px 14px;margin:0 0 18px;font-size:14px;font-weight:550}
+.revbar.ok{background:var(--sage-tint);color:var(--sage)}
+select.mini{margin-inline-start:8px;font-size:12.5px;padding:1px 4px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet)}
+/* ---------- forms ---------- */
+.editing{background:var(--sheet);border:1px solid var(--focus);border-radius:var(--r-pane);padding:16px 18px}
+.eform{display:grid;gap:14px}
+.ef{display:grid;gap:5px;border:0;margin:0;padding:0;min-width:0}
+.ef>span,.ef>legend{font-size:13px;font-weight:600;color:var(--slate);padding:0;margin-bottom:5px}
+.ef textarea,.ef input,.erow input,.erow select{width:100%;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;background:var(--paper);font-size:15px;line-height:1.5}
+.ef textarea{resize:vertical;font-family:var(--ui)}
+.ehint{font-size:13px;color:var(--slate);margin:0}
+.tagpick .chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip.pick{cursor:pointer;border:1px solid var(--rule);background:transparent}
+.chip.pick[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:var(--sheet)}
+.erows{display:grid;gap:8px}
+.erow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.8fr) auto;gap:6px;align-items:center}
+.erow.two{grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) auto}
+.eactions{display:flex;gap:8px;position:sticky;bottom:0;background:var(--sheet);padding:8px 0 2px}
+@media (max-width:700px){.erow,.erow.two{grid-template-columns:1fr;padding-bottom:10px;border-bottom:1px solid var(--rule)}}
+/* ---------- history ---------- */
+.elog{margin-top:28px}
+.loglist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.loglist li{border-inline-start:2px solid var(--rule);padding-inline-start:12px}
+.lh{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}.lh span{color:var(--slate)}
+.lv{margin:4px 0;font-size:14px;line-height:1.45}.was{color:var(--slate)}
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(560px,90vw);transition:.2s;z-index:50}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:var(--rose);color:#fff}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}

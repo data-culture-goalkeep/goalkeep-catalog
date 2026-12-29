@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goalkeep catalog</title>
+<style>
+@font-face{font-family:'Bricolage';src:url(/fonts/bricolage.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Source Serif';src:url(/fonts/serif-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Source Serif';src:url(/fonts/serif-400-italic.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'Source Serif';src:url(/fonts/serif-600.woff2) format('woff2');font-weight:600;font-display:swap}
+:root{
+  --paper:#F2F4F1; --sheet:#FFFFFF; --sunk:#E7EBE6; --ink:#1C2340; --slate:#586079; --rule:#D5DBD4;
+  --sage:#2F6B5B; --sage-tint:#E1ECE7; --mari:#C98A12; --mari-ink:#7E5600; --mari-tint:#F6EBD3;
+  --rose:#A8414F; --rose-tint:#F4E1E3; --indigo-tint:#E3E6F1; --focus:#2F5BD3;
+  --ui:'Bricolage',ui-sans-serif,system-ui,sans-serif; --prose:'Source Serif',Georgia,serif;
+  --r-pane:14px; --r-chip:6px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#12172A; --sheet:#1A2036; --sunk:#232A44; --ink:#E7EAF3; --slate:#A3ABC2; --rule:#323A57;
+  --sage:#6FBFA8; --sage-tint:#1F3A35; --mari:#E2A93A; --mari-ink:#F0C46E; --mari-tint:#3A2F17;
+  --rose:#E48795; --rose-tint:#40222A; --indigo-tint:#262E4C; --focus:#8EA9FF; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.45 var(--ui);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- top bar ---------- */
+.bar{display:flex;align-items:center;gap:28px;padding:14px 28px;border-bottom:1px solid var(--rule);background:var(--paper);position:sticky;top:0;z-index:5}
+.brand{font-weight:700;font-size:19px;letter-spacing:-.01em;white-space:nowrap}
+.brand span{font-weight:400;color:var(--slate)}
+.views{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:999px}
+.views a{text-decoration:none;padding:7px 16px;border-radius:999px;font-weight:550;font-size:14.5px;color:var(--slate);white-space:nowrap}
+.views a[aria-current=page]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 0 var(--rule)}
+.views a:hover{color:var(--ink)}
+.stamp{margin-left:auto;color:var(--slate);font-size:13px;white-space:nowrap}
+
+/* ---------- split layout ---------- */
+.split{display:grid;grid-template-columns:minmax(300px,380px) 1fr;height:calc(100vh - 63px)}
+.rail{border-right:1px solid var(--rule);display:flex;flex-direction:column;min-height:0}
+.rail-head{padding:18px 20px 12px;display:grid;gap:10px;border-bottom:1px solid var(--rule)}
+.search{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23586079' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") 12px 50% no-repeat}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--sheet)}
+.seg button{border:0;background:none;padding:6px 10px;font-size:13.5px;cursor:pointer;color:var(--slate)}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+select.pick{border:1px solid var(--rule);border-radius:8px;background:var(--sheet);padding:6px 8px;font-size:13.5px;max-width:100%}
+.count{font-size:13px;color:var(--slate)}
+.list{overflow:auto;flex:1;padding:6px 10px 24px}
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:10px;cursor:pointer}
+.item:hover{background:var(--sunk)}
+.item[aria-selected=true]{background:var(--sheet);box-shadow:inset 3px 0 0 var(--accent,var(--ink)),0 1px 0 var(--rule)}
+.item .who{font-weight:600;font-size:14.5px;line-height:1.3}
+.item .what{grid-column:1;color:var(--slate);font-size:13.5px;line-height:1.35}
+.item .side{grid-row:1/span 2;grid-column:2;display:grid;justify-items:end;align-content:start;gap:4px;font-size:12.5px;color:var(--slate)}
+.empty{padding:28px 14px;color:var(--slate);font-size:14px}
+
+.pane{overflow:auto;min-height:0}
+.back{display:none}
+
+/* ---------- status pills, chips ---------- */
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--indigo-tint);color:var(--ink)}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.75}
+.pill.won,.pill.completed{background:var(--sage-tint);color:var(--sage)}
+.pill.lost,.pill.discontinued{background:var(--rose-tint);color:var(--rose)}
+.pill.active,.pill.ongoing{background:var(--mari-tint);color:var(--mari-ink)}
+.pill.partially_delivered{background:var(--indigo-tint);color:var(--slate)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:3px 9px;border-radius:var(--r-chip);background:var(--sunk);color:var(--ink);text-decoration:none}
+a.chip:hover,button.chip:hover{background:var(--indigo-tint)}
+button.chip{border:0;cursor:pointer}
+
+/* ---------- dossier ---------- */
+.dossier{max-width:1240px;padding:30px 40px 64px}
+.d-client{font-size:15px;color:var(--slate);font-weight:500}
+.d-title{font-size:clamp(26px,2.6vw,36px);line-height:1.12;letter-spacing:-.018em;font-weight:680;margin:4px 0 20px;max-width:30ch}
+.facts{display:flex;flex-wrap:wrap;gap:12px 36px;margin:0 0 30px;padding:0}
+.facts div{display:grid;gap:2px}
+.facts dt{font-size:12.5px;color:var(--slate)}
+.facts dd{margin:0;font-weight:600;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);gap:44px;align-items:start}
+.sect{margin:0 0 30px}
+.hist-sect{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-pane);padding:20px 22px 8px}
+.hist-sect>h2{margin-bottom:4px}
+.hist-meta{font-size:13px;color:var(--slate);margin:0 0 18px}
+.hist-meta .draft.ok{background:var(--sage-tint);color:var(--sage)}
+.hist-meta .draft{display:inline-block;background:var(--mari-tint);color:var(--mari-ink);border-radius:var(--r-chip);padding:1px 7px;margin-inline-end:6px;font-weight:600;font-size:12px}
+.hist-h{font-size:14px;font-weight:650;margin:0 0 8px;color:var(--sage)}
+.hblock{padding:14px 0 16px;border-top:1px solid var(--rule)}
+.hblock:first-of-type{border-top:0;padding-top:0}
+.ms{list-style:none;margin:0;padding:0}
+.ms li{display:grid;grid-template-columns:7.2em 14px minmax(0,1fr);column-gap:10px;position:relative;padding-bottom:12px}
+.ms li::before{content:'';position:absolute;left:calc(7.2em + 16px);top:14px;bottom:-2px;width:2px;background:var(--rule)}
+.ms li:last-child::before{display:none}
+.ms .when{font-size:13px;font-weight:600;text-align:end;line-height:1.35;padding-top:2px;color:var(--ink)}
+.ms .when small{display:block;font-weight:400;color:var(--slate);font-size:12px}
+.ms .pin{width:10px;height:10px;border-radius:50%;background:var(--sage);margin:6px 0 0 2px;position:relative;z-index:1;box-shadow:0 0 0 3px var(--sheet)}
+.ms li.nodate .pin{background:var(--sheet);border:2px solid var(--rule);width:8px;height:8px;margin:7px 0 0 3px}
+.ms p,.hpts li,.hone{font-size:15px;line-height:1.55;margin:0;max-width:64ch}
+.hpts{margin:0;padding-inline-start:18px;display:grid;gap:6px}
+.hpts li::marker{color:var(--sage)}
+.hone.none{color:var(--slate);font-style:italic}
+.hist-sect b.num{font-weight:650}
+@media (max-width:560px){.hist-sect{padding:16px 14px 4px}.ms li{grid-template-columns:5.4em 12px minmax(0,1fr);column-gap:8px}.ms li::before{left:calc(5.4em + 13px)}}.chip.hist{background:var(--sage-tint);color:var(--sage);margin-inline-end:6px}
+.sect h2{font-size:16px;font-weight:650;margin:0 0 10px;letter-spacing:-.005em}
+.prose{font-family:var(--prose);font-size:16.5px;line-height:1.6;max-width:68ch;margin:0}
+.prose+.prose{margin-top:10px}
+.quiet{color:var(--slate)}
+.outputs{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:72ch}
+.outputs li{display:grid;grid-template-columns:auto 1fr;gap:0 12px}
+.outputs .kind{grid-row:1/span 2;align-self:start;font-size:12px;color:var(--mari-ink);background:var(--mari-tint);padding:2px 8px;border-radius:var(--r-chip);margin-top:2px;white-space:nowrap}
+.outputs b{font-weight:600}
+.outputs span.n{font-family:var(--prose);color:var(--slate);font-size:15px}
+.tagrows{display:grid;grid-template-columns:max-content 1fr;gap:10px 18px;align-items:baseline;margin:0}
+.tagrows dt{font-size:13px;color:var(--slate)}
+.tagrows dd{margin:0}
+.links{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.links a{text-decoration-color:var(--rule);text-underline-offset:3px}
+.links a:hover{text-decoration-color:currentColor}
+.links small{color:var(--slate);margin-left:6px}
+details.more summary{cursor:pointer;color:var(--slate);font-size:14px}
+details.more[open] summary{margin-bottom:8px}
+.match{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:10px 0;border-top:1px solid var(--rule)}
+.match:first-child{border-top:0}
+.match .mt{font-size:12px;padding:2px 8px;border-radius:var(--r-chip);align-self:start;white-space:nowrap;background:var(--sunk);color:var(--slate)}
+.match .mt.originated{background:var(--sage-tint);color:var(--sage)}
+.match .mt.showcase{background:var(--indigo-tint);color:var(--ink)}
+.match a{font-weight:600;text-decoration:none}
+.match a:hover{text-decoration:underline}
+.match small{grid-column:2;color:var(--slate);font-size:13px}
+
+/* ---------- the timeline ---------- */
+.journey{background:var(--sheet);border-radius:var(--r-pane);padding:22px 22px 18px;box-shadow:0 0 0 1px var(--rule)}
+.journey h2{margin:0 0 4px;font-size:16px;font-weight:650}
+.jsub{font-size:13px;color:var(--slate);margin:0 0 14px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 16px;font-size:12.5px;color:var(--slate)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:11px;height:11px;border-radius:50%;flex:none;background:var(--k);box-shadow:0 0 0 3px var(--sheet)}
+.dot.approx{background:var(--sheet);border:2px solid var(--k)}
+.k-contact{--k:var(--slate)} .k-proposal{--k:var(--mari)} .k-money{--k:#6B57B5} .k-delivery{--k:#2F7FA8} .k-won{--k:var(--sage)} .k-lost{--k:var(--rose)} .k-note{--k:var(--rule)}
+@media (prefers-color-scheme:dark){.k-money{--k:#A898E8}.k-delivery{--k:#6BB7DD}}
+.lead{font-family:var(--prose);font-size:15px;color:var(--slate);margin:0 0 14px;font-style:italic}
+.tl{position:relative;margin:0;padding:0;list-style:none}
+.tl::before{content:"";position:absolute;left:83px;top:6px;bottom:6px;width:2px;background:var(--sunk);border-radius:2px}
+.yr{position:relative;display:grid;grid-template-columns:70px 28px 1fr;align-items:center;margin:4px 0 8px}
+.yr b{grid-column:1;font-size:13px;font-weight:700;text-align:right}
+.yr i{grid-column:3;height:1px;background:var(--rule)}
+.ev{position:relative;display:grid;grid-template-columns:70px 28px 1fr;align-items:start}
+.ev .when{text-align:right;font-size:13px;color:var(--ink);font-weight:550;padding-top:1px;line-height:1.35}
+.ev .when small{display:block;font-weight:400;color:var(--slate);font-size:12px}
+.ev .dot{justify-self:center;margin-top:5px;position:relative;z-index:1}
+.ev .txt{font-family:var(--prose);font-size:15px;line-height:1.5;padding-bottom:2px}
+.ev .txt::first-letter{text-transform:uppercase}
+.gap{display:grid;grid-template-columns:70px 28px 1fr;align-items:center}
+.gap .gtxt{grid-column:3;font-size:12.5px;color:var(--slate);font-style:italic;font-family:var(--prose)}
+.gapline{grid-column:2;justify-self:center;width:2px;height:100%;background:repeating-linear-gradient(var(--slate) 0 3px,transparent 3px 7px);opacity:.55}
+.wmsnote{margin:16px 0 0;font-size:13px;color:var(--slate);border-top:1px solid var(--rule);padding-top:12px}
+
+/* ---------- entity map ---------- */
+.erd{background:var(--sheet);border-radius:var(--r-pane);box-shadow:0 0 0 1px var(--rule);padding:18px 20px 14px;margin:0 0 26px}
+.erd-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:0 0 4px}
+.erd-head h2{margin:0;font-size:20px;letter-spacing:-.01em}
+.erd-head p{margin:0;font-size:13.5px;color:var(--slate);max-width:72ch}
+.erd-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--slate);margin:8px 0 6px}
+.erd-key span{display:inline-flex;align-items:center;gap:6px}
+.erd-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.erd-scroll svg{display:block;width:100%;min-width:900px;height:auto;font-family:var(--ui)}
+.erd-key svg{color:var(--slate);flex:none}
+.erd .clu rect{fill:var(--paper);stroke:var(--rule)}
+.erd .clu.hub rect{stroke:var(--sage);stroke-width:2}
+.erd .clu text{fill:var(--slate);font-size:12.5px;font-weight:600}
+.erd .edge{fill:none;stroke:var(--slate);stroke-linecap:round;opacity:.32;transition:opacity .15s,stroke .15s}
+.erd .edge.unseen{stroke-dasharray:4 5;opacity:.3}
+.erd .node{cursor:pointer}
+.erd .node rect{fill:var(--sheet);stroke:var(--rule);stroke-width:1.2;transition:stroke .15s,fill .15s}
+.erd .node text{fill:var(--ink);font-size:13px;font-weight:600;pointer-events:none}
+.erd .node:hover rect,.erd .node:focus-visible rect{stroke:var(--ink)}
+.erd .node:focus{outline:none}
+.erd .mk{stroke:var(--slate);fill:none;stroke-width:1.4}
+.erd.focus .edge{opacity:.08}
+.erd.focus .edge.on{opacity:1;stroke:var(--sage)}
+.erd.focus .edge.on.unseen{opacity:.8}
+.erd.focus .node{opacity:.35}
+.erd.focus .node.on,.erd.focus .node.me{opacity:1}
+.erd .node.me rect{fill:var(--sage-tint);stroke:var(--sage);stroke-width:2}
+.erd-links{margin:10px 0 0;min-height:48px;font-size:14px}
+.erd-links h3{font-size:15px;margin:0 0 6px}
+.erd-links ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 24px}
+.erd-links li{padding:3px 0}
+.erd-links .n{color:var(--slate);font-size:13px}
+.erd-links button.go{border:0;background:none;padding:0;color:var(--sage);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.emap{padding:26px 28px 60px}
+.emap-intro{max-width:70ch;margin:0 0 18px;font-size:15px}
+.emap-note{margin:0 0 6px;font-size:13.5px;color:var(--slate);max-width:72ch}
+.emap-sub{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--slate);margin:0 0 20px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sw.pre{background:var(--slate)} .sw.built{background:var(--sage)} .sw.prop{background:var(--mari)}
+.modules{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.module{background:var(--sheet);border-radius:var(--r-pane);padding:16px 16px 10px;box-shadow:0 0 0 1px var(--rule)}
+.module h2{font-size:16px;margin:0 0 2px;font-weight:650}
+.module p{margin:0 0 10px;font-size:13px;color:var(--slate)}
+.module.hub{box-shadow:0 0 0 2px var(--sage)}
+.etype{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;border:0;background:none;text-align:left;padding:8px 8px;border-radius:8px;cursor:pointer}
+.etype:hover{background:var(--sunk)}
+.etype[aria-selected=true]{background:var(--indigo-tint)}
+.etype .lbl{font-weight:600;font-size:14.5px}
+.etype .num{font-size:13px;color:var(--slate)}
+.bars{grid-column:1/-1;display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--sunk)}
+.bars i{display:block;height:100%}
+.bars .pre{background:var(--slate)} .bars .built{background:var(--sage)} .bars .prop{background:var(--mari)}
+.proposed{margin-top:22px;padding:14px 16px;border:1.5px dashed var(--rule);border-radius:var(--r-pane);font-size:14px;max-width:80ch}
+.ent-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,1fr);gap:24px;align-items:start}
+.edetail{position:sticky;top:16px;background:var(--sheet);border-radius:var(--r-pane);box-shadow:0 0 0 1px var(--rule);padding:20px 22px;max-height:calc(100vh - 110px);overflow:auto}
+.edetail h2{margin:0 0 2px;font-size:22px;letter-spacing:-.01em}
+.erec{padding:12px 0;border-top:1px solid var(--rule)}
+.erec:first-of-type{border-top:0}
+.erec .proj{font-size:13px;color:var(--slate)}
+.erec .proj a{color:var(--slate)}
+.erec b{display:block;font-size:15px;margin:2px 0}
+.erec p{margin:2px 0 6px;font-family:var(--prose);font-size:15px;line-height:1.5}
+.erec .grain{font-size:13px;color:var(--slate);margin-bottom:6px}
+.src{font-size:12px;padding:1px 7px;border-radius:var(--r-chip);margin-left:6px;vertical-align:1px}
+.src.pre_existing{background:var(--indigo-tint);color:var(--slate)} .src.built{background:var(--sage-tint);color:var(--sage)} .src.proposed{background:var(--mari-tint);color:var(--mari-ink)}
+.keys{display:flex;flex-wrap:wrap;gap:4px}
+.keys span{font-size:12px;padding:1px 7px;border-radius:4px;background:var(--sunk)}
+.rgroups{display:grid;gap:14px}.rgroup{display:grid;gap:6px;justify-items:start}.recs-for-proj{list-style:none;padding:0 0 0 2px;margin:0;display:grid;gap:4px;font-size:14.5px}
+.recs-for-proj button{border:0;background:none;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+
+/* ---------- small screens ---------- */
+@media (max-width:1100px){.cols{grid-template-columns:1fr}.ent-split{grid-template-columns:1fr}.edetail{position:static;max-height:none}}
+@media (max-width:820px){
+  .bar{flex-wrap:wrap;gap:10px 16px;padding:12px 16px}
+  .stamp{display:none}
+  .views{width:100%;overflow-x:auto}
+  .split{grid-template-columns:1fr;height:auto}
+  .rail{border-right:0}
+  .list{max-height:none}
+  .split.has-sel .rail{display:none}
+  .split:not(.has-sel) .pane{display:none}
+  .back{display:inline-flex;margin:16px 16px 0;border:1px solid var(--rule);background:var(--sheet);border-radius:8px;padding:6px 12px;cursor:pointer}
+  .dossier{padding:18px 18px 48px}
+  .emap{padding:18px 16px 48px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .tl.reveal .ev,.tl.reveal .gap,.tl.reveal .yr{animation:rise .38s ease-out both;animation-delay:calc(var(--i) * 28ms)}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+/* ---------- sign-in gate ---------- */
+.gate{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:24px}
+.gate-card{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-pane);padding:32px 30px;max-width:420px;width:100%}
+.gate-card h1{font-size:24px;letter-spacing:-.015em;margin:0 0 10px}
+.gate-card p{margin:0 0 18px;color:var(--slate)}
+.gate-note{background:var(--rose-tint);color:var(--rose);padding:8px 10px;border-radius:8px}
+.gate-small{font-size:13px;margin:14px 0 0!important}
+.gate-load{margin:0!important}
+.who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--slate)}
+/* ---------- buttons ---------- */
+.eb{border:1px solid var(--rule);background:var(--sheet);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px;font-weight:550}
+.eb:hover{border-color:var(--slate)}
+.eb.primary{background:var(--sage);border-color:var(--sage);color:var(--sheet)}
+.eb.primary:hover{filter:brightness(1.08)}
+.eb.quiet{background:transparent}
+.eb.small{padding:2px 9px;font-size:12.5px;font-weight:500}
+.eb.big{padding:10px 18px;font-size:15px;width:100%}
+.eb:disabled{opacity:.6;cursor:default}
+/* ---------- edit affordances ---------- */
+h2.eh{display:flex;align-items:center;gap:10px}
+h2.eh .eb{opacity:.75}
+[data-edit]:hover h2.eh .eb,h2.eh .eb:focus-visible{opacity:1}
+.revbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--mari-tint);color:var(--mari-ink);border-radius:10px;padding:8px 10px 8px 14px;margin:0 0 18px;font-size:14px;font-weight:550}
+.revbar.ok{background:var(--sage-tint);color:var(--sage)}
+select.mini{margin-inline-start:8px;font-size:12.5px;padding:1px 4px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet)}
+/* ---------- forms ---------- */
+.editing{background:var(--sheet);border:1px solid var(--focus);border-radius:var(--r-pane);padding:16px 18px}
+.eform{display:grid;gap:14px}
+.ef{display:grid;gap:5px;border:0;margin:0;padding:0;min-width:0}
+.ef>span,.ef>legend{font-size:13px;font-weight:600;color:var(--slate);padding:0;margin-bottom:5px}
+.ef textarea,.ef input,.erow input,.erow select{width:100%;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;background:var(--paper);font-size:15px;line-height:1.5}
+.ef textarea{resize:vertical;font-family:var(--ui)}
+.ehint{font-size:13px;color:var(--slate);margin:0}
+.tagpick .chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip.pick{cursor:pointer;border:1px solid var(--rule);background:transparent}
+.chip.pick[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:var(--sheet)}
+.erows{display:grid;gap:8px}
+.erow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.8fr) auto;gap:6px;align-items:center}
+.erow.two{grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) auto}
+.eactions{display:flex;gap:8px;position:sticky;bottom:0;background:var(--sheet);padding:8px 0 2px}
+@media (max-width:700px){.erow,.erow.two{grid-template-columns:1fr;padding-bottom:10px;border-bottom:1px solid var(--rule)}}
+/* ---------- history ---------- */
+.elog{margin-top:28px}
+.loglist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.loglist li{border-inline-start:2px solid var(--rule);padding-inline-start:12px}
+.lh{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}.lh span{color:var(--slate)}
+.lv{margin:4px 0;font-size:14px;line-height:1.45}.was{color:var(--slate)}
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(560px,90vw);transition:.2s;z-index:50}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:var(--rose);color:#fff}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">Goalkeep <span>catalog</span></div>
+  <nav class="views" aria-label="Catalog views">
+    <a href="#/opportunities" data-view="opportunities">Opportunities</a>
+    <a href="#/projects" data-view="projects">Projects</a>
+    <a href="#/entities" data-view="entities">IDS entity map</a>
+  </nav>
+  <div class="stamp" id="stamp"></div>
+  <div class="who" id="who"></div>
+</header>
+<main id="main"></main>
+
+<script>
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12,january:1,february:2,march:3,april:4,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
+const Q='(?:((?:[Aa]bout|[Aa]round|[Cc]irca|[Bb]y|[Ee]arly|[Mm]id|[Ll]ate|[Bb]efore|[Aa]fter|[Ww]eek of|c\\.|~)(?:\\s*~?\\s*(?:early|mid|late))?)[\\s-]*)?';
+const MN='(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?';
+const D1='(\\d{4}-\\d{2}(?:-\\d{2})?(?:/\\d{2})?|\\d{2}-\\d{2}(?:/\\d{2})?|\\d{1,2}(?:[-–]\\d{1,2})?\\s+'+MN+'(?:\\s+\\d{4})?|'+MN+'(?:[-–]'+MN+')?\\s+\\d{4})';
+const RNG='(?:\\s*(?:to|–|-|and)\\s*(\\d{4}-\\d{2}-\\d{2}|\\d{4}-\\d{2}|\\d{2}-\\d{2}))?';
+const TOK=new RegExp('(^|[.;]\\s+|\\n+)'+Q+D1+RNG+'(?:\\s*\\([^)]{0,40}\\))?\\s*[:,]?\\s+','g');
+function toDate(tok,year){ // returns {y,m,d,prec}
+  let m; tok=tok.replace(/\/\d{2}$/,'');
+  if((m=tok.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/))&&+m[2]>=1&&+m[2]<=12) return {y:+m[1],m:+m[2],d:m[3]?+m[3]:null,prec:m[3]?'day':'month'};
+  if((m=tok.match(/^(\d{2})-(\d{2})$/))&&year&&+m[1]>=1&&+m[1]<=12) return {y:year,m:+m[1],d:+m[2],prec:'day'};
+  if((m=tok.match(/^(\d{1,2})(?:[-–]\d{1,2})?\s+([A-Za-z]+)\.?(?:\s+(\d{4}))?$/))){const mo=MON[m[2].toLowerCase()];const y=m[3]?+m[3]:year;if(mo&&y)return {y,m:mo,d:+m[1],prec:'day'};}
+  if((m=tok.match(/^([A-Za-z]+)\.?(?:[-–][A-Za-z]+\.?)?\s+(\d{4})$/))){const mo=MON[m[1].toLowerCase()];if(mo)return {y:+m[2],m:mo,d:null,prec:'month'};}
+  return null;
+}
+function parseHistory(txt){
+  if(!txt) return {events:[],rest:''};
+  txt=txt.replace(/^\s*Background:\s*/i,'').replace(/~\s*Week of\s+/gi,'~');
+  const hits=[];let m;TOK.lastIndex=0;
+  while((m=TOK.exec(txt))){hits.push({start:m.index+m[1].length,end:TOK.lastIndex,q:m[2]||'',d1:m[3],d2:m[4]||''});}
+  const events=[];let year=null,prev=null;
+  const lead=hits.length?txt.slice(0,hits[0].start).trim():txt.trim();
+  for(let i=0;i<hits.length;i++){
+    const h=hits[i];const text=txt.slice(h.end, i+1<hits.length?hits[i+1].start:txt.length).trim().replace(/[.;]\s*$/,'');
+    let dt=toDate(h.d1,year);
+    if(!dt){ if(events.length) events.at(-1).text+=' '+txt.slice(h.start,h.end)+text; continue; }
+    // month-day before the previous date in the same year => next year
+    if(!/\d{4}/.test(h.d1)&&prev&&(dt.m<prev.m-2)) dt.y+=1;
+    year=dt.y; let end=null;
+    if(h.d2){ end=toDate(h.d2.length===5?h.d2:h.d2,year); if(end&&end.m<dt.m&&h.d2.length===5) end.y+=1; }
+    events.push({y:dt.y,m:dt.m,d:dt.d,prec:dt.prec,approx:!!h.q,q:h.q,end,text});
+    prev=dt;
+  }
+  return {events,lead};
+}
+//if(typeof module!=='undefined') module.exports={parseHistory};
+
+</script>
+<script>
+window.bootCatalog = function(DATA, KB){
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtDate = s => { if(!s) return ''; const [y,m,d] = s.split('-').map(Number); return `${d} ${MONTHS[m-1]} ${y}`; };
+const year = s => s ? s.slice(0,4) : '';
+const inr = n => { n = Number(n); if(!n) return ''; if(n >= 1e7) return `INR ${(n/1e7).toFixed(2).replace(/\.?0+$/,'')} crore`; if(n >= 1e5) return `INR ${(n/1e5).toFixed(2).replace(/\.?0+$/,'')} lakh`; return `INR ${n.toLocaleString('en-IN')}`; };
+const drive = id => `https://drive.google.com/open?id=${encodeURIComponent(id)}`;
+const label = (facet, code) => DATA.labels[`${facet}:${code}`] || DATA.labels[`o:${code}`] || String(code).replace(/_/g,' ');
+$('#stamp').textContent = `Snapshot of ${DATA.built}`;
+
+const P = Object.fromEntries(DATA.projects.map(p => [p.id, p]));
+const O = Object.fromEntries(DATA.opps.map(o => [o.id, o]));
+const ENT_BY_P = {}; DATA.ents.forEach(e => (ENT_BY_P[e.pid] ||= []).push(e));
+const OPP_BY_P = {}; DATA.opps.forEach(o => o.m.forEach(m => (OPP_BY_P[m.p] ||= []).push({o, t:m.t})));
+
+/* ---------- offering groups ---------- */
+const offerGroup = s => { s = (s||'').toLowerCase(); if(!s) return 'Not recorded'; if(s.includes('cbe')) return 'CBE'; if(s.includes('kickstarter')) return 'Kickstarter'; if(s.includes('retainer')) return 'Retainer'; if(s.includes('project')) return 'Custom project'; return 'Other'; };
+const PTYPE = {cbe:'CBE', custom:'Custom project', kickstarter:'Kickstarter'};
+const OUTCOME = {completed:'Completed', ongoing:'Ongoing', partially_delivered:'Partly delivered', discontinued:'Discontinued'};
+const fy = s => { if(!s) return ''; const [y,m] = s.split('-').map(Number); const st = m >= 4 ? y : y-1; return `FY ${st}–${String(st+1).slice(2)}`; };
+
+/* ---------- history -> timeline ---------- */
+const KRX = {
+  lost: /\b(lost|declin|rejected|dropped|did not (proceed|go ahead|convert)|not (selected|proceed)|went with|chose another|no response|closed lost|stalled)/,
+  won: /\b(won|closed (as )?won|signed|accepted|approved|go-ahead|go ahead|agreed to (fund|proceed|contribute))/,
+  money: /\b(invoice|payment|paid|purchase order|po\b|contract|agreement|mou|gst)/,
+  proposal: /\b(proposal|quote|quotation|pricing|priced|budget|estimate|scope|concept note|fee)/,
+  delivery: /\b(kick-?off|delivered|delivery|workshop (held|run|delivered)|session (held|run)|handover|launched|went live|debrief|report)/,
+  contact: /\b(intro|introduc|first contact|call|meeting|met|email|enquir|inquir|reached out|demo|discussion|conversation|referr)/};
+function kindOf(t){
+  t = t.toLowerCase();
+  if(KRX.lost.test(t)) return 'lost';
+  if(KRX.won.test(t)) return 'won';
+  let best = 'note', at = Infinity;
+  for(const k of ['money','proposal','delivery','contact']){ const m = t.match(KRX[k]); if(m && m.index < at){ at = m.index; best = k; } }
+  return best;
+}
+const KIND_LABEL = {contact:'Contact and calls', proposal:'Proposal and pricing', money:'Contract and money', delivery:'Delivery', won:'Won or agreed', lost:'Lost or stalled', note:'Other'};
+const dayNum = e => Date.UTC(e.y, e.m-1, e.d || 15) / 864e5;
+function gapWords(days){
+  if(days < 21) return '';
+  if(days < 60) return `${Math.round(days/7)} weeks later`;
+  if(days < 330) { const m = Math.round(days/30.4); return `${m} month${m>1?'s':''} later`; }
+  const y = days/365; return y < 1.5 ? 'About a year later' : `About ${Math.round(y)} years later`;
+}
+function whenText(e){
+  const qual = e.q ? e.q.replace(/^~$/, 'About').replace(/^c\.$/,'About') : '';
+  let main = e.d ? `${e.d} ${MONTHS[e.m-1]}` : MONTHS[e.m-1];
+  if(e.end){ if(e.end.m === e.m && e.end.d) main = `${e.d}–${e.end.d} ${MONTHS[e.m-1]}`; else if(e.end.d) main += ` to ${e.end.d} ${MONTHS[e.end.m-1]}`; }
+  return {main, qual: qual ? qual.charAt(0).toUpperCase() + qual.slice(1) : ''};
+}
+function timeline(o){
+  const {events, lead} = parseHistory(o.history || '');
+  if(!events.length) return `<p class="prose">${esc(o.history || 'No history recorded.')}</p>`;
+  const kinds = new Set(events.map(e => kindOf(e.text)));
+  let h = '', lastY = null, i = 0;
+  events.forEach((e, k) => {
+    if(k > 0){
+      const gap = dayNum(e) - dayNum(events[k-1]);
+      const g = gapWords(gap);
+      const px = Math.round(Math.min(56, Math.max(6, 11 * Math.log2(1 + Math.max(0,gap) / 4))));
+      if(g) h += `<li class="gap" style="--i:${i++};height:${px + 14}px" aria-hidden="true"><span class="gapline"></span><span class="gtxt">${g}</span></li>`;
+      else h += `<li aria-hidden="true" style="height:${px}px"></li>`;
+    }
+    if(e.y !== lastY){ h += `<li class="yr" style="--i:${i++}"><b>${e.y}</b><i></i></li>`; lastY = e.y; }
+    const k2 = kindOf(e.text), w = whenText(e);
+    h += `<li class="ev" style="--i:${i++}"><span class="when">${w.qual ? `<small>${esc(w.qual)}</small>` : ''}${esc(w.main)}</span><span class="dot k-${k2}${e.approx || e.prec === 'month' ? ' approx' : ''}" title="${KIND_LABEL[k2]}"></span><span class="txt">${esc(e.text)}</span></li>`;
+  });
+  const key = ['contact','proposal','money','delivery','won','lost'].filter(k => kinds.has(k)).map(k => `<span><i class="dot k-${k}"></i>${KIND_LABEL[k]}</span>`).join('') + (events.some(e => e.approx || e.prec === 'month') ? `<span><i class="dot approx k-note" style="--k:var(--slate)"></i>Approximate date</span>` : '');
+  const first = events[0], last = events.at(-1), span = dayNum(last) - dayNum(first);
+  const spanTxt = span >= 1 ? `${events.length} events over ${span < 60 ? Math.round(span) + ' days' : Math.round(span/30.4) + ' months'}` : `${events.length} events`;
+  let wms = '';
+  if(o.fc && o.ps){ const d = (Date.parse(o.ps) - Date.parse(o.fc)) / 864e5; if(d >= 0) wms = `WMS records ${d === 0 ? 'the proposal sent the same day as first contact' : `${Math.round(d)} day${d === 1 ? '' : 's'} from first contact to proposal sent`}.`; }
+  return `<p class="jsub">${spanTxt}. Spacing follows the time between events.</p><div class="key">${key}</div>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}<ol class="tl reveal">${h}</ol>${wms ? `<p class="wmsnote">${wms}</p>` : ''}`;
+}
+
+/* ---------- project history: milestones + point lists ---------- */
+const H_ABBR = /\b(e\.g|i\.e|vs|approx|c|Dr|Mr|Ms|Mrs|No|St|etc|incl)\.$/i;
+function sentences(t){
+  const out = []; let buf = '';
+  for(const part of String(t).trim().split(/(?<=[.!?])\s+(?=[A-Z\u20B90-9("'])/)){
+    buf = buf ? buf + ' ' + part : part;
+    if(!H_ABBR.test(buf)){ out.push(buf); buf = ''; }
+  }
+  if(buf) out.push(buf);
+  return out;
+}
+const H_MON = '(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+const H_MI = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+const H_MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const H_DATE = new RegExp(`(?:\\b([Ee]arly|[Mm]id|[Ll]ate|[Aa]round|[Aa]bout|[Bb]y)[- ]+)?\\b(?:(\\d{1,2})(?:\\s*[-\\u2013]\\s*\\d{1,2})?\\s+)?${H_MON}\\b(?:\\s*[-\\u2013]\\s*(?:\\d{1,2}\\s+)?${H_MON}\\b)?(?:,?\\s+(20\\d\\d))?|\\b(20\\d\\d)-(\\d\\d)-(\\d\\d)\\b|\\b([Ee]arly|[Mm]id|[Ll]ate|[Ii]n|[Bb]y|[Dd]uring)\\s+(20\\d\\d)\\b`);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+function findDate(s, year){
+  const m = s.match(H_DATE); if(!m) return null;
+  if(m[6]) return {y:+m[6], label:`${+m[8]} ${H_MN[+m[7]-1]}`};
+  if(m[10]) return {y:+m[10], label:/^(in|by|during)$/i.test(m[9]) ? '' : cap(m[9]), yearOnly:true};
+  const y = m[5] ? +m[5] : year; if(!y) return null;
+  const mon = H_MN[H_MI[m[3].slice(0,3).toLowerCase()]];
+  const q = m[1] ? cap(m[1]) + ' ' : '';
+  const mon2 = m[4] ? '\u2013' + H_MN[H_MI[m[4].slice(0,3).toLowerCase()]] : '';
+  return {y, label: m[2] ? `${q}${+m[2]} ${mon}${mon2}` : `${q}${mon}${mon2}`, lead: m.index === 0 && /^\s*:/.test(s.slice(m[0].length)) ? m[0].length : 0};
+}
+const hEm = s => esc(s).replace(/(\u20B9\s?[\d.,]+(?:\s?(?:lakh|crore|L|Cr|k)\b)?|\b\d+(?:\.\d+)?\s?%)/g, '<b class="num">$1</b>');
+function milestones(t){
+  let year = null, shown = null;
+  const rows = sentences(t).map(s0 => { let s = s0;
+    const d = findDate(s, year);
+    let when = '';
+    if(d && d.lead){ const rest = s.slice(d.lead).replace(/^\s*:\s*/, ''); s = rest.charAt(0).toUpperCase() + rest.slice(1); }
+    if(d){ year = d.y; when = (d.label ? esc(d.label) : '') + (d.y !== shown || d.yearOnly ? `<small>${d.y}</small>` : ''); shown = d.y; }
+    return `<li class="${d ? '' : 'nodate'}"><span class="when">${when}</span><span class="pin" aria-hidden="true"></span><p>${hEm(s)}</p></li>`;
+  });
+  return `<ol class="ms">${rows.join('')}</ol>`;
+}
+function points(t){
+  const ss = sentences(t);
+  if(ss.length === 1) return `<p class="hone${/^(none|no |not )/i.test(ss[0]) ? ' none' : ''}">${hEm(ss[0])}</p>`;
+  return `<ul class="hpts">${ss.map(s => `<li>${hEm(s)}</li>`).join('')}</ul>`;
+}
+function histHtml(e){
+  const n = [['slack','Slack'],['gmail','Gmail'],['calendar','Calendar']].filter(([k]) => e.n[k]).map(([k,l]) => `${e.n[k]} ${l}`);
+  const parts = [['story','How it started and key milestones', milestones],['scope','Changes to scope or timeline', points],['feedback','What the client said', points],['outcomes','What happened after delivery', points],['lessons','Challenges and lessons', points]]
+    .filter(([k]) => e[k]).map(([k, h, f]) => `<div class="hblock"><h3 class="hist-h">${h}</h3>${f(e[k])}</div>`).join('');
+  return `<section class="sect hist-sect" data-edit="p:hist"><h2>How the project went</h2><p class="hist-meta">${e.rev && e.rev.status === 'approved' ? `<span class="draft ok">Reviewed</span>Reviewed by ${esc(e.rev.by || 'a PM')}${e.rev.at ? ' on ' + esc(fmtDate(e.rev.at.slice(0,10))) : ''}. First drafted by AI` : `<span class="draft">AI draft</span>Not yet reviewed by a PM. Drawn`} from ${n.length ? n.join(', ') + ' sources' : 'Slack, Gmail and Calendar'}.</p>${parts}
+    ${e.cov ? `<details class="more" style="margin:0 0 14px"><summary>What the draft could and couldn't read</summary><p class="prose quiet">${esc(e.cov)}</p></details>` : ''}</section>`;
+}
+
+/* ---------- generic list + pane view ---------- */
+const state = {opp:{q:'', status:'all', offer:'', fy:''}, proj:{q:'', ptype:'', outcome:'', pm:'', hist:''}};
+let view = 'opportunities', sel = null, etype = null;
+
+function route(){
+  const parts = location.hash.replace(/^#\/?/, '').split('/');
+  view = ['opportunities','projects','entities'].includes(parts[0]) ? parts[0] : 'opportunities';
+  sel = parts[1] ? decodeURIComponent(parts[1]) : null;
+  document.querySelectorAll('.views a').forEach(a => a.dataset.view === view ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  render();
+}
+window.addEventListener('hashchange', route);
+
+function render(){
+  const main = $('#main');
+  if(view === 'entities') return renderEntities(main);
+  const isOpp = view === 'opportunities';
+  main.innerHTML = `<div class="split${sel ? ' has-sel' : ''}"><aside class="rail" aria-label="${isOpp ? 'Opportunity' : 'Project'} list">${isOpp ? oppHead() : projHead()}<div class="list" id="list" role="listbox" aria-label="Results"></div></aside><section class="pane" id="pane" aria-live="polite"></section></div>`;
+  isOpp ? bindOppHead() : bindProjHead();
+  drawList(); drawPane();
+}
+function drawList(){
+  const isOpp = view === 'opportunities';
+  const rows = isOpp ? filterOpps() : filterProjects();
+  $('#count').textContent = `${rows.length} ${isOpp ? 'opportunit' + (rows.length === 1 ? 'y' : 'ies') : 'project' + (rows.length === 1 ? '' : 's')}`;
+  $('#list').innerHTML = rows.length ? rows.map(r => isOpp ? oppItem(r) : projItem(r)).join('') : `<p class="empty">Nothing matches these filters. Clear the search or pick a different filter.</p>`;
+  $('#list').querySelectorAll('.item').forEach(b => b.addEventListener('click', () => { location.hash = `#/${view}/${b.dataset.id}`; }));
+  const cur = $('#list .item[aria-selected=true]'); if(cur) cur.scrollIntoView({block:'nearest'});
+}
+function drawPane(){
+  const pane = $('#pane');
+  if(!sel){ pane.innerHTML = view === 'opportunities' ? `<div class="dossier"><p class="d-client">Opportunity catalog</p><h1 class="d-title">Pick an opportunity to see what the client needed, what we proposed and how it went.</h1><p class="prose quiet">${DATA.opps.length} opportunities that reached the proposal stage are cataloged here, drafted by AI from proposals, Slack threads, call notes and email, and waiting for colleague review.</p></div>` : `<div class="dossier"><p class="d-client">Project catalog</p><h1 class="d-title">Pick a project to see what we built, who led it and the records it kept.</h1><p class="prose quiet">${DATA.projects.length} delivered projects and CBEs, with deliverables, tags and the IDS entities each one used.</p></div>`; return; }
+  pane.innerHTML = `<button class="back" type="button">Back to list</button>` + (view === 'opportunities' ? oppDossier(O[sel]) : projDossier(P[sel]));
+  pane.scrollTop = 0;
+  $('.back', pane).addEventListener('click', () => { location.hash = `#/${view}`; });
+  pane.querySelectorAll('[data-ent]').forEach(b => b.addEventListener('click', () => { location.hash = `#/entities/${b.dataset.ent}`; }));
+}
+const selected = id => id === sel ? 'true' : 'false';
+
+/* ---------- opportunities ---------- */
+const FYS = [...new Set(DATA.opps.map(o => fy(o.fc)).filter(Boolean))].sort().reverse();
+const OFFERS = ['CBE','Custom project','Kickstarter','Retainer','Other','Not recorded'].filter(g => DATA.opps.some(o => offerGroup(o.offer) === g));
+function oppHead(){
+  const s = state.opp;
+  return `<div class="rail-head"><label class="sr" for="q">Search opportunities</label><input id="q" class="search" type="search" placeholder="Search by client, need or tool" value="${esc(s.q)}">
+  <div class="filters"><div class="seg" role="group" aria-label="Outcome">${['all','Won','Lost','Active'].map(v => `<button type="button" data-st="${v}" aria-pressed="${s.status === v}">${v === 'all' ? 'All' : v}</button>`).join('')}</div>
+  <label class="sr" for="fyp">Financial year</label><select id="fyp" class="pick"><option value="">Any year</option>${FYS.map(f => `<option ${s.fy === f ? 'selected' : ''}>${f}</option>`).join('')}</select>
+  <label class="sr" for="ofp">Offering</label><select id="ofp" class="pick"><option value="">Any offering</option>${OFFERS.map(f => `<option ${s.offer === f ? 'selected' : ''}>${f}</option>`).join('')}</select></div>
+  <div class="count" id="count"></div></div>`;
+}
+function bindOppHead(){
+  const s = state.opp;
+  $('#q').addEventListener('input', e => { s.q = e.target.value; drawList(); });
+  document.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => { s.status = b.dataset.st; document.querySelectorAll('[data-st]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawList(); }));
+  $('#fyp').addEventListener('change', e => { s.fy = e.target.value; drawList(); });
+  $('#ofp').addEventListener('change', e => { s.offer = e.target.value; drawList(); });
+}
+function filterOpps(){
+  const s = state.opp, q = s.q.trim().toLowerCase();
+  return DATA.opps.filter(o => (s.status === 'all' || o.status === s.status) && (!s.fy || fy(o.fc) === s.fy) && (!s.offer || offerGroup(o.offer) === s.offer)
+    && (!q || [o.org, o.name, o.need, o.approach, o.history, ...o.dom.map(c => label('o', c)), ...o.sl.map(c => label('o', c))].join(' ').toLowerCase().includes(q)))
+    .sort((a,b) => (b.fc || '').localeCompare(a.fc || ''));
+}
+function oppItem(o){
+  const st = (o.status || '').toLowerCase();
+  return `<button class="item" role="option" type="button" data-id="${o.id}" aria-selected="${selected(o.id)}" style="--accent:var(--mari)"><span class="who">${esc(o.org || 'Client not recorded')}</span><span class="side"><span class="pill ${st}">${esc(o.status)}</span>${esc(fy(o.fc))}</span><span class="what">${esc(o.name)}</span></button>`;
+}
+function oppDossier(o){
+  if(!o) return `<div class="dossier"><p class="prose">This opportunity isn't in the catalog. Pick another from the list.</p></div>`;
+  const st = (o.status || '').toLowerCase();
+  const facts = [['Outcome', `<span class="pill ${st}">${esc(o.status)}</span>`], ['Offering', esc(o.offer || 'Not recorded')], ['Amount', esc(inr(o.amt) || 'Not recorded')], ['First contact', esc(fmtDate(o.fc) || 'Not recorded')], ['Proposal sent', esc(fmtDate(o.ps) || 'Not recorded')], ['WMS ID', esc(o.id)]];
+  const tags = [['Domains', o.dom.map(c => label('o', c))], ['Type of work', o.sl.map(c => label('o', c))], ['Who it served', o.bg.map(c => label('o', c))], ['Geography', o.geo], ['Partners', o.partners]].filter(r => r[1].length);
+  const props = o.proposals.map(p => `<li>${p.drive_file_id ? `<a href="${drive(p.drive_file_id)}" target="_blank" rel="noopener">${esc(p.title || 'Proposal')}</a>` : esc(p.title || 'Proposal')}${p.drive_file_id ? '' : '<small>sent by email, no Drive copy</small>'}</li>`).join('');
+  const notes = o.callnotes.map(n => `<li><a href="${drive(n.drive_file_id)}" target="_blank" rel="noopener">${esc(n.title || 'Call notes')}</a>${n.date ? `<small>${fmtDate(n.date)}</small>` : ''}</li>`).join('');
+  const slack = o.slack.map(t => `<li><a href="${esc(t.permalink)}" target="_blank" rel="noopener">${esc(t.topic || 'Slack thread')}</a><small>${esc(DATA.channels[t.channel] || 'Slack')}</small></li>`).join('');
+  const MT = {originated:'Became', showcase:'Cited as past work', ai_suggested:'Similar', pm_added:'Added by PM'};
+  const matches = o.m.map(m => { const p = P[m.p]; return `<div class="match"><span class="mt ${m.t}">${MT[m.t] || m.t}</span>${p ? `<a href="#/projects/${m.p}">${esc(p.name)}</a>` : `<span>${esc(m.n || 'Project ' + m.p)}</span>`}<small>${esc(p ? p.client : (m.c || ''))}${m.w ? `. ${esc(m.w.replace(/^shared work: /,'Shared work: '))}` : ''}</small></div>`; }).join('');
+  const pst = o.pst === 'not_found' ? `<p class="prose quiet">Proposal not found${o.pnote ? `: ${esc(o.pnote)}` : '.'}</p>` : '';
+  return `<article class="dossier"><p class="d-client">${esc(o.org || 'Client not recorded')}</p><h1 class="d-title">${esc(o.name)}</h1>
+  <dl class="facts">${facts.map(([k,v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+  <div class="cols"><div>
+    <section class="sect" data-edit="o:need"><h2>What they needed</h2><p class="prose">${esc(o.need || 'Not recorded.')}</p></section>
+    <section class="sect" data-edit="o:approach"><h2>What Goalkeep proposed</h2><p class="prose">${esc(o.approach || 'Not recorded.')}</p>${pst}</section>
+    <section class="sect" data-edit="o:outputs"><h2>Outputs proposed</h2>${o.outputs.length ? `<ul class="outputs">${o.outputs.map(x => `<li><span class="kind">${esc(x.type || 'output')}</span><b>${esc(x.name)}</b><span class="n">${esc(x.notes || '')}</span></li>`).join('')}</ul>` : '<p class="quiet">None listed yet.</p>'}</section>
+    ${matches ? `<section class="sect"><h2>Past work</h2>${matches}</section>` : ''}
+    <section class="sect" data-edit="o:tags"><h2>Tags</h2>${tags.length ? `<dl class="tagrows">${tags.map(([k,v]) => `<dt>${k}</dt><dd><div class="chips">${v.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></dd>`).join('')}</dl>` : '<p class="quiet">No tags yet.</p>'}</section>
+    <section class="sect" data-edit="o:props"><h2>Sources</h2>${(props || notes || slack) ? `<ul class="links">${props}${notes}${slack}</ul>` : '<p class="quiet">None listed yet.</p>'}</section>
+    ${o.notes ? `<section class="sect"><details class="more"><summary>Notes from the AI draft</summary><p class="prose quiet">${esc(o.notes)}</p></details></section>` : ''}
+  </div><aside class="journey" aria-label="How it went" data-edit="o:history"><h2>How it went</h2>${timeline(o)}</aside></div></article>`;
+}
+
+/* ---------- projects ---------- */
+const PMS = [...new Set(DATA.projects.map(p => p.pm).filter(Boolean))].sort();
+function projHead(){
+  const s = state.proj;
+  return `<div class="rail-head"><label class="sr" for="q">Search projects</label><input id="q" class="search" type="search" placeholder="Search by client, topic or tool" value="${esc(s.q)}">
+  <div class="filters"><div class="seg" role="group" aria-label="Project type">${[['','All'],['custom','Custom'],['cbe','CBE'],['kickstarter','Kickstarter']].map(([v,l]) => `<button type="button" data-pt="${v}" aria-pressed="${s.ptype === v}">${l}</button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="Project history">${[['','Any history'],['yes',`With project history (${DATA.projects.filter(p => p.enr).length})`]].map(([v,l]) => `<button type="button" data-hist="${v}" aria-pressed="${s.hist === v}">${l}</button>`).join('')}</div>
+  <label class="sr" for="outp">Outcome</label><select id="outp" class="pick"><option value="">Any outcome</option>${Object.entries(OUTCOME).map(([v,l]) => `<option value="${v}" ${s.outcome === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+  <label class="sr" for="pmp">Project manager</label><select id="pmp" class="pick"><option value="">Any project manager</option>${PMS.map(n => `<option ${s.pm === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+  <div class="count" id="count"></div></div>`;
+}
+function bindProjHead(){
+  const s = state.proj;
+  $('#q').addEventListener('input', e => { s.q = e.target.value; drawList(); });
+  document.querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => { s.ptype = b.dataset.pt; document.querySelectorAll('[data-pt]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawList(); }));
+  document.querySelectorAll('[data-hist]').forEach(b => b.addEventListener('click', () => { s.hist = b.dataset.hist; document.querySelectorAll('[data-hist]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawList(); }));
+  $('#outp').addEventListener('change', e => { s.outcome = e.target.value; drawList(); });
+  $('#pmp').addEventListener('change', e => { s.pm = e.target.value; drawList(); });
+}
+function filterProjects(){
+  const s = state.proj, q = s.q.trim().toLowerCase();
+  return DATA.projects.filter(p => (!s.ptype || p.ptype === s.ptype) && (!s.hist || p.enr) && (!s.outcome || p.outcome === s.outcome) && (!s.pm || p.pm === s.pm)
+    && (!q || [p.client, p.name, p.summary, p.context, ...(p.enr ? [p.enr.story, p.enr.scope, p.enr.feedback, p.enr.outcomes, p.enr.lessons] : []), ...Object.entries(p.tags).flatMap(([f, cs]) => cs.map(c => label(f, c)))].join(' ').toLowerCase().includes(q)))
+    .sort((a,b) => (b.start || '').localeCompare(a.start || ''));
+}
+function projItem(p){
+  return `<button class="item" role="option" type="button" data-id="${p.id}" aria-selected="${selected(p.id)}" style="--accent:var(--sage)"><span class="who">${esc(p.client || '')}</span><span class="side"><span class="chip">${PTYPE[p.ptype] || 'Project'}</span>${p.enr ? '<span class="chip hist">History</span>' : ''}${esc(year(p.start))}</span><span class="what">${esc(p.name)}</span></button>`;
+}
+function projDossier(p){
+  if(!p) return `<div class="dossier"><p class="prose">This project isn't in the catalog. Pick another from the list.</p></div>`;
+  const dates = p.start ? `${fmtDate(p.start)}${p.end ? ' to ' + fmtDate(p.end) : ''}` : 'Not recorded';
+  const facts = [['Type', esc(PTYPE[p.ptype] || 'Project')], ['Outcome', `<span class="pill ${p.outcome}">${esc(OUTCOME[p.outcome] || p.outcome || 'Not recorded')}</span>`], ['Project manager', esc(p.pm || 'Not recorded')], ['Dates', esc(dates)], ['WMS ID', esc(p.id)]];
+  const TAGNAMES = {domain:'Domains', service_line:'Type of work', method:'Methods', tool:'Tools', beneficiary_group:'Who it served', geography:'Geography'};
+  const tags = Object.entries(TAGNAMES).map(([f, n]) => [n, (p.tags[f] || []).map(c => label(f, c))]).filter(r => r[1].length);
+  const dels = p.deliverables.map(d => { const href = d.url || (d.id ? drive(d.id) : ''); return `<li>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(d.t || 'Untitled file')}</a>` : esc(d.t || 'Untitled file')}${d.ft ? `<small>${esc(label('file_type', d.ft))}</small>` : ''}</li>`; }).join('');
+  const recs = ENT_BY_P[p.id] || [];
+  const byType = {}; recs.forEach(e => (byType[e.t] ||= []).push(e));
+  const recHtml = Object.entries(byType).sort((a,b) => b[1].length - a[1].length).map(([t, es]) => `<div class="rgroup"><button class="chip" type="button" data-ent="${t}">${esc(TYPE_LABEL[t] || t)}</button><ul class="recs-for-proj">${es.map(e => `<li>${esc(e.n)}<span class="src ${e.s}">${SRC[e.s] || ''}</span></li>`).join('')}</ul></div>`).join('');
+  const MT = {originated:'Came from', showcase:'Cited in', ai_suggested:'Similar to', pm_added:'Added by PM'};
+  const opps = (OPP_BY_P[p.id] || []).sort((a,b) => ['originated','showcase','ai_suggested'].indexOf(a.t) - ['originated','showcase','ai_suggested'].indexOf(b.t))
+    .map(({o, t}) => `<div class="match"><span class="mt ${t}">${MT[t] || t}</span><a href="#/opportunities/${o.id}">${esc(o.name)}</a><small>${esc(o.org || '')}. ${esc(o.status)}, ${esc(fy(o.fc))}</small></div>`).join('');
+  const sim = p.similar.filter(id => P[id]).map(id => `<div class="match"><span class="mt">Similar</span><a href="#/projects/${id}">${esc(P[id].name)}</a><small>${esc(P[id].client)}</small></div>`).join('');
+  return `<article class="dossier"><p class="d-client">${esc(p.client || '')}</p><h1 class="d-title">${esc(p.name)}</h1>
+  <dl class="facts">${facts.map(([k,v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+  <div class="cols"><div>
+    <section class="sect" data-edit="p:summary"><h2>What we did</h2><p class="prose">${esc(p.summary || 'Not recorded.')}</p></section>
+    <section class="sect" data-edit="p:context"><h2>About the client</h2><p class="prose">${esc(p.context || 'Not recorded.')}</p></section>
+    ${histHtml(p.enr || {n:{}})}
+    <section class="sect" data-edit="p:tags"><h2>Tags</h2>${tags.length ? `<dl class="tagrows">${tags.map(([k,v]) => `<dt>${k}</dt><dd><div class="chips">${v.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></dd>`).join('')}</dl>` : '<p class="quiet">No tags yet.</p>'}</section>
+    ${dels ? `<section class="sect" data-edit="p:dels"><h2>Deliverables</h2><ul class="links">${dels}</ul>${p.folder ? `<p class="quiet" style="margin:12px 0 0;font-size:14px"><a href="${esc(p.folder)}" target="_blank" rel="noopener">Open the project folder</a></p>` : ''}</section>` : (p.folder ? `<section class="sect" data-edit="p:dels"><h2>Deliverables</h2><p class="quiet">None listed yet.</p><p><a href="${esc(p.folder)}" target="_blank" rel="noopener">Open the project folder</a></p></section>` : `<section class="sect" data-edit="p:dels"><h2>Deliverables</h2><p class="quiet">None listed yet.</p></section>`)}
+    ${p.notes ? `<section class="sect"><details class="more"><summary>Notes from the AI draft</summary><p class="prose quiet">${esc(p.notes)}</p></details></section>` : ''}
+  </div><aside>
+    <section class="sect journey"><h2>Records this project kept</h2>${recHtml ? `<p class="jsub">Grouped by IDS entity type. Open a type to compare across projects.</p><div class="rgroups">${recHtml}</div>` : `<p class="jsub">No entity records cataloged for this project.</p>`}</section>
+    ${opps ? `<section class="sect"><h2>Opportunities</h2>${opps}</section>` : ''}
+    ${sim ? `<section class="sect"><h2>Similar projects</h2>${sim}</section>` : ''}
+  </aside></div></article>`;
+}
+
+/* ---------- ERD ---------- */
+const ERD_POS = {person:[500,282],household:[660,282],group:[500,350],organisation:[660,350],
+  programme:[500,112],enrolment:[660,112], site:[500,546],geographic_unit:[660,546],
+  session:[120,112],attendance:[280,112],visit:[120,180],meeting:[280,180],
+  assessment:[120,478],assessment_item:[280,478],feedback:[120,546],target:[280,546],
+  case:[880,112],service:[1040,112],follow_up:[880,180],
+  transaction:[880,478],funding:[1040,478],task:[880,546],inventory:[1040,546]};
+const ERD_SHORT = {household:'Household',group:'Group / cohort',programme:'Program',enrolment:'Enrollment',site:'Site / facility',session:'Session',attendance:'Attendance',visit:'Visit',meeting:'Meeting',assessment_item:'Assessment item',feedback:'Feedback',service:'Service / benefit',follow_up:'Follow-up',transaction:'Payment / expense',funding:'Donor / grant',inventory:'Inventory'};
+const NW = 136, NH = 38;
+const erdLabel = t => ERD_SHORT[t] || TYPE_LABEL[t];
+function erdSide(a, b){ // anchor points and control direction
+  const [ax, ay] = ERD_POS[a], [bx, by] = ERD_POS[b]; const dx = bx - ax, dy = by - ay;
+  if(Math.abs(dx) > Math.abs(dy) * 1.6){ const s = Math.sign(dx); return [[ax + s*NW/2, ay], [bx - s*NW/2, by], 'h']; }
+  const s = Math.sign(dy) || 1; return [[ax, ay + s*NH/2], [bx, by - s*NH/2], 'v'];
+}
+function erdSvg(){
+  const maxN = Math.max(...DATA.links.map(l => l[3]));
+  const clusters = MODULES.map(([id, name, , ts]) => { const xs = ts.map(t => ERD_POS[t][0]), ys = ts.map(t => ERD_POS[t][1]);
+    const x0 = Math.min(...xs) - NW/2 - 14, x1 = Math.max(...xs) + NW/2 + 14, y0 = Math.min(...ys) - NH/2 - 32, y1 = Math.max(...ys) + NH/2 + 14;
+    return `<g class="clu${id === 'registry' ? ' hub' : ''}"><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="12"/><text x="${x0+12}" y="${y0+19}">${esc(name)}</text></g>`; }).join('');
+  const edges = DATA.links.map(([a, b, , n], i) => { const [[x1,y1],[x2,y2],o] = erdSide(a, b);
+    const k = o === 'h' ? Math.max(40, Math.abs(x2-x1)*.45) : Math.max(30, Math.abs(y2-y1)*.45);
+    const c1 = o === 'h' ? [x1 + Math.sign(x2-x1)*k, y1] : [x1, y1 + Math.sign(y2-y1)*k];
+    const c2 = o === 'h' ? [x2 - Math.sign(x2-x1)*k, y2] : [x2, y2 - Math.sign(y2-y1)*k];
+    const w = n ? 1.2 + 3.8 * Math.sqrt(n / maxN) : 1.2;
+    return `<path class="edge${n ? '' : ' unseen'}" data-i="${i}" data-a="${a}" data-b="${b}" d="M${x1},${y1} C${c1} ${c2} ${x2},${y2}" stroke-width="${w.toFixed(1)}" marker-start="url(#crow)" marker-end="url(#one)"/>`; }).join('');
+  const nodes = Object.entries(ERD_POS).map(([t, [x, y]]) => `<g class="node" data-t="${t}" tabindex="0" role="button" aria-label="${esc(TYPE_LABEL[t])}: show its links"><rect x="${x-NW/2}" y="${y-NH/2}" width="${NW}" height="${NH}" rx="8"/><text x="${x}" y="${y+4.5}" text-anchor="middle">${esc(erdLabel(t))}</text></g>`).join('');
+  return `<svg viewBox="20 40 1120 545" role="img" aria-label="Diagram of how the IDS entity types link to each other">
+  <defs><marker id="crow" viewBox="-2 -8 16 16" refX="12" refY="0" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M12,-6 L1,0 L12,6 M1,0 L12,0"/></marker>
+  <marker id="one" viewBox="-2 -8 16 16" refX="10" refY="0" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path class="mk" d="M4,-6 L4,6"/></marker></defs>
+  ${clusters}<g>${edges}</g>${nodes}</svg>`;
+}
+function erdFocus(root, t){
+  const box = root.querySelector('.erd'), out = root.querySelector('.erd-links');
+  box.classList.toggle('focus', !!t);
+  box.querySelectorAll('.node').forEach(n => { n.classList.toggle('me', n.dataset.t === t); n.classList.remove('on'); });
+  box.querySelectorAll('.edge').forEach(e => { const on = t && (e.dataset.a === t || e.dataset.b === t); e.classList.toggle('on', !!on);
+    if(on){ box.querySelector(`.node[data-t="${e.dataset.a === t ? e.dataset.b : e.dataset.a}"]`).classList.add('on'); e.parentNode.appendChild(e); } });
+  if(!t){ out.innerHTML = `<p class="quiet" style="margin:0">Pick a type in the diagram to see what it links to, and how many cataloged projects already kept that link.</p>`; return; }
+  const ls = DATA.links.filter(l => l[0] === t || l[1] === t);
+  const li = ([a, b, v, n]) => `<li>${esc(TYPE_LABEL[a])} <i>${esc(v)}</i> ${esc(TYPE_LABEL[b])} <span class="n">${n ? `seen in ${n} project${n === 1 ? '' : 's'}` : 'not yet seen in project records'}</span></li>`;
+  out.innerHTML = `<h3>${esc(TYPE_LABEL[t])} <button class="go" type="button" data-ent="${t}">Open its records</button></h3>${ls.length ? `<ul>${ls.sort((x,y) => y[3]-x[3]).map(li).join('')}</ul>` : '<p class="quiet">No links in the model.</p>'}`;
+  out.querySelector('.go').addEventListener('click', () => { location.hash = `#/entities/${t}`; });
+}
+function erdBlock(){
+  return `<section class="erd" aria-labelledby="erd-h"><div class="erd-head"><h2 id="erd-h">How the types link</h2><p>Each line is a link in the IDS model; the forked end is the side with many rows (many attendance rows point to one session). Thicker lines mean more cataloged projects already kept that link in their records.</p></div>
+  <div class="erd-key"><span><svg width="34" height="10" aria-hidden="true"><path d="M2,5 H32" stroke="currentColor" stroke-width="3.5" opacity=".5"/></svg>Seen in many projects</span><span><svg width="34" height="10" aria-hidden="true"><path d="M2,5 H32" stroke="currentColor" stroke-width="1.3" opacity=".5"/></svg>Seen in a few</span><span><svg width="34" height="10" aria-hidden="true"><path d="M2,5 H32" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 5"/></svg>In the model, not yet seen</span></div>
+  <div class="erd-scroll">${erdSvg()}</div><div class="erd-links" aria-live="polite"></div></section>`;
+}
+function wireErd(root, t){
+  root.querySelectorAll('.erd .node').forEach(n => {
+    const go = () => erdFocus(root, root.querySelector('.erd .node.me')?.dataset.t === n.dataset.t ? null : n.dataset.t);
+    n.addEventListener('click', go); n.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } }); });
+  erdFocus(root, t && ERD_POS[t] ? t : null);
+}
+
+/* ---------- entity map ---------- */
+const MODULES = [
+  ['registry', 'People, households & groups', 'Who the work is with. Most other records point back here.', ['person','household','group','organisation']],
+  ['programme', 'Programs & enrollment', 'What people join, and when.', ['programme','enrolment']],
+  ['geography', 'Geography & sites', 'Where the work happens.', ['site','geographic_unit']],
+  ['delivery', 'Delivery & participation', 'What was run, and who took part.', ['session','attendance','visit','meeting']],
+  ['measurement', 'Assessment & feedback', 'What was measured or asked.', ['assessment','assessment_item','feedback','target']],
+  ['casework', 'Case management & services', 'Issues tracked over time and what was provided.', ['case','service','follow_up']],
+  ['operations', 'Operations, resources & finance', 'Money, materials and work.', ['transaction','funding','task','inventory']]];
+const TYPE_LABEL = {person:'Person', household:'Household / family', group:'Group / cohort', organisation:'Organization', programme:'Program / scheme', enrolment:'Registration / enrollment', site:'Site / facility', geographic_unit:'Geographic unit', session:'Session / activity', attendance:'Attendance / participation', visit:'Visit / observation', meeting:'Meeting / conversation', assessment:'Assessment', assessment_item:'Assessment item / goal', feedback:'Survey / feedback response', target:'Target', case:'Case', service:'Service / referral / benefit', follow_up:'Follow-up / outcome tracking', transaction:'Payment / expense', funding:'Donor / grant', task:'Task', inventory:'Inventory / stock', other:'One-off types'};
+const SRC = {pre_existing:'Client already had', built:'Goalkeep built', proposed:'Proposed'};
+function renderEntities(main){
+  const byT = {}; DATA.ents.forEach(e => (byT[e.t] ||= []).push(e));
+  const maxP = Math.max(...Object.values(byT).map(es => new Set(es.map(e => e.pid)).size));
+  etype = sel && byT[sel] ? sel : null;
+  const row = t => { const es = byT[t] || []; const np = new Set(es.map(e => e.pid)).size; const c = s => es.filter(e => e.s === s).length;
+    const w = n => es.length ? (n / es.length) * (np / maxP) * 100 : 0;
+    return `<button class="etype" type="button" data-t="${t}" aria-selected="${etype === t}"><span class="lbl">${TYPE_LABEL[t]}</span><span class="num">${np} project${np === 1 ? '' : 's'}</span><span class="bars" aria-hidden="true"><i class="pre" style="width:${w(c('pre_existing'))}%"></i><i class="built" style="width:${w(c('built'))}%"></i><i class="prop" style="width:${w(c('proposed'))}%"></i></span></button>`; };
+  const others = byT.other || [];
+  const oc = {}; others.forEach(e => { const k = (e.o || '').replace('other:','').replace(/_/g,' ') || 'unnamed'; oc[k] = (oc[k] || 0) + 1; });
+  main.innerHTML = `<div class="emap"><p class="emap-intro">The 24 entity types of the IDS model (v2): how they link to each other, and how many cataloged projects kept each kind of record.</p>
+  ${erdBlock()}<h2 class="emap-sub">Types and the projects that used them</h2><p class="emap-note">Bar length shows how many projects used a type; its colors show whether the client already had the data, Goalkeep built it, or it was only proposed.</p><div class="legend"><span><i class="sw pre"></i>Client already had</span><span><i class="sw built"></i>Goalkeep built</span><span><i class="sw prop"></i>Proposed</span></div>
+  <div class="ent-split"><div><div class="modules">${MODULES.map(([id, name, blurb, ts]) => `<section class="module${id === 'registry' ? ' hub' : ''}"><h2>${esc(name)}</h2><p>${esc(blurb)}</p>${ts.map(row).join('')}</section>`).join('')}
+    <section class="module"><h2>Others (one-off)</h2><p>Named per project when nothing above fits.</p>${row('other')}<div class="chips" style="margin:8px 0 6px">${Object.entries(oc).sort((a,b) => b[1]-a[1]).slice(0,14).map(([k,n]) => `<span class="chip">${esc(k)} (${n})</span>`).join('')}</div></section></div>
+    <aside class="proposed"><b>Proposed for v3.</b> The check against 66 opportunities that didn't convert suggests an MEL framework module (indicator, indicator value, outcome, measurement tool) and promoting content item, product and qualitative evidence. See the <a href="https://claude.ai/artifact/3sxFBThQv3QUS2cQJp56tN" target="_blank" rel="noopener">entity model check</a>.</aside></div>
+  <div id="edetail">${etype ? entDetail(etype, byT[etype]) : `<div class="edetail"><h2>Pick an entity type</h2><p class="prose quiet">Each type opens the records projects actually kept: their names, what one row means, and the key fields. Use it to start a data model from real precedent.</p></div>`}</div></div></div>`;
+  main.querySelectorAll('.etype').forEach(b => b.addEventListener('click', () => { location.hash = `#/entities/${b.dataset.t}`; }));
+  wireErd(main, etype);
+  if(etype){ const d = $('#edetail'); if(window.innerWidth <= 1100) d.scrollIntoView({block:'start'}); }
+}
+function entDetail(t, es){
+  const byP = {}; es.forEach(e => (byP[e.pid] ||= []).push(e));
+  const groups = Object.entries(byP).sort((a,b) => (P[b[0]]?.start || '').localeCompare(P[a[0]]?.start || ''));
+  return `<div class="edetail"><h2>${esc(TYPE_LABEL[t])}</h2><p class="jsub">${es.length} records across ${groups.length} projects, newest first.</p>${groups.map(([pid, rs]) => rs.map(e => `<div class="erec"><div class="proj">${P[pid] ? `<a href="#/projects/${pid}">${esc(P[pid].client)}: ${esc(P[pid].name)}</a>` : 'Project ' + esc(pid)}</div><b>${esc(e.n)}<span class="src ${e.s}">${SRC[e.s] || ''}</span></b>${e.d ? `<p>${esc(e.d)}</p>` : ''}${e.g ? `<div class="grain">${/^one row/i.test(e.g) ? esc(e.g.charAt(0).toUpperCase() + e.g.slice(1)) : 'One row: ' + esc(e.g)}</div>` : ''}${e.k.length ? `<div class="keys">${e.k.slice(0,14).map(k => `<span>${esc(k)}</span>`).join('')}${e.k.length > 14 ? `<span>and ${e.k.length - 14} more</span>` : ''}</div>` : ''}</div>`).join('')).join('')}</div>`;
+}
+/* ---------- live data and editing (runs inside bootCatalog, so it sees DATA, P, O, label, esc, drawList, drawPane, view, sel) ---------- */
+const SB = KB.sb, KN = () => SB.schema('knowledge');
+const AM = [['organisations','organizations'],['Organisation','Organization'],['organisation','organization'],['Programmes','Programs'],['programmes','programs'],['Programme','Program'],['programme','program'],['enrolment','enrollment'],['Enrolment','Enrollment'],['behaviour','behavior'],['centre','center']];
+const am = x => typeof x !== 'string' ? x : AM.reduce((s, [a, b]) => s.split(a).join(b), x).replace(/([a-z])isation/g, '$1ization');
+const TERMS = {}; KB.terms.forEach(t => { (TERMS[t.facet] ||= []).push(t); DATA.labels[`${t.facet}:${t.code}`] ||= am(t.label); });
+Object.values(TERMS).forEach(a => a.sort((x, y) => x.label.localeCompare(y.label)));
+
+const P_TEXT = {story:'engagement_story', scope:'scope_changes', feedback:'client_feedback', outcomes:'outcomes_reported', lessons:'challenges_lessons'};
+const RAW_P = {}, RAW_O = {};
+function applyP(p, r){
+  RAW_P[p.id] = r;
+  p.summary = am(r.summary); p.context = am(r.client_context); p.outcome = r.delivery_outcome;
+  p.tags = {...p.tags, domain:r.domains || [], service_line:r.service_lines || [], method:r.methods || [], tool:r.tools || [], beneficiary_group:r.beneficiary_groups || []};
+  p.deliverables = (r.key_deliverables || []).map(d => ({t:d.title, ft:d.file_type, id:d.drive_file_id, url:d.url, sl:d.service_line}));
+  const e = p.enr || {n:{}};
+  Object.entries(P_TEXT).forEach(([k, c]) => { e[k] = am(r[c] || ''); });
+  p.review = e.rev = {status:r.review_status, by:r.reviewed_by, at:r.reviewed_at};
+  p.enr = Object.keys(P_TEXT).some(k => e[k]) || p.enr ? e : null;
+}
+function applyO(o, r){
+  RAW_O[o.id] = r;
+  o.need = am(r.need_summary); o.approach = am(r.approach_summary); o.history = am(r.decision_history);
+  o.outputs = r.outputs_proposed || []; o.sl = r.service_lines || []; o.dom = r.domains || []; o.bg = r.beneficiary_groups || []; o.geo = r.geographies || [];
+  o.proposals = r.proposal_files || [];
+  o.review = {status:r.review_status, by:r.reviewed_by, at:r.reviewed_at};
+}
+KB.projects.forEach(r => { const p = P[String(r.wms_project_id)]; if(p) applyP(p, r); });
+KB.opps.forEach(r => { const o = O[String(r.wms_opportunity_id)]; if(o) applyO(o, r); });
+DATA.projects.forEach(p => { p.tags ||= {}; ['domain','service_line','method','tool','beneficiary_group'].forEach(f => p.tags[f] ||= []); p.deliverables ||= []; p.review ||= {}; });
+DATA.opps.forEach(o => { ['outputs','sl','dom','bg','geo','proposals'].forEach(f => o[f] ||= []); o.review ||= {}; });
+
+/* field definitions: what each section edits and how */
+const PSEL = 'wms_project_id,updated_at,review_status,reviewed_by,reviewed_at,summary,client_context,engagement_story,scope_changes,client_feedback,outcomes_reported,challenges_lessons,domains,service_lines,methods,tools,beneficiary_groups,key_deliverables,delivery_outcome';
+const OSEL = 'wms_opportunity_id,updated_at,review_status,reviewed_by,reviewed_at,need_summary,approach_summary,decision_history,outputs_proposed,service_lines,domains,beneficiary_groups,geographies,proposal_files';
+const FIELD_LABEL = {summary:'What we did', client_context:'About the client', engagement_story:'Key milestones', scope_changes:'Changes to scope or timeline', client_feedback:'What the client said',
+  outcomes_reported:'What happened after delivery', challenges_lessons:'Challenges and lessons', domains:'Domains', service_lines:'Type of work', methods:'Methods', tools:'Tools',
+  beneficiary_groups:'Who it served', key_deliverables:'Deliverables', delivery_outcome:'Outcome', review_status:'Review', need_summary:'What they needed',
+  approach_summary:'What Goalkeep proposed', decision_history:'How it went', outputs_proposed:'Outputs proposed', geographies:'Geography', proposal_files:'Proposal files'};
+const TAGF = {domains:'domain', service_lines:'service_line', methods:'method', tools:'tool', beneficiary_groups:'beneficiary_group'};
+
+/* ---------- small helpers ---------- */
+const isP = () => view === 'projects';
+const raw = () => isP() ? RAW_P[sel] : RAW_O[sel];
+const rec = () => isP() ? P[sel] : O[sel];
+function driveIdOf(s){
+  s = (s || '').trim(); if(!s) return null;
+  const m = s.match(/\/d\/([\w-]{20,})/) || s.match(/[?&]id=([\w-]{20,})/) || s.match(/^([\w-]{25,})$/);
+  return m ? m[1] : null;
+}
+function toast(msg, bad){
+  let t = $('#toast'); if(!t){ t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role','status'); document.body.append(t); }
+  t.textContent = msg; t.className = bad ? 'bad show' : 'show'; clearTimeout(t._h); t._h = setTimeout(() => t.className = '', bad ? 7000 : 3500);
+}
+async function save(patch, okMsg){
+  const r = raw(); if(!r) return false;
+  const tbl = isP() ? 'project_catalog' : 'opportunity', idc = isP() ? 'wms_project_id' : 'wms_opportunity_id';
+  const {data, error} = await KN().from(tbl).update(patch).eq(idc, sel).eq('updated_at', r.updated_at).select(isP() ? PSEL : OSEL);
+  if(error){ toast(`Couldn't save: ${error.message}`, true); return false; }
+  if(!data.length){
+    const fresh = await KN().from(tbl).select(isP() ? PSEL : OSEL).eq(idc, sel).single();
+    if(fresh.data) (isP() ? applyP : applyO)(rec(), fresh.data);
+    drawList(); drawPane();
+    toast('Someone else saved this record while you were editing. Their version is shown now; make your change again.', true);
+    return false;
+  }
+  (isP() ? applyP : applyO)(rec(), data[0]);
+  drawList(); drawPane(); toast(okMsg || 'Saved');
+  return true;
+}
+const btn = (txt, cls, attrs='') => `<button type="button" class="eb ${cls || ''}" ${attrs}>${txt}</button>`;
+const actions = () => `<div class="eactions">${btn('Save changes', 'primary', 'data-act="save"')}${btn('Cancel', '', 'data-act="cancel"')}</div>`;
+const ta = (name, lab, val, rows=6) => `<label class="ef"><span>${lab}</span><textarea name="${name}" rows="${rows}">${esc(val || '')}</textarea></label>`;
+
+/* ---------- editors ---------- */
+function textEditor(fields){ return fields.map(([c, l, v, rows]) => ta(c, l, v, rows)).join('').replace(fields.length === 1 ? '<span>' : '\u0000', '<span class="sr">') + actions(); }
+function tagEditor(facets, cur){
+  return facets.map(([col, facet, name]) => { const have = new Set(cur[col] || []); const known = (TERMS[facet] || []).map(t => t.code);
+    const extra = [...have].filter(c => !known.includes(c));
+    return `<fieldset class="ef tagpick" data-col="${col}"><legend>${name}</legend><div class="chips">${[...known, ...extra].map(c => `<button type="button" class="chip pick" data-code="${esc(c)}" aria-pressed="${have.has(c)}">${esc(label(facet, c))}</button>`).join('')}</div></fieldset>`; }).join('') + actions();
+}
+function rowsEditor(kind, rows){
+  const row = r => kind === 'dels'
+    ? `<div class="erow"><input name="t" placeholder="Title" value="${esc(r.t || '')}" aria-label="Title"><input name="link" placeholder="Drive link or web address" value="${esc(r.id ? drive(r.id) : (r.url || ''))}" aria-label="Link"><select name="ft" aria-label="File type"><option value="">Type</option>${(TERMS.file_type || []).map(t => `<option value="${t.code}" ${t.code === r.ft ? 'selected' : ''}>${esc(am(t.label))}</option>`).join('')}</select><input type="hidden" name="sl" value="${esc(r.sl || '')}">${btn('Remove', 'quiet', 'data-act="rm" aria-label="Remove this row"')}</div>`
+    : kind === 'props'
+    ? `<div class="erow two"><input name="title" placeholder="Title" value="${esc(r.title || '')}" aria-label="Title"><input name="link" placeholder="Drive link" value="${esc(r.drive_file_id ? drive(r.drive_file_id) : '')}" aria-label="Drive link">${btn('Remove', 'quiet', 'data-act="rm" aria-label="Remove this row"')}</div>`
+    : `<div class="erow"><input name="name" placeholder="Output" value="${esc(r.name || '')}" aria-label="Output"><input name="type" placeholder="Type, e.g. dashboard" value="${esc(r.type || '')}" aria-label="Type"><input name="notes" placeholder="Notes" value="${esc(r.notes || '')}" aria-label="Notes">${btn('Remove', 'quiet', 'data-act="rm" aria-label="Remove this row"')}</div>`;
+  return `<div class="erows" data-kind="${kind}" data-blank="${esc(row({}))}">${rows.map(row).join('')}</div>${btn('Add a row', 'quiet', 'data-act="add"')}${actions()}`;
+}
+function readRows(box){
+  const kind = $('.erows', box).dataset.kind;
+  return [...box.querySelectorAll('.erow')].map(el => { const v = n => (el.querySelector(`[name=${n}]`)?.value || '').trim();
+    if(kind === 'dels'){ if(!v('t') && !v('link')) return null; const id = driveIdOf(v('link')); return {title:v('t') || null, file_type:v('ft') || null, drive_file_id:id, url:id ? null : (v('link') || null), service_line:v('sl') || null}; }
+    if(kind === 'props'){ if(!v('title') && !v('link')) return null; return {title:v('title') || null, drive_file_id:driveIdOf(v('link'))}; }
+    if(!v('name')) return null; return {name:v('name'), type:v('type') || null, notes:v('notes') || null};
+  }).filter(Boolean);
+}
+
+const EDITORS = {
+  'p:summary': () => [textEditor([['summary', 'What we did', P[sel].summary, 7]]), box => ({summary: box.querySelector('[name=summary]').value.trim() || null})],
+  'p:context': () => [textEditor([['client_context', 'About the client', P[sel].context, 5]]), box => ({client_context: box.querySelector('[name=client_context]').value.trim() || null})],
+  'p:hist': () => { const e = P[sel].enr || {}; const f = [['engagement_story','How it started and key milestones',e.story,8],['scope_changes','Changes to scope or timeline',e.scope,4],['client_feedback','What the client said',e.feedback,4],['outcomes_reported','What happened after delivery',e.outcomes,4],['challenges_lessons','Challenges and lessons',e.lessons,4]];
+    return [`<p class="ehint">Write one point per sentence. A sentence that mentions a date, like "14 Oct 2026" or "Mar 2022", becomes a milestone.</p>` + textEditor(f), box => Object.fromEntries(f.map(([c]) => [c, box.querySelector(`[name=${c}]`).value.trim() || null]))]; },
+  'p:tags': () => { const r = RAW_P[sel]; const fs = [['domains','domain','Domains'],['service_lines','service_line','Type of work'],['methods','method','Methods'],['tools','tool','Tools'],['beneficiary_groups','beneficiary_group','Who it served']];
+    return [tagEditor(fs, r), readTags]; },
+  'p:dels': () => [rowsEditor('dels', P[sel].deliverables), box => ({key_deliverables: readRows(box)})],
+  'o:need': () => [textEditor([['need_summary', 'What they needed', O[sel].need, 6]]), box => ({need_summary: box.querySelector('[name=need_summary]').value.trim() || null})],
+  'o:approach': () => [textEditor([['approach_summary', 'What Goalkeep proposed', O[sel].approach, 7]]), box => ({approach_summary: box.querySelector('[name=approach_summary]').value.trim() || null})],
+  'o:history': () => [`<p class="ehint">Start each event with its date, like "14 Oct 2026: proposal sent." Each dated event becomes a point on the timeline.</p>` + textEditor([['decision_history', 'How it went', O[sel].history, 12]]), box => ({decision_history: box.querySelector('[name=decision_history]').value.trim() || null})],
+  'o:outputs': () => [rowsEditor('outputs', O[sel].outputs), box => ({outputs_proposed: readRows(box)})],
+  'o:tags': () => { const r = RAW_O[sel]; const fs = [['domains','domain','Domains'],['service_lines','service_line','Type of work'],['beneficiary_groups','beneficiary_group','Who it served']];
+    return [tagEditor(fs, r).replace('<div class="eactions">', `<label class="ef"><span>Geography, separated by commas</span><input name="geo" value="${esc((r.geographies || []).join(', '))}"></label><div class="eactions">`), box => ({...readTags(box), geographies: box.querySelector('[name=geo]').value.split(',').map(s => s.trim()).filter(Boolean)})]; },
+  'o:props': () => [rowsEditor('props', O[sel].proposals), box => ({proposal_files: readRows(box)})],
+};
+function readTags(box){ return Object.fromEntries([...box.querySelectorAll('.tagpick')].map(fs => [fs.dataset.col, [...fs.querySelectorAll('.pick[aria-pressed=true]')].map(b => b.dataset.code)])); }
+
+function openEditor(sect, key){
+  const [html, read] = EDITORS[key]();
+  const keep = sect.innerHTML, h2el = sect.querySelector('h2')?.cloneNode(true); h2el?.querySelector('.eb')?.remove(); const h2 = h2el ? h2el.outerHTML : '';
+  sect.classList.add('editing'); sect.innerHTML = h2 + `<form class="eform" novalidate>${html}</form>`;
+  const form = $('.eform', sect);
+  const first = form.querySelector('textarea, input:not([type=hidden]), .pick'); if(first) first.focus();
+  form.addEventListener('click', async ev => {
+    const b = ev.target.closest('button'); if(!b) return;
+    if(b.classList.contains('pick')) return b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+    const act = b.dataset.act;
+    if(act === 'cancel'){ sect.classList.remove('editing'); sect.innerHTML = keep; decorate(); }
+    if(act === 'rm') b.closest('.erow').remove();
+    if(act === 'add'){ const box = $('.erows', form); box.insertAdjacentHTML('beforeend', box.dataset.blank); box.lastElementChild.querySelector('input').focus(); }
+    if(act === 'save'){ b.disabled = true; b.textContent = 'Saving'; if(!(await save(read(form)))){ b.disabled = false; b.textContent = 'Save changes'; } }
+  });
+  form.addEventListener('keydown', ev => { if(ev.key === 'Escape'){ form.querySelector('[data-act=cancel]').click(); } });
+}
+
+/* ---------- decorate the open record: edit buttons, review bar, outcome, history ---------- */
+function decorate(){
+  const pane = $('#pane'); if(!pane || !sel || !rec() || !raw()) return;
+  pane.querySelectorAll('[data-edit]').forEach(sect => {
+    const h2 = sect.querySelector('h2'); if(!h2 || h2.querySelector('.eb')) return;
+    h2.classList.add('eh'); h2.insertAdjacentHTML('beforeend', btn('Edit', 'quiet small', `aria-label="Edit ${esc(h2.textContent)}"`));
+    h2.querySelector('.eb').addEventListener('click', () => openEditor(sect, sect.dataset.edit));
+  });
+  const art = $('.dossier', pane); if(!art || $('.revbar', art)) return;
+  const rv = rec().review || {}, ok = rv.status === 'approved';
+  art.insertAdjacentHTML('afterbegin', `<div class="revbar ${ok ? 'ok' : ''}"><span>${ok ? `Reviewed by ${esc(rv.by || 'a PM')}${rv.at ? ' on ' + esc(fmtDate(rv.at.slice(0,10))) : ''}` : 'AI draft, not yet reviewed by a PM'}</span>${btn(ok ? 'Mark as not reviewed' : 'Mark as reviewed', ok ? 'quiet' : 'primary', 'data-act="review"')}</div>`);
+  $('.revbar [data-act=review]', art).addEventListener('click', e => { e.target.disabled = true; save({review_status: ok ? 'ai_draft' : 'approved'}, ok ? 'Marked as not reviewed' : 'Marked as reviewed'); });
+  if(isP()){
+    const dd = [...art.querySelectorAll('.facts div')].find(d => d.querySelector('dt')?.textContent === 'Outcome')?.querySelector('dd');
+    if(dd){ dd.insertAdjacentHTML('beforeend', `<label class="sr" for="outsel">Change outcome</label><select id="outsel" class="mini"><option value="">Change</option>${Object.entries(OUTCOME).map(([v,l]) => `<option value="${v}">${l}</option>`).join('')}</select>`);
+      $('#outsel', dd).addEventListener('change', e => { if(e.target.value && e.target.value !== RAW_P[sel].delivery_outcome) save({delivery_outcome: e.target.value}, 'Outcome changed'); }); }
+  }
+  art.insertAdjacentHTML('beforeend', `<details class="more elog"><summary>Edit history</summary><div class="elog-body"><p class="quiet">Loading</p></div></details>`);
+  $('.elog', art).addEventListener('toggle', e => { if(e.target.open) loadLog(e.target); });
+}
+const short = (v, f) => { if(v == null || v === '') return 'empty'; if(f === 'delivery_outcome') return OUTCOME[v] || v; if(Array.isArray(v)) return v.length ? v.map(x => typeof x === 'object' ? (x.title || x.name || 'item') : (TAGF[f] ? label(TAGF[f], x) : label('o', x))).join(', ') : 'none'; const s = String(v); return s.length > 180 ? s.slice(0, 180) + '…' : s; };
+async function loadLog(det){
+  const body = $('.elog-body', det), tbl = isP() ? 'project_catalog' : 'opportunity', id = sel;
+  const {data, error} = await KN().from('edit_log').select('id,field,old_value,new_value,edited_by,edited_at').eq('table_name', tbl).eq('record_id', id).order('edited_at', {ascending:false}).limit(60);
+  if(error){ body.innerHTML = `<p class="quiet">Couldn't load the history: ${esc(error.message)}</p>`; return; }
+  if(!data.length){ body.innerHTML = `<p class="quiet">No edits yet. Changes made here are listed with who made them and when.</p>`; return; }
+  body.innerHTML = `<ol class="loglist">${data.map(l => `<li><div class="lh"><b>${esc(FIELD_LABEL[l.field] || l.field)}</b><span>${esc(l.edited_by)}, ${esc(new Date(l.edited_at).toLocaleString('en-IN', {day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit'}))}</span></div>
+    ${l.field === 'review_status' ? `<p class="lv">${l.new_value === 'approved' ? 'Marked as reviewed' : 'Marked as not reviewed'}</p>` : `<p class="lv"><span class="was">Before:</span> ${esc(short(l.old_value, l.field))}</p><p class="lv"><span class="was">After:</span> ${esc(short(l.new_value, l.field))}</p>${btn('Restore the earlier version', 'quiet small', `data-restore="${l.id}"`)}`}</li>`).join('')}</ol>`;
+  body.querySelectorAll('[data-restore]').forEach(b => b.addEventListener('click', () => { const l = data.find(x => String(x.id) === b.dataset.restore); if(confirm(`Restore "${FIELD_LABEL[l.field] || l.field}" to the version from before this edit?`)) save({[l.field]: l.old_value}, 'Earlier version restored'); }));
+}
+const _drawPane = drawPane;
+drawPane = function(){ _drawPane(); decorate(); };
+
+route();
+};
+</script>
+<script>window.GK = {"url": "https://tbkozmfbuntttjotpslr.supabase.co", "key": "sb_publishable_zfDb3zSOBPBcVM13u6_xtQ_oduz1cM_", "psel": "wms_project_id,updated_at,review_status,reviewed_by,reviewed_at,summary,client_context,engagement_story,scope_changes,client_feedback,outcomes_reported,challenges_lessons,domains,service_lines,methods,tools,beneficiary_groups,key_deliverables,delivery_outcome", "osel": "wms_opportunity_id,updated_at,review_status,reviewed_by,reviewed_at,need_summary,approach_summary,decision_history,outputs_proposed,service_lines,domains,beneficiary_groups,geographies,proposal_files"};</script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
+
+const sb = createClient(window.GK.url, window.GK.key, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true } });
+const main = document.getElementById('main'), who = document.getElementById('who');
+const card = html => { main.innerHTML = `<div class="gate"><div class="gate-card">${html}</div></div>`; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GOALKEEP = /@goalkeep\.(net|org)$/i;
+
+function signInCard(note){
+  card(`<h1>Goalkeep catalog</h1><p>Past projects and opportunities, for Goalkeep staff to look up, review and edit.</p>
+    ${note ? `<p class="gate-note">${note}</p>` : ''}
+    <button type="button" class="eb primary big" id="go">Sign in with Google</button>
+    <p class="gate-small">Use your goalkeep.net or goalkeep.org account.</p>`);
+  document.getElementById('go').addEventListener('click', () => sb.auth.signInWithOAuth({
+    provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } }));
+}
+async function signOut(){ await sb.auth.signOut(); location.hash = ''; location.reload(); }
+
+async function all(q, size = 1000){ // page past the API's row limit
+  let out = [], from = 0;
+  for(;;){ const { data, error } = await q().range(from, from + size - 1); if(error) throw error; out = out.concat(data); if(data.length < size) return out; from += size; }
+}
+
+async function start(session){
+  const email = session.user.email || '';
+  who.innerHTML = `<span>${esc(email)}</span><button type="button" class="eb quiet small" id="out">Sign out</button>`;
+  document.getElementById('out').addEventListener('click', signOut);
+  if(!GOALKEEP.test(email)){ card(`<h1>This account can't open the catalog</h1><p>You're signed in as ${esc(email)}. The catalog is open to goalkeep.net and goalkeep.org Google accounts only.</p><button type="button" class="eb primary" id="sw">Sign in with another account</button>`);
+    document.getElementById('sw').addEventListener('click', signOut); return; }
+  card(`<p class="gate-load">Loading the catalog</p>`);
+  const kn = () => sb.schema('knowledge');
+  try {
+    const [snap, projects, opps, terms] = await Promise.all([
+      all(() => kn().from('catalog_snapshot').select('seq,chunk,built_at').order('seq')),
+      all(() => kn().from('project_catalog').select(window.GK.psel).order('wms_project_id')),
+      all(() => kn().from('opportunity').select(window.GK.osel).eq('catalog_status', 'catalogued').order('wms_opportunity_id')),
+      all(() => kn().from('taxonomy_term').select('facet,code,label').eq('is_active', true))]);
+    if(!snap.length) throw new Error('The catalog has no data for this account yet.');
+    const DATA = JSON.parse(snap.map(s => s.chunk).join(''));
+    window.bootCatalog(DATA, { sb, email, projects, opps, terms });
+  } catch(e){
+    card(`<h1>The catalog didn't load</h1><p>${esc(e.message || e)}</p><p class="gate-small">If this keeps happening, tell the catalog admin and mention this message.</p><button type="button" class="eb" id="retry">Try again</button>`);
+    document.getElementById('retry').addEventListener('click', () => location.reload());
+  }
+}
+
+const { data: { session } } = await sb.auth.getSession();
+if(session){ window.__booted = true; start(session); } else signInCard(esc(new URLSearchParams(location.search).get('error_description') || ''));
+sb.auth.onAuthStateChange((ev, s) => { if(ev === 'SIGNED_IN' && s && !window.__booted){ window.__booted = true; start(s); } });
+
+</script>
+</body>
+</html>
