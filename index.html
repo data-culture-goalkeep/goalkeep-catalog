@@ -921,6 +921,29 @@ async function all(q, size = 1000){ // page past the API's row limit
   for(;;){ const { data, error } = await q().range(from, from + size - 1); if(error) throw error; out = out.concat(data); if(data.length < size) return out; from += size; }
 }
 
+const AM = [['organisations','organizations'],['Organisation','Organization'],['organisation','organization'],['Programmes','Programs'],['programmes','programs'],['Programme','Program'],['programme','program'],['enrolment','enrollment'],['Enrolment','Enrollment'],['behaviour','behavior'],['centre','center']];
+const am = x => typeof x !== 'string' ? x : AM.reduce((s, [a, b]) => s.split(a).join(b), x).replace(/([a-z])isation/g, '$1ization');
+const MT_ORDER = ['originated', 'showcase', 'pm_added', 'ai_suggested'];
+function assemble(S, projects, opps, ents, matches){
+  const PR = Object.fromEntries(projects.map(r => [String(r.wms_project_id), r]));
+  const OR = Object.fromEntries(opps.map(r => [String(r.wms_opportunity_id), r]));
+  const MB = {}; matches.forEach(m => (MB[String(m.wms_opportunity_id)] ||= []).push(m));
+  const names = Object.fromEntries(projects.map(r => [String(r.wms_project_id), [r.project_name, r.client_name]]));
+  return {built: S.built, links: S.links, labels: S.labels, channels: S.channels,
+    projects: S.projects.filter(s => PR[s.id]).map(s => { const r = PR[s.id];
+      return {id: s.id, client: r.client_name, name: r.project_name, start: r.start_date, end: r.end_date, folder: r.drive_project_folder_url, notes: am(r.notes),
+        ptype: s.ptype, pm: s.pm, similar: s.similar, status: r.review_status, tags: {geography: s.geo || []}, deliverables: [], ...(r.enr_src || r.enr_cov ? {enr: {n: (r.enr_src || []).reduce((a, x) => (a[x.type] = (a[x.type] || 0) + 1, a), {}), cov: am(r.enr_cov || '')}} : {})}; }),
+    opps: opps.map(r => { const s = {id: String(r.wms_opportunity_id)}; s.fc = S.fcfix[s.id] ?? r.first_contact_date; s.amt = r.amount;
+      const m = (MB[s.id] || []).sort((a, b) => MT_ORDER.indexOf(a.match_type) - MT_ORDER.indexOf(b.match_type) || (b.similarity || 0) - (a.similarity || 0))
+        .map(x => { const p = String(x.wms_project_id), nc = names[p] || S.pmap[p] || []; return {t: x.match_type, p, n: nc[0], c: nc[1], w: x.why}; });
+      return {id: s.id, name: am(r.opportunity_name), org: r.org_name, offer: r.offering_pitched, status: r.status, stage: r.stage, amt: s.amt, fc: s.fc, ps: r.proposal_sent_date,
+        pst: r.proposal_status, pnote: am(r.proposal_note), partners: r.partners || [], callnotes: r.call_notes || [], slack: r.slack_threads || [], notes: am(r.notes), m,
+        need: '', approach: '', history: '', outputs: [], sl: [], dom: [], bg: [], geo: [], proposals: []}; }),
+    ents: ents.filter(e => e.in_ids !== false).map(e => ({id: e.id, pid: String(e.wms_project_id), t: e.entity_type, o: e.original_entity_type, r: e.entity_role,
+      n: am(e.client_entity_name + (e.entity_type === 'other' && e.proposed_entity_type ? ` [${e.proposed_entity_type.replace(/_/g, ' ')}]` : '')),
+      d: am(e.description), g: am(e.grain), s: e.system_status, k: e.key_fields || []}))};
+}
+
 async function start(session){
   const email = session.user.email || '';
   who.innerHTML = `<span>${esc(email)}</span><button type="button" class="eb quiet small" id="out">Sign out</button>`;
@@ -930,13 +953,15 @@ async function start(session){
   card(`<p class="gate-load">Loading the catalog</p>`);
   const kn = () => sb.schema('knowledge');
   try {
-    const [snap, projects, opps, terms] = await Promise.all([
+    const [snap, projects, opps, terms, ents, matches] = await Promise.all([
       all(() => kn().from('catalog_snapshot').select('seq,chunk,built_at').order('seq')),
-      all(() => kn().from('project_catalog').select(window.GK.psel).order('wms_project_id')),
-      all(() => kn().from('opportunity').select(window.GK.osel).eq('catalog_status', 'catalogued').order('wms_opportunity_id')),
-      all(() => kn().from('taxonomy_term').select('facet,code,label').eq('is_active', true))]);
+      all(() => kn().from('project_catalog').select(window.GK.psel + ',client_name,project_name,start_date,end_date,drive_project_folder_url,notes,enr_cov:enrichment_sources->>coverage_note,enr_src:enrichment_sources->sources').order('wms_project_id')),
+      all(() => kn().from('opportunity').select(window.GK.osel + ',opportunity_name,org_name,offering_pitched,status,stage,amount,first_contact_date,proposal_sent_date,proposal_status,proposal_note,partners,call_notes,slack_threads,notes').eq('catalog_status', 'catalogued').order('wms_opportunity_id')),
+      all(() => kn().from('taxonomy_term').select('facet,code,label').eq('is_active', true)),
+      all(() => kn().from('project_entity').select('id,wms_project_id,entity_type,original_entity_type,proposed_entity_type,entity_role,client_entity_name,description,grain,system_status,key_fields,in_ids').order('id')),
+      all(() => kn().from('opportunity_match').select('wms_opportunity_id,wms_project_id,match_type,similarity,why').order('id'))]);
     if(!snap.length) throw new Error('The catalog has no data for this account yet.');
-    const DATA = JSON.parse(snap.map(s => s.chunk).join(''));
+    const DATA = assemble(JSON.parse(snap.map(s => s.chunk).join('')), projects, opps, ents, matches);
     window.bootCatalog(DATA, { sb, email, projects, opps, terms });
   } catch(e){
     card(`<h1>The catalog didn't load</h1><p>${esc(e.message || e)}</p><p class="gate-small">If this keeps happening, tell the catalog admin and mention this message.</p><button type="button" class="eb" id="retry">Try again</button>`);

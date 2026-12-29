@@ -34,8 +34,8 @@ signed-in account.
 - `index.html` is generated. Its parts are in `src/`: `catalog_template.html` (the catalog views), `hist.js` and
   `hist.css` (project history layout), `parse.js` (opportunity timeline), `edit.js` and `edit.css` (editing),
   `loader.js` (sign-in and data loading).
-- Read-only parts of the page (IDS entity records and links, labels, Slack channel names, PM names, project types)
-  come from `knowledge.catalog_snapshot`, rebuilt when the catalog is re-cataloged. Every editable field is read live.
+- Almost everything is read live from the `knowledge` tables. A small read-only snapshot (labels, entity-map links, Slack channel names, PM names, project types, similar projects)
+  sits in `knowledge.catalog_snapshot` and is rebuilt when the catalog is re-cataloged.
 - `supabase/migrations/` has the database changes for sign-in, access rules, the review stamp and the change log.
 
 ## Setup checklist
