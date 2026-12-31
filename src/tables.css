@@ -154,3 +154,24 @@ body.drawer-open{overflow:hidden}
 .undotoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;display:flex;gap:14px;align-items:center;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:14px;box-shadow:0 6px 20px rgb(0 0 0 / .2)}
 .undotoast[hidden]{display:none}
 .undotoast button{border:0;background:none;color:var(--highlight);font:700 14px var(--ui);text-decoration:underline;cursor:pointer;padding:4px}
+/* Side panel: roomier sections, and each file or message as a full-width row that is easy to click */
+.dr-body{gap:22px;padding:18px 22px 32px}
+.dr-body h3{font-size:12.5px;letter-spacing:.01em;margin:0 0 8px}
+.nextstep{background:var(--primary-soft);border-radius:10px;padding:14px 16px}
+.nextstep h3{color:var(--primary)}
+.nextstep p{font-size:15px;line-height:1.55;color:var(--ink)}
+.srows{display:grid;gap:8px}
+.srow{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet);color:var(--ink);text-decoration:none}
+a.srow:hover{border-color:var(--primary);background:var(--primary-soft)}
+a.srow:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.srow svg{flex:none;color:var(--primary)}
+.srow.static svg{color:var(--slate)}
+.sr-t{display:grid;gap:2px;min-width:0;flex:1}
+.sr-title{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
+.sr-kind{font-size:12.5px;color:var(--slate)}
+.sr-go{flex:none;color:var(--primary);font-weight:700}
+.drfolder{margin-top:10px}
+.evkids{gap:16px}
+.kid-h{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.kid-h .linkbtn{text-align:left;font-size:14px;padding:0}
+.byai{flex:none;font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--primary);background:var(--primary-soft);border-radius:4px;padding:1px 5px;cursor:help}

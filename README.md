@@ -32,10 +32,10 @@ signed-in account.
 ## Deliverables and Review list
 
 - **Deliverables** lists every row of `knowledge.deliverable` (planned in WMS or found in project folders) with filters for
-  project, type, financial year, phase, delivered, file and domain. Read-only. There are no descriptions yet.
+  project, type, financial year, phase, delivered, file and domain. Read-only. There are no descriptions yet. `link_origin` says who added each link: `wms` (staff, in the work management system), `drive_index` (Claude, from the project's Drive folder) or `catalog_match` (Claude, matched to an output on the project's catalog page, with `link_note` naming it). Links Claude added show a small AI mark, and the "Link added by" filter picks them out.
 - **Review list** (last tab) lists `knowledge.review_item`, grouped into Data security, Drive tidy-up and Catalog accuracy.
   Staff can change only who an item is assigned to, its status (Open, In progress, Done, Won't fix) and a note; every change
-  goes to `edit_log`. "Assigned to me" matches the signed-in email to `knowledge.team_member.email` (goalkeep.net and
+  goes to `edit_log`. The tab opens on "Assigned to me", which matches the signed-in email to `knowledge.team_member.email` (goalkeep.net and
   goalkeep.org count as the same address).
 - `knowledge.team_member` is the KMS's own directory (name, the name WMS uses, work email, active). It holds no pay or
   contact details; `wms_team_member_id` can link it to `public.team_members` later. `knowledge.project_pm` gives each

@@ -50,7 +50,8 @@ button,input,select{font:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:10px;font:800 19px/1 var(--display);letter-spacing:-.01em;white-space:nowrap;text-decoration:none;color:var(--ink)}
 .brand::before{content:"";width:16px;height:24px;flex:none;background:var(--mark) center/contain no-repeat}
 .brand span{font-weight:600;color:var(--slate)}
-.themebtn{flex:none;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);font:600 13px/1 var(--ui);cursor:pointer;white-space:nowrap}
+.themebtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:36px;height:36px;padding:0;border-radius:999px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);font:600 13px/1 var(--ui);cursor:pointer;white-space:nowrap}
+.themebtn .themetxt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .themebtn:hover{background:var(--sunk)}
 .menubtn,.menuclose,.navpanel-head{display:none}
 .navpanel{display:contents}
@@ -250,7 +251,8 @@ details.more[open] summary{margin-bottom:8px}
   .navpanel .views a{padding:12px 14px;border-radius:8px;font-size:16px;min-height:44px}
   .stamp{margin:0;white-space:normal}
   .navpanel .who{flex-wrap:wrap}
-  .navpanel .themebtn{align-self:flex-start;min-height:44px}
+  .navpanel .themebtn{align-self:flex-start;width:auto;height:44px;padding:0 14px}
+  .navpanel .themebtn .themetxt{position:static;width:auto;height:auto;overflow:visible;clip:auto}
   .navback{display:block;position:fixed;inset:0;background:rgb(0 0 0 / .3);z-index:29}
   .navback[hidden]{display:none}
   body.menu-open{overflow:hidden}
@@ -295,13 +297,17 @@ details.more[open] summary{margin-bottom:8px}
 (function(){
   var btn = document.getElementById('themeBtn'), root = document.documentElement;
   var NEXT = { system: 'light', light: 'dark', dark: 'system' }, LABEL = { system: 'Theme: auto', light: 'Theme: light', dark: 'Theme: dark' };
+  var ICON = { system: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>',
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    dark: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>' };
   var mode = 'system';
   try { mode = localStorage.getItem('gk-kms-theme') || 'system'; } catch (e) {}
   if (!NEXT[mode]) mode = 'system';
   function apply(m){
     mode = m;
     if (mode === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
-    btn.textContent = LABEL[mode];
+    btn.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[mode] + '</svg><span class="themetxt">' + LABEL[mode] + '</span>';
+    btn.title = LABEL[mode] + ' (click to change)';
     btn.setAttribute('aria-label', 'Color theme: ' + (mode === 'system' ? 'follow system' : mode) + '. Switch to ' + (NEXT[mode] === 'system' ? 'follow system' : NEXT[mode]));
   }
   apply(mode);
