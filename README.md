@@ -1,6 +1,6 @@
-# Goalkeep catalog
+# Goalkeep KMS (Knowledge Management System)
 
-The catalog of Goalkeep's past projects and BD opportunities, for staff to look up, review and edit.
+Goalkeep's past projects, BD opportunities and deliverables, for staff to look up, review and edit. Formerly "Goalkeep catalog"; the address (https://goalkeep-catalog.vercel.app) and repo name are unchanged so sign-in redirects keep working.
 It is a single static page on Vercel. It holds no catalog data itself: after Google sign-in it reads everything from the
 `knowledge` schema of the Goalkeep WM Supabase project.
 
@@ -29,9 +29,13 @@ so nobody overwrites someone else's change without seeing it.
 "Mark as reviewed" sets `review_status = 'approved'`; the database stamps `reviewed_by` and `reviewed_at` from the
 signed-in account.
 
+## Look
+
+The Goalkeep Data design system: Nunito Sans for text, Nunito for titles, Goalkeep blue for the active tab and main buttons, light and dark themes. The theme button in the top bar cycles auto (follow the device) → light → dark and remembers the choice in the browser. The Goalkeep mark is in `img/` (`mark-light.png` for light backgrounds, `mark-dark.png` for dark).
+
 ## How it's put together
 
-- `index.html` is generated. Its parts are in `src/`: `catalog_template.html` (the catalog views), `hist.js` and
+- `index.html` is generated: run `python3 build.py`, which inlines the files named in `/*@include …*/` markers into `src/page.html`. The parts: `page.html` (layout, styles, the catalog views), `hist.js` and
   `hist.css` (project history layout), `parse.js` (opportunity timeline), `edit.js` and `edit.css` (editing),
   `loader.js` (sign-in and data loading).
 - Almost everything is read live from the `knowledge` tables. A small read-only snapshot (labels, entity-map links, Slack channel names, PM names, project types, similar projects)

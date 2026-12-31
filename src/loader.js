@@ -7,7 +7,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const GOALKEEP = /@goalkeep\.(net|org)$/i;
 
 function signInCard(note){
-  card(`<h1>Goalkeep catalog</h1><p>Past projects and opportunities, for Goalkeep staff to look up, review and edit.</p>
+  card(`<span class="gate-mark" role="img" aria-label="Goalkeep"></span><h1>Goalkeep Knowledge Management System</h1><p>Six years of Goalkeep's projects, proposals and deliverables in one place: find similar past work, reuse what we built, and keep the records accurate.</p>
     ${note ? `<p class="gate-note">${note}</p>` : ''}
     <button type="button" class="eb primary big" id="go">Sign in with Google</button>
     <p class="gate-small">Use your goalkeep.net or goalkeep.org account.</p>`);
@@ -48,9 +48,9 @@ async function start(session){
   const email = session.user.email || '';
   who.innerHTML = `<span>${esc(email)}</span><button type="button" class="eb quiet small" id="out">Sign out</button>`;
   document.getElementById('out').addEventListener('click', signOut);
-  if(!GOALKEEP.test(email)){ card(`<h1>This account can't open the catalog</h1><p>You're signed in as ${esc(email)}. The catalog is open to goalkeep.net and goalkeep.org Google accounts only.</p><button type="button" class="eb primary" id="sw">Sign in with another account</button>`);
+  if(!GOALKEEP.test(email)){ card(`<h1>This account can't open the KMS</h1><p>You're signed in as ${esc(email)}. The KMS is open to goalkeep.net and goalkeep.org Google accounts only.</p><button type="button" class="eb primary" id="sw">Sign in with another account</button>`);
     document.getElementById('sw').addEventListener('click', signOut); return; }
-  card(`<p class="gate-load">Loading the catalog</p>`);
+  card(`<p class="gate-load">Loading the KMS</p>`);
   const kn = () => sb.schema('knowledge');
   try {
     const [snap, projects, opps, terms, ents, matches] = await Promise.all([
@@ -60,11 +60,11 @@ async function start(session){
       all(() => kn().from('taxonomy_term').select('facet,code,label').eq('is_active', true)),
       all(() => kn().from('project_entity').select('id,wms_project_id,entity_type,original_entity_type,proposed_entity_type,entity_role,client_entity_name,description,grain,system_status,key_fields,in_ids').order('id')),
       all(() => kn().from('opportunity_match').select('wms_opportunity_id,wms_project_id,match_type,similarity,why').order('id'))]);
-    if(!snap.length) throw new Error('The catalog has no data for this account yet.');
+    if(!snap.length) throw new Error('The KMS has no data for this account yet.');
     const DATA = assemble(JSON.parse(snap.map(s => s.chunk).join('')), projects, opps, ents, matches);
     window.bootCatalog(DATA, { sb, email, projects, opps, terms });
   } catch(e){
-    card(`<h1>The catalog didn't load</h1><p>${esc(e.message || e)}</p><p class="gate-small">If this keeps happening, tell the catalog admin and mention this message.</p><button type="button" class="eb" id="retry">Try again</button>`);
+    card(`<h1>The KMS didn't load</h1><p>${esc(e.message || e)}</p><p class="gate-small">If this keeps happening, tell the KMS admin and mention this message.</p><button type="button" class="eb" id="retry">Try again</button>`);
     document.getElementById('retry').addEventListener('click', () => location.reload());
   }
 }

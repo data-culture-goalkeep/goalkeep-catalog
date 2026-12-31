@@ -1,7 +1,8 @@
 /* ---------- sign-in gate ---------- */
 .gate{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:24px}
 .gate-card{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-pane);padding:32px 30px;max-width:420px;width:100%}
-.gate-card h1{font-size:24px;letter-spacing:-.015em;margin:0 0 10px}
+.gate-card h1{font:800 24px/1.2 var(--display);margin:0 0 10px}
+.gate-mark{display:block;width:40px;height:60px;margin:0 0 16px;background:var(--mark) center/contain no-repeat}
 .gate-card p{margin:0 0 18px;color:var(--slate)}
 .gate-note{background:var(--rose-tint);color:var(--rose);padding:8px 10px;border-radius:8px}
 .gate-small{font-size:13px;margin:14px 0 0!important}
@@ -10,7 +11,7 @@
 /* ---------- buttons ---------- */
 .eb{border:1px solid var(--rule);background:var(--sheet);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px;font-weight:550}
 .eb:hover{border-color:var(--slate)}
-.eb.primary{background:var(--sage);border-color:var(--sage);color:var(--sheet)}
+.eb.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .eb.primary:hover{filter:brightness(1.08)}
 .eb.quiet{background:transparent}
 .eb.small{padding:2px 9px;font-size:12.5px;font-weight:500}
@@ -33,7 +34,7 @@ select.mini{margin-inline-start:8px;font-size:12.5px;padding:1px 4px;border:1px 
 .ehint{font-size:13px;color:var(--slate);margin:0}
 .tagpick .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip.pick{cursor:pointer;border:1px solid var(--rule);background:transparent}
-.chip.pick[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:var(--sheet)}
+.chip.pick[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .erows{display:grid;gap:8px}
 .erow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.8fr) auto;gap:6px;align-items:center}
 .erow.two{grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) auto}

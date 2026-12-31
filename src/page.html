@@ -3,24 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Goalkeep catalog</title>
+<title>Goalkeep KMS</title>
+<link rel="icon" href="/img/mark-light.png">
+<script>try{var t=localStorage.getItem('gk-kms-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
-@font-face{font-family:'Bricolage';src:url(/fonts/bricolage.woff2) format('woff2');font-weight:200 800;font-display:swap}
-@font-face{font-family:'Source Serif';src:url(/fonts/serif-400.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Source Serif';src:url(/fonts/serif-400-italic.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:'Source Serif';src:url(/fonts/serif-600.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Nunito Sans';src:url(/fonts/nunito-sans.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+@font-face{font-family:'Nunito Sans';src:url(/fonts/nunito-sans-italic.woff2) format('woff2');font-weight:200 1000;font-style:italic;font-display:swap}
+@font-face{font-family:'Nunito';src:url(/fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+/* Goalkeep Data design system. Light by default; dark follows the system unless the theme button picks one. */
 :root{
-  --paper:#F2F4F1; --sheet:#FFFFFF; --sunk:#E7EBE6; --ink:#1C2340; --slate:#586079; --rule:#D5DBD4;
-  --sage:#2F6B5B; --sage-tint:#E1ECE7; --mari:#C98A12; --mari-ink:#7E5600; --mari-tint:#F6EBD3;
-  --rose:#A8414F; --rose-tint:#F4E1E3; --indigo-tint:#E3E6F1; --focus:#2F5BD3;
-  --ui:'Bricolage',ui-sans-serif,system-ui,sans-serif; --prose:'Source Serif',Georgia,serif;
-  --r-pane:14px; --r-chip:6px;
+  --paper:#F6F5F0; --sheet:#FFFFFF; --sunk:#EFEDE7; --ink:#3F3D3D; --slate:#6B6868; --rule:#DDD9D1;
+  --sage:#256B4D; --sage-tint:#DDF0E5; --mari:#8A5A00; --mari-ink:#8A5A00; --mari-tint:#FAF3E0;
+  --rose:#B3261E; --rose-tint:#FBE0DD; --indigo-tint:#E8F0FB; --focus:#2F4993;
+  --primary:#2F4993; --primary-dark:#24397A; --on-primary:#FFFFFF; --primary-soft:#E8F0FB; --highlight:#E9C452;
+  --k-money:#6B57B5; --k-delivery:#1F7A6A; --mark:url(/img/mark-light.png);
   color-scheme:light;
+  --ui:'Nunito Sans',system-ui,sans-serif; --prose:'Nunito Sans',system-ui,sans-serif; --display:'Nunito','Nunito Sans',system-ui,sans-serif;
+  --r-pane:8px; --r-chip:6px;
 }
-@media (prefers-color-scheme:dark){:root{
-  --paper:#12172A; --sheet:#1A2036; --sunk:#232A44; --ink:#E7EAF3; --slate:#A3ABC2; --rule:#323A57;
-  --sage:#6FBFA8; --sage-tint:#1F3A35; --mari:#E2A93A; --mari-ink:#F0C46E; --mari-tint:#3A2F17;
-  --rose:#E48795; --rose-tint:#40222A; --indigo-tint:#262E4C; --focus:#8EA9FF; color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --paper:#1E1D1D; --sheet:#2A2828; --sunk:#353333; --ink:#ECEAE6; --slate:#A9A6A3; --rule:#474444;
+  --sage:#7CCBA2; --sage-tint:#1F3A2D; --mari:#E9C452; --mari-ink:#E9C452; --mari-tint:#3A3220;
+  --rose:#F2A08F; --rose-tint:#43231F; --indigo-tint:#26304D; --focus:#8DA2E0;
+  --primary:#8DA2E0; --primary-dark:#A9BAEA; --on-primary:#1E1D1D; --primary-soft:#26304D; --highlight:#E9C452;
+  --k-money:#A898E8; --k-delivery:#79C2B4; --mark:url(/img/mark-dark.png);
+  color-scheme:dark;}}
+:root[data-theme=dark]{
+  --paper:#1E1D1D; --sheet:#2A2828; --sunk:#353333; --ink:#ECEAE6; --slate:#A9A6A3; --rule:#474444;
+  --sage:#7CCBA2; --sage-tint:#1F3A2D; --mari:#E9C452; --mari-ink:#E9C452; --mari-tint:#3A3220;
+  --rose:#F2A08F; --rose-tint:#43231F; --indigo-tint:#26304D; --focus:#8DA2E0;
+  --primary:#8DA2E0; --primary-dark:#A9BAEA; --on-primary:#1E1D1D; --primary-soft:#26304D; --highlight:#E9C452;
+  --k-money:#A898E8; --k-delivery:#79C2B4; --mark:url(/img/mark-dark.png);
+  color-scheme:dark;}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:var(--paper);color:var(--ink);font:400 15px/1.45 var(--ui);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
@@ -30,13 +44,17 @@ button,input,select{font:inherit;color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- top bar ---------- */
-.bar{display:flex;align-items:center;gap:28px;padding:14px 28px;border-bottom:1px solid var(--rule);background:var(--paper);position:sticky;top:0;z-index:5}
-.brand{font-weight:700;font-size:19px;letter-spacing:-.01em;white-space:nowrap}
-.brand span{font-weight:400;color:var(--slate)}
+.bar{display:flex;align-items:center;gap:28px;padding:12px 28px;border-bottom:1px solid var(--rule);background:var(--sheet);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font:800 19px/1 var(--display);letter-spacing:-.01em;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.brand::before{content:"";width:26px;height:39px;flex:none;background:var(--mark) center/contain no-repeat}
+.brand span{font-weight:600;color:var(--slate)}
+.themebtn{flex:none;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);font:600 13px/1 var(--ui);cursor:pointer;white-space:nowrap}
+.themebtn:hover{background:var(--sunk)}
 .views{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:999px}
 .views a{text-decoration:none;padding:7px 16px;border-radius:999px;font-weight:550;font-size:14.5px;color:var(--slate);white-space:nowrap}
-.views a[aria-current=page]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 0 var(--rule)}
+.views a[aria-current=page]{background:var(--primary);color:var(--on-primary)}
 .views a:hover{color:var(--ink)}
+.views a[aria-current=page]:hover{color:var(--on-primary)}
 .stamp{margin-left:auto;color:var(--slate);font-size:13px;white-space:nowrap}
 
 /* ---------- split layout ---------- */
@@ -48,7 +66,7 @@ button,input,select{font:inherit;color:inherit}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--sheet)}
 .seg button{border:0;background:none;padding:6px 10px;font-size:13.5px;cursor:pointer;color:var(--slate)}
 .seg button+button{border-left:1px solid var(--rule)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.seg button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
 select.pick{border:1px solid var(--rule);border-radius:8px;background:var(--sheet);padding:6px 8px;font-size:13.5px;max-width:100%}
 .count{font-size:13px;color:var(--slate)}
 .list{overflow:auto;flex:1;padding:6px 10px 24px}
@@ -78,7 +96,7 @@ button.chip{border:0;cursor:pointer}
 /* ---------- dossier ---------- */
 .dossier{max-width:1240px;padding:30px 40px 64px}
 .d-client{font-size:15px;color:var(--slate);font-weight:500}
-.d-title{font-size:clamp(26px,2.6vw,36px);line-height:1.12;letter-spacing:-.018em;font-weight:680;margin:4px 0 20px;max-width:30ch}
+.d-title{font-family:var(--display);font-size:clamp(26px,2.6vw,34px);line-height:1.15;letter-spacing:-.01em;font-weight:800;margin:4px 0 20px;max-width:30ch}
 .facts{display:flex;flex-wrap:wrap;gap:12px 36px;margin:0 0 30px;padding:0}
 .facts div{display:grid;gap:2px}
 .facts dt{font-size:12.5px;color:var(--slate)}
@@ -121,8 +139,7 @@ details.more[open] summary{margin-bottom:8px}
 .key span{display:inline-flex;align-items:center;gap:6px}
 .dot{width:11px;height:11px;border-radius:50%;flex:none;background:var(--k);box-shadow:0 0 0 3px var(--sheet)}
 .dot.approx{background:var(--sheet);border:2px solid var(--k)}
-.k-contact{--k:var(--slate)} .k-proposal{--k:var(--mari)} .k-money{--k:#6B57B5} .k-delivery{--k:#2F7FA8} .k-won{--k:var(--sage)} .k-lost{--k:var(--rose)} .k-note{--k:var(--rule)}
-@media (prefers-color-scheme:dark){.k-money{--k:#A898E8}.k-delivery{--k:#6BB7DD}}
+.k-contact{--k:var(--slate)} .k-proposal{--k:var(--mari)} .k-money{--k:var(--k-money)} .k-delivery{--k:var(--k-delivery)} .k-won{--k:var(--sage)} .k-lost{--k:var(--rose)} .k-note{--k:var(--rule)}
 .lead{font-family:var(--prose);font-size:15px;color:var(--slate);margin:0 0 14px;font-style:italic}
 .tl{position:relative;margin:0;padding:0;list-style:none}
 .tl::before{content:"";position:absolute;left:83px;top:6px;bottom:6px;width:2px;background:var(--sunk);border-radius:2px}
@@ -237,15 +254,33 @@ details.more[open] summary{margin-bottom:8px}
 </head>
 <body>
 <header class="bar">
-  <div class="brand">Goalkeep <span>catalog</span></div>
-  <nav class="views" aria-label="Catalog views">
+  <a class="brand" href="#/" title="Goalkeep Knowledge Management System">Goalkeep <span>KMS</span></a>
+  <nav class="views" aria-label="KMS views">
     <a href="#/opportunities" data-view="opportunities">Opportunities</a>
     <a href="#/projects" data-view="projects">Projects</a>
     <a href="#/entities" data-view="entities">IDS entity map</a>
   </nav>
   <div class="stamp" id="stamp"></div>
   <div class="who" id="who"></div>
+  <button type="button" class="themebtn" id="themeBtn"></button>
 </header>
+<script>
+(function(){
+  var btn = document.getElementById('themeBtn'), root = document.documentElement;
+  var NEXT = { system: 'light', light: 'dark', dark: 'system' }, LABEL = { system: 'Theme: auto', light: 'Theme: light', dark: 'Theme: dark' };
+  var mode = 'system';
+  try { mode = localStorage.getItem('gk-kms-theme') || 'system'; } catch (e) {}
+  if (!NEXT[mode]) mode = 'system';
+  function apply(m){
+    mode = m;
+    if (mode === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
+    btn.textContent = LABEL[mode];
+    btn.setAttribute('aria-label', 'Color theme: ' + (mode === 'system' ? 'follow system' : mode) + '. Switch to ' + (NEXT[mode] === 'system' ? 'follow system' : NEXT[mode]));
+  }
+  apply(mode);
+  btn.addEventListener('click', function(){ apply(NEXT[mode]); try { localStorage.setItem('gk-kms-theme', mode); } catch (e) {} });
+})();
+</script>
 <main id="main"></main>
 
 <script>
@@ -400,7 +435,7 @@ function oppItem(o){
   return `<button class="item" role="option" type="button" data-id="${o.id}" aria-selected="${selected(o.id)}" style="--accent:var(--mari)"><span class="who">${esc(o.org || 'Client not recorded')}</span><span class="side"><span class="pill ${st}">${esc(o.status)}</span>${esc(fy(o.fc))}</span><span class="what">${esc(o.name)}</span></button>`;
 }
 function oppDossier(o){
-  if(!o) return `<div class="dossier"><p class="prose">This opportunity isn't in the catalog. Pick another from the list.</p></div>`;
+  if(!o) return `<div class="dossier"><p class="prose">This opportunity isn't in the KMS. Pick another from the list.</p></div>`;
   const st = (o.status || '').toLowerCase();
   const facts = [['Outcome', `<span class="pill ${st}">${esc(o.status)}</span>`], ['Offering', esc(o.offer || 'Not recorded')], ['Amount', esc(inr(o.amt) || 'Not recorded')], ['First contact', esc(fmtDate(o.fc) || 'Not recorded')], ['Proposal sent', esc(fmtDate(o.ps) || 'Not recorded')], ['WMS ID', esc(o.id)]];
   const tags = [['Domains', o.dom.map(c => label('o', c))], ['Type of work', o.sl.map(c => label('o', c))], ['Who it served', o.bg.map(c => label('o', c))], ['Geography', o.geo], ['Partners', o.partners]].filter(r => r[1].length);
@@ -452,7 +487,7 @@ function projItem(p){
   return `<button class="item" role="option" type="button" data-id="${p.id}" aria-selected="${selected(p.id)}" style="--accent:var(--sage)"><span class="who">${esc(p.client || '')}</span><span class="side"><span class="chip">${PTYPE[p.ptype] || 'Project'}</span>${p.enr ? '<span class="chip hist">History</span>' : ''}${esc(year(p.start))}</span><span class="what">${esc(p.name)}</span></button>`;
 }
 function projDossier(p){
-  if(!p) return `<div class="dossier"><p class="prose">This project isn't in the catalog. Pick another from the list.</p></div>`;
+  if(!p) return `<div class="dossier"><p class="prose">This project isn't in the KMS. Pick another from the list.</p></div>`;
   const dates = p.start ? `${fmtDate(p.start)}${p.end ? ' to ' + fmtDate(p.end) : ''}` : 'Not recorded';
   const facts = [['Type', esc(PTYPE[p.ptype] || 'Project')], ['Outcome', `<span class="pill ${p.outcome}">${esc(OUTCOME[p.outcome] || p.outcome || 'Not recorded')}</span>`], ['Project manager', esc(p.pm || 'Not recorded')], ['Dates', esc(dates)], ['WMS ID', esc(p.id)]];
   const TAGNAMES = {domain:'Domains', service_line:'Type of work', method:'Methods', tool:'Tools', beneficiary_group:'Who it served', geography:'Geography'};
