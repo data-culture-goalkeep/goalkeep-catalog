@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Goalkeep catalog</title>
 <style>
-@font-face{font-family:'Bricolage';src:url(data:font/woff2;base64,__F_BRIC__) format('woff2');font-weight:200 800;font-display:swap}
-@font-face{font-family:'Source Serif';src:url(data:font/woff2;base64,__F_SER4__) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Source Serif';src:url(data:font/woff2;base64,__F_SER4I__) format('woff2');font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:'Source Serif';src:url(data:font/woff2;base64,__F_SER6__) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Bricolage';src:url(/fonts/bricolage.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Source Serif';src:url(/fonts/serif-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Source Serif';src:url(/fonts/serif-400-italic.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'Source Serif';src:url(/fonts/serif-600.woff2) format('woff2');font-weight:600;font-display:swap}
 :root{
   --paper:#F2F4F1; --sheet:#FFFFFF; --sunk:#E7EBE6; --ink:#1C2340; --slate:#586079; --rule:#D5DBD4;
   --sage:#2F6B5B; --sage-tint:#E1ECE7; --mari:#C98A12; --mari-ink:#7E5600; --mari-tint:#F6EBD3;
@@ -85,28 +85,7 @@ button.chip{border:0;cursor:pointer}
 .facts dd{margin:0;font-weight:600;font-size:15px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);gap:44px;align-items:start}
 .sect{margin:0 0 30px}
-.hist-sect{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-pane);padding:20px 22px 8px}
-.hist-sect>h2{margin-bottom:4px}
-.hist-meta{font-size:13px;color:var(--slate);margin:0 0 18px}
-.hist-meta .draft.ok{background:var(--sage-tint);color:var(--sage)}
-.hist-meta .draft{display:inline-block;background:var(--mari-tint);color:var(--mari-ink);border-radius:var(--r-chip);padding:1px 7px;margin-inline-end:6px;font-weight:600;font-size:12px}
-.hist-h{font-size:14px;font-weight:650;margin:0 0 8px;color:var(--sage)}
-.hblock{padding:14px 0 16px;border-top:1px solid var(--rule)}
-.hblock:first-of-type{border-top:0;padding-top:0}
-.ms{list-style:none;margin:0;padding:0}
-.ms li{display:grid;grid-template-columns:7.2em 14px minmax(0,1fr);column-gap:10px;position:relative;padding-bottom:12px}
-.ms li::before{content:'';position:absolute;left:calc(7.2em + 16px);top:14px;bottom:-2px;width:2px;background:var(--rule)}
-.ms li:last-child::before{display:none}
-.ms .when{font-size:13px;font-weight:600;text-align:end;line-height:1.35;padding-top:2px;color:var(--ink)}
-.ms .when small{display:block;font-weight:400;color:var(--slate);font-size:12px}
-.ms .pin{width:10px;height:10px;border-radius:50%;background:var(--sage);margin:6px 0 0 2px;position:relative;z-index:1;box-shadow:0 0 0 3px var(--sheet)}
-.ms li.nodate .pin{background:var(--sheet);border:2px solid var(--rule);width:8px;height:8px;margin:7px 0 0 3px}
-.ms p,.hpts li,.hone{font-size:15px;line-height:1.55;margin:0;max-width:64ch}
-.hpts{margin:0;padding-inline-start:18px;display:grid;gap:6px}
-.hpts li::marker{color:var(--sage)}
-.hone.none{color:var(--slate);font-style:italic}
-.hist-sect b.num{font-weight:650}
-@media (max-width:560px){.hist-sect{padding:16px 14px 4px}.ms li{grid-template-columns:5.4em 12px minmax(0,1fr);column-gap:8px}.ms li::before{left:calc(5.4em + 13px)}}.chip.hist{background:var(--sage-tint);color:var(--sage);margin-inline-end:6px}
+/*@include hist.css*/.chip.hist{background:var(--sage-tint);color:var(--sage);margin-inline-end:6px}
 .sect h2{font-size:16px;font-weight:650;margin:0 0 10px;letter-spacing:-.005em}
 .prose{font-family:var(--prose);font-size:16.5px;line-height:1.6;max-width:68ch;margin:0}
 .prose+.prose{margin-top:10px}
@@ -252,6 +231,8 @@ details.more[open] summary{margin-bottom:8px}
   .tl.reveal .ev,.tl.reveal .gap,.tl.reveal .yr{animation:rise .38s ease-out both;animation-delay:calc(var(--i) * 28ms)}
   @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
+/*@include edit.css*/
+
 </style>
 </head>
 <body>
@@ -263,14 +244,16 @@ details.more[open] summary{margin-bottom:8px}
     <a href="#/entities" data-view="entities">IDS entity map</a>
   </nav>
   <div class="stamp" id="stamp"></div>
+  <div class="who" id="who"></div>
 </header>
 <main id="main"></main>
 
 <script>
-__PARSER__
+/*@include parse.js*/
+
 </script>
 <script>
-const DATA = __DATA__;
+window.bootCatalog = function(DATA, KB){
 const $ = (s, el=document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -279,7 +262,7 @@ const year = s => s ? s.slice(0,4) : '';
 const inr = n => { n = Number(n); if(!n) return ''; if(n >= 1e7) return `INR ${(n/1e7).toFixed(2).replace(/\.?0+$/,'')} crore`; if(n >= 1e5) return `INR ${(n/1e5).toFixed(2).replace(/\.?0+$/,'')} lakh`; return `INR ${n.toLocaleString('en-IN')}`; };
 const drive = id => `https://drive.google.com/open?id=${encodeURIComponent(id)}`;
 const label = (facet, code) => DATA.labels[`${facet}:${code}`] || DATA.labels[`o:${code}`] || String(code).replace(/_/g,' ');
-$('#stamp').textContent = `Catalog as of ${DATA.built}`;
+$('#stamp').textContent = `Snapshot of ${DATA.built}`;
 
 const P = Object.fromEntries(DATA.projects.map(p => [p.id, p]));
 const O = Object.fromEntries(DATA.opps.map(o => [o.id, o]));
@@ -347,56 +330,7 @@ function timeline(o){
   return `<p class="jsub">${spanTxt}. Spacing follows the time between events.</p><div class="key">${key}</div>${lead ? `<p class="lead">${esc(lead)}</p>` : ''}<ol class="tl reveal">${h}</ol>${wms ? `<p class="wmsnote">${wms}</p>` : ''}`;
 }
 
-/* ---------- project history: milestones + point lists ---------- */
-const H_ABBR = /\b(e\.g|i\.e|vs|approx|c|Dr|Mr|Ms|Mrs|No|St|etc|incl)\.$/i;
-function sentences(t){
-  const out = []; let buf = '';
-  for(const part of String(t).trim().split(/(?<=[.!?])\s+(?=[A-Z\u20B90-9("'])/)){
-    buf = buf ? buf + ' ' + part : part;
-    if(!H_ABBR.test(buf)){ out.push(buf); buf = ''; }
-  }
-  if(buf) out.push(buf);
-  return out;
-}
-const H_MON = '(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
-const H_MI = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
-const H_MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const H_DATE = new RegExp(`(?:\\b([Ee]arly|[Mm]id|[Ll]ate|[Aa]round|[Aa]bout|[Bb]y)[- ]+)?\\b(?:(\\d{1,2})(?:\\s*[-\\u2013]\\s*\\d{1,2})?\\s+)?${H_MON}\\b(?:\\s*[-\\u2013]\\s*(?:\\d{1,2}\\s+)?${H_MON}\\b)?(?:,?\\s+(20\\d\\d))?|\\b(20\\d\\d)-(\\d\\d)-(\\d\\d)\\b|\\b([Ee]arly|[Mm]id|[Ll]ate|[Ii]n|[Bb]y|[Dd]uring)\\s+(20\\d\\d)\\b`);
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
-function findDate(s, year){
-  const m = s.match(H_DATE); if(!m) return null;
-  if(m[6]) return {y:+m[6], label:`${+m[8]} ${H_MN[+m[7]-1]}`};
-  if(m[10]) return {y:+m[10], label:/^(in|by|during)$/i.test(m[9]) ? '' : cap(m[9]), yearOnly:true};
-  const y = m[5] ? +m[5] : year; if(!y) return null;
-  const mon = H_MN[H_MI[m[3].slice(0,3).toLowerCase()]];
-  const q = m[1] ? cap(m[1]) + ' ' : '';
-  const mon2 = m[4] ? '\u2013' + H_MN[H_MI[m[4].slice(0,3).toLowerCase()]] : '';
-  return {y, label: m[2] ? `${q}${+m[2]} ${mon}${mon2}` : `${q}${mon}${mon2}`, lead: m.index === 0 && /^\s*:/.test(s.slice(m[0].length)) ? m[0].length : 0};
-}
-const hEm = s => esc(s).replace(/(\u20B9\s?[\d.,]+(?:\s?(?:lakh|crore|L|Cr|k)\b)?|\b\d+(?:\.\d+)?\s?%)/g, '<b class="num">$1</b>');
-function milestones(t){
-  let year = null, shown = null;
-  const rows = sentences(t).map(s0 => { let s = s0;
-    const d = findDate(s, year);
-    let when = '';
-    if(d && d.lead){ const rest = s.slice(d.lead).replace(/^\s*:\s*/, ''); s = rest.charAt(0).toUpperCase() + rest.slice(1); }
-    if(d){ year = d.y; when = (d.label ? esc(d.label) : '') + (d.y !== shown || d.yearOnly ? `<small>${d.y}</small>` : ''); shown = d.y; }
-    return `<li class="${d ? '' : 'nodate'}"><span class="when">${when}</span><span class="pin" aria-hidden="true"></span><p>${hEm(s)}</p></li>`;
-  });
-  return `<ol class="ms">${rows.join('')}</ol>`;
-}
-function points(t){
-  const ss = sentences(t);
-  if(ss.length === 1) return `<p class="hone${/^(none|no |not )/i.test(ss[0]) ? ' none' : ''}">${hEm(ss[0])}</p>`;
-  return `<ul class="hpts">${ss.map(s => `<li>${hEm(s)}</li>`).join('')}</ul>`;
-}
-function histHtml(e){
-  const n = [['slack','Slack'],['gmail','Gmail'],['calendar','Calendar']].filter(([k]) => e.n[k]).map(([k,l]) => `${e.n[k]} ${l}`);
-  const parts = [['story','How it started and key milestones', milestones],['scope','Changes to scope or timeline', points],['feedback','What the client said', points],['outcomes','What happened after delivery', points],['lessons','Challenges and lessons', points]]
-    .filter(([k]) => e[k]).map(([k, h, f]) => `<div class="hblock"><h3 class="hist-h">${h}</h3>${f(e[k])}</div>`).join('');
-  return `<section class="sect hist-sect"><h2>How the project went</h2><p class="hist-meta">${e.rev && e.rev.status === 'approved' ? `<span class="draft ok">Reviewed</span>Reviewed by ${esc(e.rev.by || 'a PM')}${e.rev.at ? ' on ' + esc(fmtDate(e.rev.at.slice(0,10))) : ''}. First drafted by AI` : `<span class="draft">AI draft</span>Not yet reviewed by a PM. Drawn`} from ${n.length ? n.join(', ') + ' sources' : 'Slack, Gmail and Calendar'}.</p>${parts}
-    ${e.cov ? `<details class="more" style="margin:0 0 14px"><summary>What the draft could and couldn't read</summary><p class="prose quiet">${esc(e.cov)}</p></details>` : ''}</section>`;
-}
+/*@include hist.js*/
 
 /* ---------- generic list + pane view ---------- */
 const state = {opp:{q:'', status:'all', offer:'', fy:''}, proj:{q:'', ptype:'', outcome:'', pm:'', hist:''}};
@@ -479,14 +413,14 @@ function oppDossier(o){
   return `<article class="dossier"><p class="d-client">${esc(o.org || 'Client not recorded')}</p><h1 class="d-title">${esc(o.name)}</h1>
   <dl class="facts">${facts.map(([k,v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <div class="cols"><div>
-    <section class="sect"><h2>What they needed</h2><p class="prose">${esc(o.need || 'Not recorded.')}</p></section>
-    <section class="sect"><h2>What Goalkeep proposed</h2><p class="prose">${esc(o.approach || 'Not recorded.')}</p>${pst}</section>
-    ${o.outputs.length ? `<section class="sect"><h2>Outputs proposed</h2><ul class="outputs">${o.outputs.map(x => `<li><span class="kind">${esc(x.type || 'output')}</span><b>${esc(x.name)}</b><span class="n">${esc(x.notes || '')}</span></li>`).join('')}</ul></section>` : ''}
+    <section class="sect" data-edit="o:need"><h2>What they needed</h2><p class="prose">${esc(o.need || 'Not recorded.')}</p></section>
+    <section class="sect" data-edit="o:approach"><h2>What Goalkeep proposed</h2><p class="prose">${esc(o.approach || 'Not recorded.')}</p>${pst}</section>
+    <section class="sect" data-edit="o:outputs"><h2>Outputs proposed</h2>${o.outputs.length ? `<ul class="outputs">${o.outputs.map(x => `<li><span class="kind">${esc(x.type || 'output')}</span><b>${esc(x.name)}</b><span class="n">${esc(x.notes || '')}</span></li>`).join('')}</ul>` : '<p class="quiet">None listed yet.</p>'}</section>
     ${matches ? `<section class="sect"><h2>Past work</h2>${matches}</section>` : ''}
-    ${tags.length ? `<section class="sect"><h2>Tags</h2><dl class="tagrows">${tags.map(([k,v]) => `<dt>${k}</dt><dd><div class="chips">${v.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></dd>`).join('')}</dl></section>` : ''}
-    ${(props || notes || slack) ? `<section class="sect"><h2>Sources</h2><ul class="links">${props}${notes}${slack}</ul></section>` : ''}
+    <section class="sect" data-edit="o:tags"><h2>Tags</h2>${tags.length ? `<dl class="tagrows">${tags.map(([k,v]) => `<dt>${k}</dt><dd><div class="chips">${v.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></dd>`).join('')}</dl>` : '<p class="quiet">No tags yet.</p>'}</section>
+    <section class="sect" data-edit="o:props"><h2>Sources</h2>${(props || notes || slack) ? `<ul class="links">${props}${notes}${slack}</ul>` : '<p class="quiet">None listed yet.</p>'}</section>
     ${o.notes ? `<section class="sect"><details class="more"><summary>Notes from the AI draft</summary><p class="prose quiet">${esc(o.notes)}</p></details></section>` : ''}
-  </div><aside class="journey" aria-label="How it went"><h2>How it went</h2>${timeline(o)}</aside></div></article>`;
+  </div><aside class="journey" aria-label="How it went" data-edit="o:history"><h2>How it went</h2>${timeline(o)}</aside></div></article>`;
 }
 
 /* ---------- projects ---------- */
@@ -534,11 +468,11 @@ function projDossier(p){
   return `<article class="dossier"><p class="d-client">${esc(p.client || '')}</p><h1 class="d-title">${esc(p.name)}</h1>
   <dl class="facts">${facts.map(([k,v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
   <div class="cols"><div>
-    <section class="sect"><h2>What we did</h2><p class="prose">${esc(p.summary || 'Not recorded.')}</p></section>
-    ${p.context ? `<section class="sect"><h2>About the client</h2><p class="prose">${esc(p.context)}</p></section>` : ''}
-    ${p.enr ? histHtml(p.enr) : ''}
-    ${tags.length ? `<section class="sect"><h2>Tags</h2><dl class="tagrows">${tags.map(([k,v]) => `<dt>${k}</dt><dd><div class="chips">${v.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></dd>`).join('')}</dl></section>` : ''}
-    ${dels ? `<section class="sect"><h2>Deliverables</h2><ul class="links">${dels}</ul>${p.folder ? `<p class="quiet" style="margin:12px 0 0;font-size:14px"><a href="${esc(p.folder)}" target="_blank" rel="noopener">Open the project folder</a></p>` : ''}</section>` : (p.folder ? `<section class="sect"><h2>Files</h2><p><a href="${esc(p.folder)}" target="_blank" rel="noopener">Open the project folder</a></p></section>` : '')}
+    <section class="sect" data-edit="p:summary"><h2>What we did</h2><p class="prose">${esc(p.summary || 'Not recorded.')}</p></section>
+    <section class="sect" data-edit="p:context"><h2>About the client</h2><p class="prose">${esc(p.context || 'Not recorded.')}</p></section>
+    ${histHtml(p.enr || {n:{}})}
+    <section class="sect" data-edit="p:tags"><h2>Tags</h2>${tags.length ? `<dl class="tagrows">${tags.map(([k,v]) => `<dt>${k}</dt><dd><div class="chips">${v.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div></dd>`).join('')}</dl>` : '<p class="quiet">No tags yet.</p>'}</section>
+    ${dels ? `<section class="sect" data-edit="p:dels"><h2>Deliverables</h2><ul class="links">${dels}</ul>${p.folder ? `<p class="quiet" style="margin:12px 0 0;font-size:14px"><a href="${esc(p.folder)}" target="_blank" rel="noopener">Open the project folder</a></p>` : ''}</section>` : (p.folder ? `<section class="sect" data-edit="p:dels"><h2>Deliverables</h2><p class="quiet">None listed yet.</p><p><a href="${esc(p.folder)}" target="_blank" rel="noopener">Open the project folder</a></p></section>` : `<section class="sect" data-edit="p:dels"><h2>Deliverables</h2><p class="quiet">None listed yet.</p></section>`)}
     ${p.notes ? `<section class="sect"><details class="more"><summary>Notes from the AI draft</summary><p class="prose quiet">${esc(p.notes)}</p></details></section>` : ''}
   </div><aside>
     <section class="sect journey"><h2>Records this project kept</h2>${recHtml ? `<p class="jsub">Grouped by IDS entity type. Open a type to compare across projects.</p><div class="rgroups">${recHtml}</div>` : `<p class="jsub">No entity records cataloged for this project.</p>`}</section>
@@ -638,7 +572,15 @@ function entDetail(t, es){
   const groups = Object.entries(byP).sort((a,b) => (P[b[0]]?.start || '').localeCompare(P[a[0]]?.start || ''));
   return `<div class="edetail"><h2>${esc(TYPE_LABEL[t])}</h2><p class="jsub">${es.length} records across ${groups.length} projects, newest first.</p>${groups.map(([pid, rs]) => rs.map(e => `<div class="erec"><div class="proj">${P[pid] ? `<a href="#/projects/${pid}">${esc(P[pid].client)}: ${esc(P[pid].name)}</a>` : 'Project ' + esc(pid)}</div><b>${esc(e.n)}<span class="src ${e.s}">${SRC[e.s] || ''}</span></b>${e.d ? `<p>${esc(e.d)}</p>` : ''}${e.g ? `<div class="grain">${/^one row/i.test(e.g) ? esc(e.g.charAt(0).toUpperCase() + e.g.slice(1)) : 'One row: ' + esc(e.g)}</div>` : ''}${e.k.length ? `<div class="keys">${e.k.slice(0,14).map(k => `<span>${esc(k)}</span>`).join('')}${e.k.length > 14 ? `<span>and ${e.k.length - 14} more</span>` : ''}</div>` : ''}</div>`).join('')).join('')}</div>`;
 }
+/*@include edit.js*/
+
 route();
+};
+</script>
+<script>window.GK = {"url": "https://tbkozmfbuntttjotpslr.supabase.co", "key": "sb_publishable_zfDb3zSOBPBcVM13u6_xtQ_oduz1cM_", "psel": "wms_project_id,updated_at,review_status,reviewed_by,reviewed_at,summary,client_context,engagement_story,scope_changes,client_feedback,outcomes_reported,challenges_lessons,domains,service_lines,methods,tools,beneficiary_groups,key_deliverables,delivery_outcome", "osel": "wms_opportunity_id,updated_at,review_status,reviewed_by,reviewed_at,need_summary,approach_summary,decision_history,outputs_proposed,service_lines,domains,beneficiary_groups,geographies,proposal_files"};</script>
+<script type="module">
+/*@include loader.js*/
+
 </script>
 </body>
 </html>

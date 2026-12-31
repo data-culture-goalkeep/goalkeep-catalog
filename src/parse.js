@@ -32,4 +32,4 @@ function parseHistory(txt){
   }
   return {events,lead};
 }
-if(typeof module!=='undefined') module.exports={parseHistory};
+//if(typeof module!=='undefined') module.exports={parseHistory};
