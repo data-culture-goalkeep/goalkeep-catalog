@@ -14,7 +14,13 @@ function signInCard(note){
   document.getElementById('go').addEventListener('click', () => sb.auth.signInWithOAuth({
     provider: 'google', options: { redirectTo: location.origin, queryParams: { prompt: 'select_account' } } }));
 }
-async function signOut(){ await sb.auth.signOut(); location.hash = ''; location.reload(); }
+async function signOut(){
+  // Revoke the session on the server if we can, then always clear it in this browser, so an expired
+  // or already-revoked token can't leave the person signed in after the reload.
+  try { const { error } = await sb.auth.signOut(); if(error) await sb.auth.signOut({ scope: 'local' }); } catch(e) { try { await sb.auth.signOut({ scope: 'local' }); } catch(_) {} }
+  try { Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k)); } catch(e) {}
+  location.replace(location.origin + location.pathname);
+}
 
 async function all(q, size = 1000){ // page past the API's row limit
   let out = [], from = 0;

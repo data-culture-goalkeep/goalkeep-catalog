@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Goalkeep KMS</title>
-<link rel="icon" href="/img/mark-light.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon-64.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/favicon-180.png">
 <script>try{var t=localStorage.getItem('gk-kms-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
 @font-face{font-family:'Nunito Sans';src:url(/fonts/nunito-sans.woff2) format('woff2');font-weight:200 1000;font-display:swap}
@@ -12,9 +14,9 @@
 @font-face{font-family:'Nunito';src:url(/fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
 /* Goalkeep Data design system. Light by default; dark follows the system unless the theme button picks one. */
 :root{
-  --paper:#F6F5F0; --sheet:#FFFFFF; --sunk:#EFEDE7; --ink:#3F3D3D; --slate:#6B6868; --rule:#DDD9D1;
-  --sage:#256B4D; --sage-tint:#DDF0E5; --mari:#8A5A00; --mari-ink:#8A5A00; --mari-tint:#FAF3E0;
-  --rose:#B3261E; --rose-tint:#FBE0DD; --indigo-tint:#E8F0FB; --focus:#2F4993;
+  --paper:#F6F5F0; --sheet:#FFFFFF; --sunk:#ECE9E2; --ink:#2E2C2C; --slate:#555252; --rule:#D3CEC4;
+  --sage:#1D5A40; --sage-tint:#D3EBDD; --mari:#8A5A00; --mari-ink:#6E4600; --mari-tint:#F7E6BC;
+  --rose:#9E2019; --rose-tint:#F9D9D5; --indigo-tint:#E8F0FB; --focus:#2F4993;
   --primary:#2F4993; --primary-dark:#24397A; --on-primary:#FFFFFF; --primary-soft:#E8F0FB; --highlight:#E9C452;
   --k-money:#6B57B5; --k-delivery:#1F7A6A; --mark:url(/img/mark-light.png);
   color-scheme:light;
@@ -46,7 +48,7 @@ button,input,select{font:inherit;color:inherit}
 /* ---------- top bar ---------- */
 .bar{display:flex;align-items:center;gap:28px;padding:12px 28px;border-bottom:1px solid var(--rule);background:var(--sheet);position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:10px;font:800 19px/1 var(--display);letter-spacing:-.01em;white-space:nowrap;text-decoration:none;color:var(--ink)}
-.brand::before{content:"";width:26px;height:39px;flex:none;background:var(--mark) center/contain no-repeat}
+.brand::before{content:"";width:16px;height:24px;flex:none;background:var(--mark) center/contain no-repeat}
 .brand span{font-weight:600;color:var(--slate)}
 .themebtn{flex:none;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);font:600 13px/1 var(--ui);cursor:pointer;white-space:nowrap}
 .themebtn:hover{background:var(--sunk)}
@@ -124,7 +126,7 @@ button.chip{border:0;cursor:pointer}
 .hpts li::marker{color:var(--sage)}
 .hone.none{color:var(--slate);font-style:italic}
 .hist-sect b.num{font-weight:650}
-@media (max-width:560px){.hist-sect{padding:16px 14px 4px}.ms li{grid-template-columns:5.4em 12px minmax(0,1fr);column-gap:8px}.ms li::before{left:calc(5.4em + 13px)}}.chip.hist{background:var(--sage-tint);color:var(--sage);margin-inline-end:6px}
+@media (max-width:560px){.hist-sect{padding:16px 14px 4px}.ms li{grid-template-columns:5.4em 12px minmax(0,1fr);column-gap:8px}.ms li::before{left:calc(5.4em + 13px)}}
 .sect h2{font-size:16px;font-weight:650;margin:0 0 10px;letter-spacing:-.005em}
 .prose{font-family:var(--prose);font-size:16.5px;line-height:1.6;max-width:68ch;margin:0}
 .prose+.prose{margin-top:10px}
@@ -524,7 +526,7 @@ function histHtml(e){
 }
 
 /* ---------- generic list + pane view ---------- */
-const state = {opp:{q:'', status:'all', offer:'', fy:''}, proj:{q:'', ptype:'', outcome:'', pm:'', hist:''}};
+const state = {opp:{q:'', status:'all', offer:'', fy:''}, proj:{q:'', ptype:'', outcome:'', pm:''}};
 let view = 'opportunities', sel = null, etype = null;
 
 function route(){
@@ -620,7 +622,6 @@ function projHead(){
   const s = state.proj;
   return `<div class="rail-head"><label class="sr" for="q">Search projects</label><input id="q" class="search" type="search" placeholder="Search by client, topic or tool" value="${esc(s.q)}">
   <div class="filters"><div class="seg" role="group" aria-label="Project type">${[['','All'],['custom','Custom'],['cbe','CBE'],['kickstarter','Kickstarter']].map(([v,l]) => `<button type="button" data-pt="${v}" aria-pressed="${s.ptype === v}">${l}</button>`).join('')}</div>
-  <div class="seg" role="group" aria-label="Project history">${[['','Any history'],['yes',`With project history (${DATA.projects.filter(p => p.enr).length})`]].map(([v,l]) => `<button type="button" data-hist="${v}" aria-pressed="${s.hist === v}">${l}</button>`).join('')}</div>
   <label class="sr" for="outp">Outcome</label><select id="outp" class="pick"><option value="">Any outcome</option>${Object.entries(OUTCOME).map(([v,l]) => `<option value="${v}" ${s.outcome === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
   <label class="sr" for="pmp">Project manager</label><select id="pmp" class="pick"><option value="">Any project manager</option>${PMS.map(n => `<option ${s.pm === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
   <div class="count" id="count"></div></div>`;
@@ -629,18 +630,17 @@ function bindProjHead(){
   const s = state.proj;
   $('#q').addEventListener('input', e => { s.q = e.target.value; drawList(); });
   document.querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => { s.ptype = b.dataset.pt; document.querySelectorAll('[data-pt]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawList(); }));
-  document.querySelectorAll('[data-hist]').forEach(b => b.addEventListener('click', () => { s.hist = b.dataset.hist; document.querySelectorAll('[data-hist]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawList(); }));
   $('#outp').addEventListener('change', e => { s.outcome = e.target.value; drawList(); });
   $('#pmp').addEventListener('change', e => { s.pm = e.target.value; drawList(); });
 }
 function filterProjects(){
   const s = state.proj, q = s.q.trim().toLowerCase();
-  return DATA.projects.filter(p => (!s.ptype || p.ptype === s.ptype) && (!s.hist || p.enr) && (!s.outcome || p.outcome === s.outcome) && (!s.pm || p.pm === s.pm)
+  return DATA.projects.filter(p => (!s.ptype || p.ptype === s.ptype) && (!s.outcome || p.outcome === s.outcome) && (!s.pm || p.pm === s.pm)
     && (!q || [p.client, p.name, p.summary, p.context, ...(p.enr ? [p.enr.story, p.enr.scope, p.enr.feedback, p.enr.outcomes, p.enr.lessons] : []), ...Object.entries(p.tags).flatMap(([f, cs]) => cs.map(c => label(f, c)))].join(' ').toLowerCase().includes(q)))
     .sort((a,b) => (b.start || '').localeCompare(a.start || ''));
 }
 function projItem(p){
-  return `<button class="item" role="option" type="button" data-id="${p.id}" aria-selected="${selected(p.id)}" style="--accent:var(--sage)"><span class="who">${esc(p.client || '')}</span><span class="side"><span class="chip">${PTYPE[p.ptype] || 'Project'}</span>${p.enr ? '<span class="chip hist">History</span>' : ''}${esc(year(p.start))}</span><span class="what">${esc(p.name)}</span></button>`;
+  return `<button class="item" role="option" type="button" data-id="${p.id}" aria-selected="${selected(p.id)}" style="--accent:var(--sage)"><span class="who">${esc(p.client || '')}</span><span class="side"><span class="chip">${PTYPE[p.ptype] || 'Project'}</span>${esc(year(p.start))}</span><span class="what">${esc(p.name)}</span></button>`;
 }
 function projDossier(p){
   if(!p) return `<div class="dossier"><p class="prose">This project isn't in the KMS. Pick another from the list.</p></div>`;
@@ -950,7 +950,13 @@ function signInCard(note){
   document.getElementById('go').addEventListener('click', () => sb.auth.signInWithOAuth({
     provider: 'google', options: { redirectTo: location.origin, queryParams: { prompt: 'select_account' } } }));
 }
-async function signOut(){ await sb.auth.signOut(); location.hash = ''; location.reload(); }
+async function signOut(){
+  // Revoke the session on the server if we can, then always clear it in this browser, so an expired
+  // or already-revoked token can't leave the person signed in after the reload.
+  try { const { error } = await sb.auth.signOut(); if(error) await sb.auth.signOut({ scope: 'local' }); } catch(e) { try { await sb.auth.signOut({ scope: 'local' }); } catch(_) {} }
+  try { Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k)); } catch(e) {}
+  location.replace(location.origin + location.pathname);
+}
 
 async function all(q, size = 1000){ // page past the API's row limit
   let out = [], from = 0;
