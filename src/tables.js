@@ -21,19 +21,26 @@ function thSort(key, label, s, cls = ''){
   const on = s.sort === key, dir = on ? (s.dir === 'asc' ? 'ascending' : 'descending') : 'none';
   return `<th scope="col" class="${cls}" aria-sort="${dir}"><button type="button" class="sorth" data-sort="${key}">${esc(label)}<span class="arr" aria-hidden="true">${on ? (s.dir === 'asc' ? '↑' : '↓') : '↕'}</span></button></th>`;
 }
+/* Whole rows open their record (the IDS pattern); links, buttons and checkboxes inside keep their own action. */
+function rowLinks(body, onRow){
+  body.querySelectorAll('tbody tr').forEach(tr => {
+    if(!tr.dataset.go && !onRow) return; tr.classList.add('clickable');
+    tr.addEventListener('click', e => { if(e.target.closest('a, button, input, label, select')) return; if(onRow) onRow(tr); else location.hash = tr.dataset.go; });
+  });
+}
 const cmp = (a, b) => (a ?? '') === (b ?? '') ? 0 : (a ?? '') === '' ? 1 : (b ?? '') === '' ? -1 : String(a).localeCompare(String(b), 'en', {numeric: true});
 
 /* ================= Deliverables ================= */
-const DL = {rows: null, loading: false, error: null, s: {q: '', project: '', type: '', fy: '', phase: '', delivered: '', file: '', domain: '', sort: 'when', dir: 'desc', page: 0}};
+const DL = {rows: null, loading: false, error: null, s: {q: '', project: '', type: '', fy: '', phase: '', delivered: '', file: '', domain: '', sort: 'project', dir: 'asc', page: 0}};
 const DELIVERED = {yes: 'Yes', partly: 'Partly', no: 'No', unknown: 'Unknown'};
 async function loadDeliverables(){
   DL.loading = true; DL.error = null;
   try {
     const rows = []; let from = 0;
-    for(;;){ const {data, error} = await KN().from('deliverable').select('id,wms_project_id,name,deliverable_type,phase,plan_status,planned_end,actual_end,output_link,drive_file_id,delivered,notes').order('id').range(from, from + 999);
+    for(;;){ const {data, error} = await KN().from('deliverable').select('id,wms_project_id,name,sequence,deliverable_type,phase,plan_status,planned_start,actual_start,planned_end,actual_end,output_link,drive_file_id,delivered,notes').order('id').range(from, from + 999);
       if(error) throw error; rows.push(...data); if(data.length < 1000) break; from += 1000; }
-    DL.rows = rows.map(r => { const [n, c] = pname(r.wms_project_id); const when = r.actual_end || r.planned_end || '';
-      return {...r, name: am(r.name || 'Untitled'), pn: am(n), client: c || '', when, fy: fy(when), type: r.deliverable_type || 'Type not recorded',
+    DL.rows = rows.map(r => { const [n, c] = pname(r.wms_project_id); const when = r.actual_end || r.planned_end || '', start = r.actual_start || r.planned_start || '';
+      return {...r, name: am(r.name || 'Untitled'), pn: am(n), client: c || '', when, start, seq: r.sequence, fy: fy(when), type: r.deliverable_type || 'Type not recorded',
         phase: r.phase && r.phase !== 'N/A' ? r.phase : '', href: r.output_link || (r.drive_file_id ? driveUrl(r.drive_file_id) : ''),
         dom: (P[String(r.wms_project_id)]?.tags?.domain) || [], dl: r.delivered || 'unknown'}; });
   } catch(e){ DL.error = e.message || String(e); }
@@ -44,8 +51,9 @@ function dlFiltered(){
   const out = DL.rows.filter(r => (!q || `${r.name} ${r.pn} ${r.client} ${r.type}`.toLowerCase().includes(q)) && (!s.project || String(r.wms_project_id) === s.project)
     && (!s.type || r.type === s.type) && (!s.fy || r.fy === s.fy) && (!s.phase || r.phase === s.phase) && (!s.delivered || r.dl === s.delivered)
     && (!s.file || (s.file === 'yes') === !!r.href) && (!s.domain || r.dom.includes(s.domain)));
-  const key = {name: r => r.name, project: r => r.client + r.pn, type: r => r.type, phase: r => r.phase, when: r => r.when, delivered: r => ['yes','partly','no','unknown'].indexOf(r.dl)}[s.sort];
-  out.sort((a, b) => { const v = typeof key(a) === 'number' ? key(a) - key(b) : cmp(key(a), key(b)); return s.dir === 'asc' ? v : -v; });
+  const key = {name: r => r.name, project: r => r.pn + ' ' + r.client, seq: r => r.seq ?? 9999, type: r => r.type, phase: r => r.phase, start: r => r.start, when: r => r.when, delivered: r => ['yes','partly','no','unknown'].indexOf(r.dl)}[s.sort];
+  // Within a project, deliverables keep their plan order.
+  out.sort((a, b) => { const v = typeof key(a) === 'number' ? key(a) - key(b) : cmp(key(a), key(b)); return (s.dir === 'asc' ? v : -v) || (a.wms_project_id - b.wms_project_id) || ((a.seq ?? 9999) - (b.seq ?? 9999)) || a.id - b.id; });
   return out;
 }
 function renderDeliverables(main){
@@ -95,10 +103,12 @@ function drawDeliverables(){
   const pg = rows.slice(s.page * T_PAGE, (s.page + 1) * T_PAGE);
   const fileLink = r => r.href ? `<a class="flink" href="${esc(r.href)}" target="_blank" rel="noopener" aria-label="Open the file for ${esc(r.name)}" title="Open the file">${ICON_FILE}</a>` : '';
   const proj = r => P[String(r.wms_project_id)] ? `<a href="#/projects/${r.wms_project_id}" class="plink">${esc(r.pn)}</a>` : esc(r.pn);
-  body.innerHTML = `<div class="tscroll"><table class="dtable"><thead><tr>${thSort('name', 'Deliverable', s)}${thSort('project', 'Project', s)}${thSort('type', 'Type', s)}${thSort('phase', 'Phase', s)}${thSort('when', 'Finished', s)}${thSort('delivered', 'Delivered', s)}</tr></thead>
-    <tbody>${pg.map(r => `<tr><td class="c-name"><span class="tname" title="${esc(r.name)}">${esc(r.name)}</span>${fileLink(r)}</td><td class="c-proj"><span class="tclip" title="${esc(r.client + ': ' + r.pn)}">${proj(r)}</span><span class="tsub tclip">${esc(r.client)}</span></td><td><span class="tclip" title="${esc(r.type)}">${esc(r.type)}</span></td><td>${esc(r.phase) || '<span class="quiet">—</span>'}</td><td class="num">${r.when ? `${fmtMonth(r.when)}<span class="tsub">${r.fy}</span>` : '<span class="quiet">Not dated</span>'}</td><td><span class="pill dl-${r.dl}">${DELIVERED[r.dl]}</span></td></tr>`).join('')}</tbody></table></div>
-    <ul class="tcards">${pg.map(r => `<li><div class="tc-top"><b>${esc(r.name)}</b>${fileLink(r)}</div><div class="tc-meta">${proj(r)}${r.client ? ` · ${esc(r.client)}` : ''}</div><div class="tc-meta">${esc(r.type)}${r.phase ? ` · ${esc(r.phase)}` : ''}${r.when ? ` · ${fmtMonth(r.when)}` : ''} <span class="pill dl-${r.dl}">${DELIVERED[r.dl]}</span></div></li>`).join('')}</ul>
+  const projT = r => r.client && r.client !== r.pn ? `${r.pn} (${r.client})` : r.pn;
+  body.innerHTML = `<table class="dtable dl"><thead><tr>${thSort('project', 'Project', s)}${thSort('seq', '#', s, 'num')}${thSort('name', 'Deliverable', s)}${thSort('type', 'Type', s)}${thSort('phase', 'Phase', s)}${thSort('start', 'Start', s, 'num')}${thSort('when', 'Finished', s, 'num')}${thSort('delivered', 'Delivered', s)}</tr></thead>
+    <tbody>${pg.map(r => `<tr${P[String(r.wms_project_id)] ? ` data-go="#/projects/${r.wms_project_id}"` : ''}><td title="${esc(projT(r))}">${proj(r)}${r.client && r.client !== r.pn ? `<span class="quiet"> · ${esc(r.client)}</span>` : ''}</td><td class="num">${r.seq ?? '<span class="quiet">—</span>'}</td><td class="c-name"><div><span class="tname" title="${esc(r.name)}">${esc(r.name)}</span>${fileLink(r)}</div></td><td title="${esc(r.type)}">${esc(r.type)}</td><td>${esc(r.phase) || '<span class="quiet">—</span>'}</td><td class="num">${r.start ? fmtMonth(r.start) : '<span class="quiet">—</span>'}</td><td class="num" title="${esc(r.fy)}">${r.when ? fmtMonth(r.when) : '<span class="quiet">—</span>'}</td><td><span class="badge dl-${r.dl}">${DELIVERED[r.dl]}</span></td></tr>`).join('')}</tbody></table>
+    <ul class="tcards">${pg.map(r => `<li><div class="tc-top"><b>${r.seq != null ? `${r.seq}. ` : ''}${esc(r.name)}</b>${fileLink(r)}</div><div class="tc-meta">${proj(r)}${r.client && r.client !== r.pn ? ` · ${esc(r.client)}` : ''}</div><div class="tc-meta">${esc(r.type)}${r.phase ? ` · ${esc(r.phase)}` : ''}${r.start || r.when ? ` · ${r.start ? fmtMonth(r.start) : '?'} to ${r.when ? fmtMonth(r.when) : '?'}` : ''} <span class="badge dl-${r.dl}">${DELIVERED[r.dl]}</span></div></li>`).join('')}</ul>
     ${pagerHtml(s.page, rows.length)}`;
+  rowLinks(body);
   body.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.sort; s.dir = s.sort === k && s.dir === 'asc' ? 'desc' : 'asc'; s.sort = k; s.page = 0; drawDeliverables(); }));
   body.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { s.page = +b.dataset.page; drawDeliverables(); $('#dlSum').scrollIntoView({block: 'start'}); }));
 }
@@ -202,13 +212,14 @@ function drawReview(){
   const pg = rows.slice(s.page * T_PAGE, (s.page + 1) * T_PAGE), allOnPage = pg.every(r => RV.picked.has(r.id));
   const who = r => r.assigned_to_id ? esc(memberName(r.assigned_to_id)) : '<span class="unassigned">Not assigned</span>';
   const tag = r => `<span class="itag g-${r.g}">${esc(r.dpdp ? 'DPDP decision' : ITYPE[r.item_type] || r.item_type)}</span>`;
-  body.innerHTML = `<div class="tscroll"><table class="dtable rtable"><thead><tr><th scope="col" class="c-pick"><input type="checkbox" id="rvAll" aria-label="Select the ${pg.length} on this page" ${allOnPage ? 'checked' : ''}></th>${thSort('group', 'Type', s)}${thSort('what', 'What to do', s)}${thSort('where', 'Project', s)}<th scope="col">Owner role</th>${thSort('who', 'Assigned to', s)}${thSort('status', 'Status', s)}</tr></thead>
-    <tbody>${pg.map(r => `<tr class="${RV.open === r.id ? 'sel' : ''}"><td class="c-pick"><input type="checkbox" data-pick="${r.id}" aria-label="Select: ${esc(r.q1.slice(0, 80))}" ${RV.picked.has(r.id) ? 'checked' : ''}></td><td>${tag(r)}</td><td class="c-what"><button type="button" class="rowopen" data-open="${r.id}" title="${esc(r.q1)}">${esc(r.q1)}</button></td><td class="c-proj"><span class="tclip" title="${esc(r.where)}">${esc(r.where)}</span><span class="tsub tclip">${esc(r.client)}</span></td><td>${ROLE[r.assigned_role] || '—'}</td><td>${who(r)}</td><td><span class="pill st-${r.st}">${STATUS[r.st]}</span></td></tr>`).join('')}</tbody></table></div>
-    <ul class="tcards">${pg.map(r => `<li><div class="tc-top"><input type="checkbox" data-pick="${r.id}" aria-label="Select this item" ${RV.picked.has(r.id) ? 'checked' : ''}>${tag(r)}<span class="pill st-${r.st}">${STATUS[r.st]}</span></div><button type="button" class="rowopen" data-open="${r.id}">${esc(r.q1)}</button><div class="tc-meta">${esc(r.where)}${r.client ? ` · ${esc(r.client)}` : ''}</div><div class="tc-meta">${who(r)} · suggested: ${ROLE[r.assigned_role] || 'anyone'}</div></li>`).join('')}</ul>
+  body.innerHTML = `<table class="dtable rtable"><thead><tr><th scope="col" class="c-pick"><input type="checkbox" id="rvAll" aria-label="Select the ${pg.length} on this page" ${allOnPage ? 'checked' : ''}></th>${thSort('group', 'Type', s)}${thSort('what', 'What to do', s)}${thSort('where', 'Project', s)}<th scope="col">Owner role</th>${thSort('who', 'Assigned to', s)}${thSort('status', 'Status', s)}</tr></thead>
+    <tbody>${pg.map(r => `<tr data-id="${r.id}" class="${RV.open === r.id ? 'sel' : ''}"><td class="c-pick"><input type="checkbox" data-pick="${r.id}" aria-label="Select: ${esc(r.q1.slice(0, 80))}" ${RV.picked.has(r.id) ? 'checked' : ''}></td><td>${tag(r)}</td><td class="c-what"><button type="button" class="rowopen" data-open="${r.id}" title="${esc(r.q1)}">${esc(r.q1)}</button></td><td title="${esc(r.client && r.client !== r.where ? `${r.where} (${r.client})` : r.where)}">${esc(r.where)}${r.client && r.client !== r.where ? `<span class="quiet"> · ${esc(r.client)}</span>` : ''}</td><td>${ROLE[r.assigned_role] || '—'}</td><td>${who(r)}</td><td><span class="badge st-${r.st}">${STATUS[r.st]}</span></td></tr>`).join('')}</tbody></table>
+    <ul class="tcards">${pg.map(r => `<li><div class="tc-top"><input type="checkbox" data-pick="${r.id}" aria-label="Select this item" ${RV.picked.has(r.id) ? 'checked' : ''}>${tag(r)}<span class="badge st-${r.st}">${STATUS[r.st]}</span></div><button type="button" class="rowopen" data-open="${r.id}">${esc(r.q1)}</button><div class="tc-meta">${esc(r.where)}${r.client ? ` · ${esc(r.client)}` : ''}</div><div class="tc-meta">${who(r)} · suggested: ${ROLE[r.assigned_role] || 'anyone'}</div></li>`).join('')}</ul>
     ${pagerHtml(s.page, rows.length)}`;
   body.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.sort; s.dir = s.sort === k && s.dir === 'asc' ? 'desc' : 'asc'; s.sort = k; s.page = 0; drawReview(); }));
   body.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { s.page = +b.dataset.page; drawReview(); $('#rvSum').scrollIntoView({block: 'start'}); }));
   body.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openItem(+b.dataset.open)));
+  rowLinks(body, tr => openItem(+tr.dataset.id));
   body.querySelectorAll('[data-pick]').forEach(c => c.addEventListener('change', () => { const id = +c.dataset.pick; c.checked ? RV.picked.add(id) : RV.picked.delete(id); drawReview(); }));
   $('#rvAll').addEventListener('change', e => { pg.forEach(r => e.target.checked ? RV.picked.add(r.id) : RV.picked.delete(r.id)); drawReview(); });
   drawBulk(rows);
@@ -241,23 +252,52 @@ async function bulkSave(patch, verb){
   toast(`${done.length} ${verb}.${skip.length ? ` ${skip.length} skipped: already ${verb}.` : ''}${failed ? ` ${failed} couldn't be saved and are still selected, so you can try again.` : ''}`, !!failed);
   renderReview($('#main'));
 }
-function evidenceHtml(ev){
+/* Turn what cataloging recorded into links people can open: Drive files and folders, Gmail messages, Slack messages. */
+const SLACK = 'https://goalkeep.slack.com';
+const CHAN = Object.fromEntries(Object.entries(DATA.channels || {}).map(([id, n]) => [n, id]));
+function srcLink(id, where){
+  const w = where ? am(String(where)) : '';
+  if(/^[A-Za-z0-9_-]{25,}$/.test(id)) return `<a href="https://drive.google.com/open?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(w || 'Open in Drive')}</a>${w ? ' <span class="srckind">Drive</span>' : ''}`;
+  if(/^[0-9a-f]{16}$/.test(id)) return `<a href="https://mail.google.com/mail/u/0/#all/${id}" target="_blank" rel="noopener">${esc(w || 'Open the email')}</a> <span class="srckind">Gmail</span>`;
+  if(/^F[A-Z0-9]{8,}$/.test(id)) { const ch = CHAN[w]; return `${ch ? `<a href="${SLACK}/archives/${ch}" target="_blank" rel="noopener">${esc(w)}</a>` : esc(w || 'Slack')} <span class="srckind">Slack file ${esc(id)}</span>`; }
+  return esc(w ? `${w} (${id})` : id);
+}
+function whereLink(w){
+  const m = /^(?:slack\s+)?(C[A-Z0-9]{8,})\s+(\d{9,10})\.(\d{6})$/i.exec(w);
+  if(m) return `<a href="${SLACK}/archives/${m[1]}/p${m[2]}${m[3]}" target="_blank" rel="noopener">Open the Slack message</a> <span class="srckind">${esc(DATA.channels?.[m[1]] || 'Slack')}</span>`;
+  const g = /^gmail\s+([0-9a-f]{16})$/i.exec(w);
+  if(g) return `<a href="https://mail.google.com/mail/u/0/#all/${g[1]}" target="_blank" rel="noopener">Open the email</a> <span class="srckind">Gmail</span>`;
+  return esc(am(w));
+}
+function evidenceItems(ev){
   const items = Array.isArray(ev) ? ev : ev && typeof ev === 'object' ? [ev] : [];
-  const one = e => { if(typeof e === 'string' || typeof e === 'number') return `<li>${esc(am(String(e)))}</li>`;
-    const id = e.file_id || e.drive_file_id, txt = am(e.title || e.where || e.sources || '');
-    return `<li>${id ? `<a href="${esc(driveUrl(id))}" target="_blank" rel="noopener">${esc(txt || 'Open the file')}</a>` : esc(txt)}${e.found_by ? `<span class="tsub">Found by ${esc(e.found_by)}</span>` : ''}</li>`; };
-  return items.length ? `<ul class="evlist">${items.slice(0, 40).map(one).join('')}</ul>${items.length > 40 ? `<p class="quiet">and ${items.length - 40} more</p>` : ''}` : '<p class="quiet">No sources recorded.</p>';
+  return items.map(e => {
+    if(typeof e === 'string') return /^[A-Za-z0-9_-]{25,}$/.test(e) ? srcLink(e) : whereLink(e);
+    if(typeof e === 'object' && e){ const id = e.file_id || e.drive_file_id; const by = e.found_by ? `<span class="tsub">Found by ${esc(e.found_by)}</span>` : '';
+      return (id ? srcLink(String(id), e.title || e.where) : whereLink(String(e.where || e.sources || ''))) + by; }
+    return null; }).filter(Boolean);
+}
+function evidenceHtml(r){
+  // A DPDP decision lists the personal-data items of its project: show each one with its own files.
+  if(r.dpdp){
+    const kids = (Array.isArray(r.evidence) ? r.evidence : []).map(id => RV.rows.find(x => x.id === Number(id))).filter(Boolean);
+    if(!kids.length) return '<p class="quiet">The flagged items for this project were not found.</p>';
+    return `<ol class="evkids">${kids.map(k => { const ls = evidenceItems(k.evidence); return `<li><button type="button" class="linkbtn" data-kid="${k.id}">${esc(k.q1)}</button><span class="badge st-${k.st}">${STATUS[k.st]}</span>${ls.length ? `<ul class="evlist">${ls.map(l => `<li>${l}</li>`).join('')}</ul>` : ''}</li>`; }).join('')}</ol>`;
+  }
+  const ls = evidenceItems(r.evidence);
+  return ls.length ? `<ul class="evlist">${ls.slice(0, 40).map(l => `<li>${l}</li>`).join('')}</ul>${ls.length > 40 ? `<p class="quiet">and ${ls.length - 40} more</p>` : ''}` : '<p class="quiet">No file or message was recorded. Start from the project folder.</p>';
 }
 async function openItem(id){
   const r = RV.rows.find(x => x.id === id); if(!r) return;
   RV.open = id; drawReview();
   const d = $('#rvDrawer'), back = $('#rvBack'), active = RV.team.filter(t => t.is_active || t.id === r.assigned_to_id);
+  const folder = r.wms_project_id ? P[String(r.wms_project_id)]?.folder : null;
   const placeLink = r.wms_project_id && P[String(r.wms_project_id)] ? `<a href="#/projects/${r.wms_project_id}">${esc(r.where)}</a>` : r.oid && O[r.oid] ? `<a href="#/opportunities/${r.oid}">${esc(r.where)}</a>` : esc(r.where);
   d.innerHTML = `<div class="dr-head"><div><p class="dr-kicker">${esc(r.dpdp ? 'DPDP decision' : ITYPE[r.item_type])} · ${esc(GROUPS.find(g => g[0] === r.g)[1])}</p><h2 id="rvDH">${esc(r.q1)}</h2><p class="dr-place">${placeLink}${r.client ? ` · ${esc(r.client)}` : ''}</p></div><button type="button" class="eb quiet" id="drX" aria-label="Close">Close</button></div>
     <div class="dr-body">
       ${r.ai_suggestion ? `<section><h3>Suggested next step</h3><p>${esc(am(r.ai_suggestion))}</p></section>` : ''}
       ${r.answer ? `<section><h3>Earlier answer</h3><p>${esc(am(r.answer))}</p>${r.answered_by ? `<p class="tsub">${esc(r.answered_by)}</p>` : ''}</section>` : ''}
-      <section><h3>Where it was found</h3>${evidenceHtml(r.evidence)}</section>
+      <section><h3>${r.dpdp ? 'Flagged items in this project' : 'Files and messages to open'}</h3>${evidenceHtml(r)}${folder ? `<p class="drfolder"><a href="${esc(folder)}" target="_blank" rel="noopener">Open the project folder in Drive</a></p>` : ''}</section>
       <form id="drForm" novalidate>
         <label class="dfield"><span>Assigned to</span><select name="who"><option value="">Not assigned</option>${active.map(t => opt(t.id, t.name + (t.is_active ? '' : ' (has left)'), r.assigned_to_id || '')).join('')}</select><span class="tsub">Suggested owner: ${ROLE[r.assigned_role] || 'anyone'}</span></label>
         <fieldset class="dfield"><legend>Status</legend><div class="seg" role="radiogroup">${Object.entries(STATUS).map(([k, v]) => `<label class="segr"><input type="radio" name="st" value="${k}" ${r.st === k ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div></fieldset>
@@ -270,8 +310,15 @@ async function openItem(id){
   d.hidden = back.hidden = false; document.body.classList.add('drawer-open');
   const f = $('#drForm'), initial = new FormData(f), dirty = () => { const n = new FormData(f); return ['who', 'st', 'note'].some(k => (n.get(k) || '') !== (initial.get(k) || '')); };
   const close = (force) => { if(!force && dirty() && !confirm('Discard your unsaved changes to this item?')) return;
-    d.hidden = back.hidden = true; document.body.classList.remove('drawer-open'); RV.open = null; document.removeEventListener('keydown', onKey); drawReview(); document.querySelector(`.tscroll [data-open="${id}"]`)?.focus(); };
-  const onKey = e => { if(e.key === 'Escape') close(); };
+    d.hidden = back.hidden = true; document.body.classList.remove('drawer-open'); RV.open = null; document.removeEventListener('keydown', onKey); drawReview(); document.querySelector(`.rtable [data-open="${id}"]`)?.focus(); };
+  const onKey = e => {
+    if(e.key === 'Escape') return close();
+    if(e.key !== 'Tab') return;  // keep Tab inside the panel while it is open
+    const f = [...d.querySelectorAll('a[href], button:not([disabled]), input, select, textarea')].filter(x => x.offsetParent !== null);
+    if(!f.length) return; const first = f[0], last = f[f.length - 1];
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); } else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  };
+  d.querySelectorAll('[data-kid]').forEach(b => b.addEventListener('click', () => { close(); if(!d.hidden) return; openItem(+b.dataset.kid); }));
   document.addEventListener('keydown', onKey);
   $('#drX').addEventListener('click', () => close()); $('#drCancel').addEventListener('click', () => close()); back.addEventListener('click', () => close(), {once: true});
   f.addEventListener('submit', async e => {
@@ -285,11 +332,26 @@ async function openItem(id){
     if(error){ const er = $('#drErr'); er.textContent = `Couldn't save: ${error.message}. Your changes are still here; try again.`; er.hidden = false; $('#drSave').disabled = false; $('#drSave').textContent = 'Save changes'; return; }
     if(!data.length){ const {data: fresh} = await KN().from('review_item').select('id,status,assigned_to_id,note,updated_at,updated_by').eq('id', r.id).single();
       if(fresh) Object.assign(r, fresh, {st: stOf(fresh.status)}); toast('Someone else changed this item while you had it open. Their version is shown now; make your change again.', true); close(true); openItem(r.id); return; }
-    Object.assign(r, data[0], {st: stOf(data[0].status)}); toast('Item saved'); close(true);
+    const before = {assigned_to_id: r.assigned_to_id ?? null, status: r.status, note: r.note ?? null};
+    Object.assign(r, data[0], {st: stOf(data[0].status)}); close(true);
+    undoToast('Item saved.', async () => {
+      const {data: back, error: ue} = await KN().from('review_item').update(before).eq('id', r.id).eq('updated_at', r.updated_at).select('id,status,assigned_to_id,note,updated_at,updated_by');
+      if(ue || !back.length){ toast("Couldn't undo: the item changed since. Open it to check.", true); return; }
+      Object.assign(r, back[0], {st: stOf(back[0].status)}); drawReview(); toast('Change undone.');
+    });
   });
   f.querySelector('select').focus();
   const {data: hist} = await KN().from('edit_log').select('field,old_value,new_value,edited_by,edited_at').eq('table_name', 'review_item').eq('record_id', String(r.id)).order('edited_at', {ascending: false}).limit(20);
   const val = (fld, v) => v == null ? 'none' : fld === 'assigned_to_id' ? memberName(+v) || 'someone' : fld === 'status' ? STATUS[stOf(v)] || v : String(v).slice(0, 80);
   const FN = {assigned_to_id: 'Assigned to', status: 'Status', note: 'Note'};
   if($('#drHist')) $('#drHist').innerHTML = hist && hist.length ? `<ul class="hlist">${hist.map(h => `<li><b>${FN[h.field] || h.field}</b>: ${esc(val(h.field, h.old_value))} → ${esc(val(h.field, h.new_value))}<span class="tsub">${esc(/@/.test(h.edited_by) ? h.edited_by : 'Set up by the KMS')}, ${fmtDay(h.edited_at)}</span></li>`).join('')}</ul>` : 'No changes yet.';
+}
+
+/* A toast with an Undo button, for changes that are easy to reverse. */
+function undoToast(msg, undo){
+  let t = document.getElementById('undoToast');
+  if(!t){ t = document.createElement('div'); t.id = 'undoToast'; t.className = 'undotoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = `<span>${esc(msg)}</span><button type="button">Undo</button>`; t.hidden = false;
+  clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 8000);
+  t.querySelector('button').addEventListener('click', () => { t.hidden = true; undo(); }, {once: true});
 }

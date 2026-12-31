@@ -119,11 +119,14 @@ function openEditor(sect, key){
   sect.classList.add('editing'); sect.innerHTML = h2 + `<form class="eform" novalidate>${html}</form>`;
   const form = $('.eform', sect);
   const first = form.querySelector('textarea, input:not([type=hidden]), .pick'); if(first) first.focus();
+  // What the form held when it opened, to tell whether Cancel or Esc would throw edits away.
+  const snap = () => JSON.stringify([[...form.querySelectorAll('input, textarea, select')].map(e => e.type === 'checkbox' ? e.checked : e.value), [...form.querySelectorAll('.pick')].map(b => b.getAttribute('aria-pressed'))]);
+  const initial = snap();
   form.addEventListener('click', async ev => {
     const b = ev.target.closest('button'); if(!b) return;
     if(b.classList.contains('pick')) return b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
     const act = b.dataset.act;
-    if(act === 'cancel'){ sect.classList.remove('editing'); sect.innerHTML = keep; decorate(); }
+    if(act === 'cancel'){ if(snap() !== initial && !confirm('Discard your changes to this section?')) return; sect.classList.remove('editing'); sect.innerHTML = keep; decorate(); }
     if(act === 'rm') b.closest('.erow').remove();
     if(act === 'add'){ const box = $('.erows', form); box.insertAdjacentHTML('beforeend', box.dataset.blank); box.lastElementChild.querySelector('input').focus(); }
     if(act === 'save'){ b.disabled = true; b.textContent = 'Saving'; if(!(await save(read(form)))){ b.disabled = false; b.textContent = 'Save changes'; } }
