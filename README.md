@@ -1,6 +1,6 @@
 # Goalkeep KMS (Knowledge Management System)
 
-Goalkeep's past projects, BD opportunities and deliverables, for staff to look up, review and edit. Formerly "Goalkeep catalog"; the address (https://goalkeep-catalog.vercel.app) and repo name are unchanged so sign-in redirects keep working.
+Goalkeep's past projects, BD opportunities and deliverables, for staff to look up, review and edit. Formerly "Goalkeep catalog". Live at https://knowledge.goalkeep.org (also https://goalkeep-catalog.vercel.app). The Vercel project is `knowledge` (team `team-2955`); the repo keeps the name goalkeep-catalog. Both addresses are on the Supabase Auth redirect list.
 It is a single static page on Vercel. It holds no catalog data itself: after Google sign-in it reads everything from the
 `knowledge` schema of the Goalkeep WM Supabase project.
 
