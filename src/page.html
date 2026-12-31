@@ -236,7 +236,7 @@ details.more[open] summary{margin-bottom:8px}
 @media (max-width:820px){
   .bar{flex-wrap:wrap;gap:10px 16px;padding:12px 16px}
   .stamp{display:none}
-  .views{width:100%;overflow-x:auto}
+  .views{width:100%;flex-wrap:wrap;border-radius:14px}
   .split{grid-template-columns:1fr;height:auto}
   .rail{border-right:0}
   .list{max-height:none}
@@ -251,6 +251,7 @@ details.more[open] summary{margin-bottom:8px}
   @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
 /*@include edit.css*/
+/*@include tables.css*/
 
 </style>
 </head>
@@ -261,6 +262,8 @@ details.more[open] summary{margin-bottom:8px}
     <a href="#/opportunities" data-view="opportunities">Opportunities</a>
     <a href="#/projects" data-view="projects">Projects</a>
     <a href="#/entities" data-view="entities">IDS entity map</a>
+    <a href="#/deliverables" data-view="deliverables">Deliverables</a>
+    <a href="#/review" data-view="review">Review list</a>
   </nav>
   <div class="stamp" id="stamp"></div>
   <div class="who" id="who"></div>
@@ -375,7 +378,7 @@ let view = 'opportunities', sel = null, etype = null;
 
 function route(){
   const parts = location.hash.replace(/^#\/?/, '').split('/');
-  view = ['opportunities','projects','entities'].includes(parts[0]) ? parts[0] : 'opportunities';
+  view = ['opportunities','projects','entities','deliverables','review'].includes(parts[0]) ? parts[0] : 'opportunities';
   sel = parts[1] ? decodeURIComponent(parts[1]) : null;
   document.querySelectorAll('.views a').forEach(a => a.dataset.view === view ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
   render();
@@ -385,6 +388,8 @@ window.addEventListener('hashchange', route);
 function render(){
   const main = $('#main');
   if(view === 'entities') return renderEntities(main);
+  if(view === 'deliverables') return renderDeliverables(main);
+  if(view === 'review') return renderReview(main);
   const isOpp = view === 'opportunities';
   main.innerHTML = `<div class="split${sel ? ' has-sel' : ''}"><aside class="rail" aria-label="${isOpp ? 'Opportunity' : 'Project'} list">${isOpp ? oppHead() : projHead()}<div class="list" id="list" role="listbox" aria-label="Results"></div></aside><section class="pane" id="pane" aria-live="polite"></section></div>`;
   isOpp ? bindOppHead() : bindProjHead();
@@ -608,6 +613,7 @@ function entDetail(t, es){
   return `<div class="edetail"><h2>${esc(TYPE_LABEL[t])}</h2><p class="jsub">${es.length} records across ${groups.length} projects, newest first.</p>${groups.map(([pid, rs]) => rs.map(e => `<div class="erec"><div class="proj">${P[pid] ? `<a href="#/projects/${pid}">${esc(P[pid].client)}: ${esc(P[pid].name)}</a>` : 'Project ' + esc(pid)}</div><b>${esc(e.n)}<span class="src ${e.s}">${SRC[e.s] || ''}</span></b>${e.d ? `<p>${esc(e.d)}</p>` : ''}${e.g ? `<div class="grain">${/^one row/i.test(e.g) ? esc(e.g.charAt(0).toUpperCase() + e.g.slice(1)) : 'One row: ' + esc(e.g)}</div>` : ''}${e.k.length ? `<div class="keys">${e.k.slice(0,14).map(k => `<span>${esc(k)}</span>`).join('')}${e.k.length > 14 ? `<span>and ${e.k.length - 14} more</span>` : ''}</div>` : ''}</div>`).join('')).join('')}</div>`;
 }
 /*@include edit.js*/
+/*@include tables.js*/
 
 route();
 };

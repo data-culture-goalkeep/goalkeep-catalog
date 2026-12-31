@@ -1,0 +1,295 @@
+/* ---------- Deliverables and Review list tabs (run inside bootCatalog: sees DATA, P, O, KN, esc, toast, view, sel) ---------- */
+const T_PAGE = 50;
+const fmtMonth = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {month: 'short', year: 'numeric'}) : '';
+const fmtDay = d => d ? new Date(d).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+const driveUrl = id => `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+const pname = id => { const p = P[String(id)]; if(p) return [p.name, p.client];
+  const n = (DATA.pmap || {})[String(id)]; return n && n[0] ? [n[0], n[1]] : [`Project ${id}`, '']; };
+const opt = (v, label, cur) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(label)}</option>`;
+const ICON_FILE = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+
+/* Shared: a sortable, paged table with filter chips, "Showing X of Y" and phone cards. */
+function chipsHtml(chips){
+  return chips.map(([k, label]) => `<button type="button" class="fchip" data-clear="${esc(k)}" aria-label="Remove filter ${esc(label)}">${esc(label)} <span aria-hidden="true">×</span></button>`).join('');
+}
+function pagerHtml(page, total){
+  const pages = Math.max(1, Math.ceil(total / T_PAGE)); if(pages === 1) return '';
+  const from = page * T_PAGE + 1, to = Math.min(total, (page + 1) * T_PAGE);
+  return `<nav class="pager" aria-label="Pages"><button type="button" class="eb" data-page="${page - 1}" ${page === 0 ? 'disabled' : ''}>Previous</button><span>${from}–${to} of ${total}</span><button type="button" class="eb" data-page="${page + 1}" ${page >= pages - 1 ? 'disabled' : ''}>Next</button></nav>`;
+}
+function thSort(key, label, s, cls = ''){
+  const on = s.sort === key, dir = on ? (s.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+  return `<th scope="col" class="${cls}" aria-sort="${dir}"><button type="button" class="sorth" data-sort="${key}">${esc(label)}<span class="arr" aria-hidden="true">${on ? (s.dir === 'asc' ? '↑' : '↓') : '↕'}</span></button></th>`;
+}
+const cmp = (a, b) => (a ?? '') === (b ?? '') ? 0 : (a ?? '') === '' ? 1 : (b ?? '') === '' ? -1 : String(a).localeCompare(String(b), 'en', {numeric: true});
+
+/* ================= Deliverables ================= */
+const DL = {rows: null, loading: false, error: null, s: {q: '', project: '', type: '', fy: '', phase: '', delivered: '', file: '', domain: '', sort: 'when', dir: 'desc', page: 0}};
+const DELIVERED = {yes: 'Yes', partly: 'Partly', no: 'No', unknown: 'Unknown'};
+async function loadDeliverables(){
+  DL.loading = true; DL.error = null;
+  try {
+    const rows = []; let from = 0;
+    for(;;){ const {data, error} = await KN().from('deliverable').select('id,wms_project_id,name,deliverable_type,phase,plan_status,planned_end,actual_end,output_link,drive_file_id,delivered,notes').order('id').range(from, from + 999);
+      if(error) throw error; rows.push(...data); if(data.length < 1000) break; from += 1000; }
+    DL.rows = rows.map(r => { const [n, c] = pname(r.wms_project_id); const when = r.actual_end || r.planned_end || '';
+      return {...r, name: am(r.name || 'Untitled'), pn: am(n), client: c || '', when, fy: fy(when), type: r.deliverable_type || 'Type not recorded',
+        phase: r.phase && r.phase !== 'N/A' ? r.phase : '', href: r.output_link || (r.drive_file_id ? driveUrl(r.drive_file_id) : ''),
+        dom: (P[String(r.wms_project_id)]?.tags?.domain) || [], dl: r.delivered || 'unknown'}; });
+  } catch(e){ DL.error = e.message || String(e); }
+  DL.loading = false;
+}
+function dlFiltered(){
+  const s = DL.s, q = s.q.trim().toLowerCase();
+  const out = DL.rows.filter(r => (!q || `${r.name} ${r.pn} ${r.client} ${r.type}`.toLowerCase().includes(q)) && (!s.project || String(r.wms_project_id) === s.project)
+    && (!s.type || r.type === s.type) && (!s.fy || r.fy === s.fy) && (!s.phase || r.phase === s.phase) && (!s.delivered || r.dl === s.delivered)
+    && (!s.file || (s.file === 'yes') === !!r.href) && (!s.domain || r.dom.includes(s.domain)));
+  const key = {name: r => r.name, project: r => r.client + r.pn, type: r => r.type, phase: r => r.phase, when: r => r.when, delivered: r => ['yes','partly','no','unknown'].indexOf(r.dl)}[s.sort];
+  out.sort((a, b) => { const v = typeof key(a) === 'number' ? key(a) - key(b) : cmp(key(a), key(b)); return s.dir === 'asc' ? v : -v; });
+  return out;
+}
+function renderDeliverables(main){
+  if(!DL.rows){
+    main.innerHTML = `<div class="tview"><div class="thead-row"><h1 class="tv-title">Deliverables</h1></div><div class="skel" aria-busy="true" aria-label="Loading deliverables">${'<i></i>'.repeat(10)}</div></div>`;
+    if(!DL.loading) loadDeliverables().then(() => { if(view === 'deliverables') renderDeliverables($('#main')); });
+    return;
+  }
+  if(DL.error){ main.innerHTML = `<div class="tview"><h1 class="tv-title">Deliverables</h1><p class="tv-err">The deliverables didn't load: ${esc(DL.error)}</p><button type="button" class="eb" id="dlRetry">Try again</button></div>`;
+    $('#dlRetry').addEventListener('click', () => { DL.rows = null; renderDeliverables(main); }); return; }
+  const s = DL.s, R = DL.rows;
+  const uniq = f => [...new Set(R.map(f).filter(Boolean))];
+  const projects = uniq(r => String(r.wms_project_id)).map(id => [id, pname(id)]).sort((a, b) => (a[1][1] + a[1][0]).localeCompare(b[1][1] + b[1][0]));
+  const types = uniq(r => r.type).sort(), fys = uniq(r => r.fy).sort().reverse(), phases = ['Design', 'Build', 'Execute', 'Adopt'].filter(p => R.some(r => r.phase === p));
+  const doms = [...new Set(R.flatMap(r => r.dom))].sort((a, b) => label('domain', a).localeCompare(label('domain', b)));
+  main.innerHTML = `<div class="tview">
+  <div class="thead-row"><div><h1 class="tv-title">Deliverables</h1><p class="tv-sub">Every deliverable planned or found across ${projects.length} projects, from the work management system and project folders. ${R.filter(r => r.href).length} link to a file.</p></div></div>
+  <div class="fbar" role="search">
+    <label class="fsearch"><span class="sr">Search deliverables</span><input type="search" id="dlQ" placeholder="Search by deliverable, project or client" value="${esc(s.q)}"></label>
+    <label><span>Project</span><select data-f="project"><option value="">Any project</option>${projects.map(([id, [n, c]]) => opt(id, c ? `${c}: ${n}` : n, s.project)).join('')}</select></label>
+    <label><span>Type</span><select data-f="type"><option value="">Any type</option>${types.map(t => opt(t, t, s.type)).join('')}</select></label>
+    <label><span>Year</span><select data-f="fy"><option value="">Any year</option>${fys.map(f => opt(f, f, s.fy)).join('')}</select></label>
+    <label><span>Phase</span><select data-f="phase"><option value="">Any phase</option>${phases.map(p => opt(p, p, s.phase)).join('')}</select></label>
+    <label><span>Delivered</span><select data-f="delivered"><option value="">Any</option>${Object.entries(DELIVERED).map(([k, v]) => opt(k, v, s.delivered)).join('')}</select></label>
+    <label><span>File</span><select data-f="file"><option value="">With or without</option>${opt('yes', 'Has a file', s.file)}${opt('no', 'No file yet', s.file)}</select></label>
+    <label><span>Domain</span><select data-f="domain"><option value="">Any domain</option>${doms.map(d => opt(d, label('domain', d), s.domain)).join('')}</select></label>
+  </div>
+  <div class="fsum" id="dlSum"></div>
+  <div id="dlBody"></div></div>`;
+  $('#dlQ').addEventListener('input', e => { s.q = e.target.value; s.page = 0; drawDeliverables(); });
+  main.querySelectorAll('select[data-f]').forEach(el => el.addEventListener('change', () => { s[el.dataset.f] = el.value; s.page = 0; drawDeliverables(); }));
+  drawDeliverables();
+}
+function drawDeliverables(){
+  const s = DL.s, rows = dlFiltered(), total = DL.rows.length;
+  const name = {project: v => { const [n, c] = pname(v); return c || n; }, type: v => v, fy: v => v, phase: v => v, delivered: v => DELIVERED[v], file: v => v === 'yes' ? 'Has a file' : 'No file yet', domain: v => label('domain', v)};
+  const FL = {project: 'Project', type: 'Type', fy: 'Year', phase: 'Phase', delivered: 'Delivered', file: 'File', domain: 'Domain'};
+  const chips = Object.keys(FL).filter(k => s[k]).map(k => [k, `${FL[k]}: ${name[k](s[k])}`]);
+  if(s.q.trim()) chips.unshift(['q', `Search: ${s.q.trim()}`]);
+  $('#dlSum').innerHTML = `<span class="count" aria-live="polite">Showing ${rows.length.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}</span>${chipsHtml(chips)}${chips.length ? '<button type="button" class="linkbtn" data-clear="*">Reset all</button>' : ''}`;
+  $('#dlSum').querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.clear;
+    if(k === '*') Object.assign(s, {q: '', project: '', type: '', fy: '', phase: '', delivered: '', file: '', domain: ''}); else s[k] = ''; s.page = 0; renderDeliverables($('#main')); }));
+  const body = $('#dlBody');
+  if(!rows.length){ body.innerHTML = `<div class="tempty"><p>No deliverables match these filters.</p><button type="button" class="eb" data-clear="*">Clear filters</button></div>`;
+    body.querySelector('[data-clear]').addEventListener('click', () => { Object.assign(s, {q: '', project: '', type: '', fy: '', phase: '', delivered: '', file: '', domain: ''}); renderDeliverables($('#main')); }); return; }
+  s.page = Math.min(s.page, Math.ceil(rows.length / T_PAGE) - 1);
+  const pg = rows.slice(s.page * T_PAGE, (s.page + 1) * T_PAGE);
+  const fileLink = r => r.href ? `<a class="flink" href="${esc(r.href)}" target="_blank" rel="noopener" aria-label="Open the file for ${esc(r.name)}" title="Open the file">${ICON_FILE}</a>` : '';
+  const proj = r => P[String(r.wms_project_id)] ? `<a href="#/projects/${r.wms_project_id}" class="plink">${esc(r.pn)}</a>` : esc(r.pn);
+  body.innerHTML = `<div class="tscroll"><table class="dtable"><thead><tr>${thSort('name', 'Deliverable', s)}${thSort('project', 'Project', s)}${thSort('type', 'Type', s)}${thSort('phase', 'Phase', s)}${thSort('when', 'Finished', s)}${thSort('delivered', 'Delivered', s)}</tr></thead>
+    <tbody>${pg.map(r => `<tr><td class="c-name"><span class="tname" title="${esc(r.name)}">${esc(r.name)}</span>${fileLink(r)}</td><td class="c-proj"><span class="tclip" title="${esc(r.client + ': ' + r.pn)}">${proj(r)}</span><span class="tsub tclip">${esc(r.client)}</span></td><td><span class="tclip" title="${esc(r.type)}">${esc(r.type)}</span></td><td>${esc(r.phase) || '<span class="quiet">—</span>'}</td><td class="num">${r.when ? `${fmtMonth(r.when)}<span class="tsub">${r.fy}</span>` : '<span class="quiet">Not dated</span>'}</td><td><span class="pill dl-${r.dl}">${DELIVERED[r.dl]}</span></td></tr>`).join('')}</tbody></table></div>
+    <ul class="tcards">${pg.map(r => `<li><div class="tc-top"><b>${esc(r.name)}</b>${fileLink(r)}</div><div class="tc-meta">${proj(r)}${r.client ? ` · ${esc(r.client)}` : ''}</div><div class="tc-meta">${esc(r.type)}${r.phase ? ` · ${esc(r.phase)}` : ''}${r.when ? ` · ${fmtMonth(r.when)}` : ''} <span class="pill dl-${r.dl}">${DELIVERED[r.dl]}</span></div></li>`).join('')}</ul>
+    ${pagerHtml(s.page, rows.length)}`;
+  body.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.sort; s.dir = s.sort === k && s.dir === 'asc' ? 'desc' : 'asc'; s.sort = k; s.page = 0; drawDeliverables(); }));
+  body.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { s.page = +b.dataset.page; drawDeliverables(); $('#dlSum').scrollIntoView({block: 'start'}); }));
+}
+
+/* ================= Review list ================= */
+const GROUPS = [
+  ['security', 'Data security', 'Exposed passwords and keys, and files with personal data to keep or delete under the DPDP Act.', ['credential_exposure', 'personal_data']],
+  ['drive', 'Drive tidy-up', 'Folders to fix and files to find.', ['folder_hygiene', 'locate_file']],
+  ['catalog', 'Catalog accuracy', 'Gaps to fill, facts and tags to check, and conflicts between sources.', ['fill_gap', 'validate_fact', 'resolve_conflict', 'validate_tag', 'taxonomy_change']]];
+const ITYPE = {credential_exposure: 'Exposed credential', personal_data: 'Personal data', folder_hygiene: 'Folder hygiene', locate_file: 'Find a file', fill_gap: 'Fill a gap',
+  validate_fact: 'Check a fact', resolve_conflict: 'Resolve a conflict', validate_tag: 'Check a tag', taxonomy_change: 'Taxonomy change'};
+const ROLE = {pm: 'PM', manager: 'Manager', analyst: 'Analyst', any: 'Anyone'};
+const STATUS = {open: 'Open', in_progress: 'In progress', done: 'Done', wont_fix: "Won't fix"};
+const stOf = s => ({answered: 'done', applied: 'done', dismissed: 'wont_fix'}[s] || s);
+const groupOf = t => (GROUPS.find(g => g[3].includes(t)) || GROUPS[2])[0];
+const normEmail = e => { const [u, d] = String(e || '').toLowerCase().split('@'); return u && d ? `${u}@${/^goalkeep\.(net|org)$/.test(d) ? 'goalkeep' : d}` : ''; };
+const RV = {rows: null, team: [], me: null, loading: false, error: null, picked: new Set(),
+  s: {mine: false, group: '', type: '', project: '', role: '', who: '', status: 'not_done', q: '', sort: 'group', dir: 'asc', page: 0}};
+async function loadReview(){
+  RV.loading = true; RV.error = null;
+  try {
+    const rows = []; let from = 0;
+    for(;;){ const {data, error} = await KN().from('review_item').select('id,wms_project_id,item_type,field,question,ai_suggestion,evidence,assigned_role,status,answer,answered_by,assigned_to_id,note,updated_at,updated_by,created_at').order('id').range(from, from + 999);
+      if(error) throw error; rows.push(...data); if(data.length < 1000) break; from += 1000; }
+    const {data: team, error: te} = await KN().from('team_member').select('id,name,known_as,email,is_active').order('name'); if(te) throw te;
+    RV.team = team; RV.me = team.find(t => t.email && normEmail(t.email) === normEmail(KB.email)) || null;
+    RV.rows = rows.map(rvShape);
+  } catch(e){ RV.error = e.message || String(e); }
+  RV.loading = false;
+}
+function rvShape(r){
+  const m = /^opportunity (\d+):\s*(.*)$/.exec(r.field || ''); const oid = m ? m[1] : null, o = oid ? O[oid] : null;
+  let where, client = '';
+  if(r.wms_project_id){ const [n, c] = pname(r.wms_project_id); where = am(n); client = c || ''; }
+  else if(o){ where = o.name; client = o.org || ''; } else where = oid ? `Opportunity ${oid}` : 'Across the KMS';
+  return {...r, g: groupOf(r.item_type), st: stOf(r.status), where, client, oid, q1: am(r.question || ''), dpdp: r.field === 'dpdp_decision'};
+}
+const memberName = id => { const t = RV.team.find(x => x.id === id); return t ? t.name : ''; };
+function rvFiltered(){
+  const s = RV.s, q = s.q.trim().toLowerCase();
+  const out = RV.rows.filter(r => (!s.mine || (RV.me && r.assigned_to_id === RV.me.id)) && (!s.group || r.g === s.group) && (!s.type || r.item_type === s.type)
+    && (!s.project || (s.project.startsWith('o') ? r.oid === s.project.slice(1) : String(r.wms_project_id) === s.project))
+    && (!s.role || r.assigned_role === s.role) && (!s.who || (s.who === 'none' ? !r.assigned_to_id : String(r.assigned_to_id) === s.who))
+    && (!s.status || (s.status === 'not_done' ? ['open', 'in_progress'].includes(r.st) : r.st === s.status))
+    && (!q || `${r.q1} ${r.where} ${r.client} ${ITYPE[r.item_type]}`.toLowerCase().includes(q)));
+  const gi = g => GROUPS.findIndex(x => x[0] === g);
+  const key = {group: r => `${gi(r.g)}${r.dpdp ? 0 : 1}${r.where}`, what: r => r.q1, where: r => r.client + r.where, who: r => memberName(r.assigned_to_id), status: r => Object.keys(STATUS).indexOf(r.st)}[s.sort];
+  out.sort((a, b) => { const ka = key(a), kb = key(b); const v = typeof ka === 'number' ? ka - kb : cmp(ka, kb); return (s.dir === 'asc' ? v : -v) || a.id - b.id; });
+  return out;
+}
+function renderReview(main){
+  if(!RV.rows){
+    main.innerHTML = `<div class="tview"><div class="thead-row"><h1 class="tv-title">Review list</h1></div><div class="skel" aria-busy="true" aria-label="Loading the review list">${'<i></i>'.repeat(10)}</div></div>`;
+    if(!RV.loading) loadReview().then(() => { if(view === 'review') renderReview($('#main')); });
+    return;
+  }
+  if(RV.error){ main.innerHTML = `<div class="tview"><h1 class="tv-title">Review list</h1><p class="tv-err">The review list didn't load: ${esc(RV.error)}</p><button type="button" class="eb" id="rvRetry">Try again</button></div>`;
+    $('#rvRetry').addEventListener('click', () => { RV.rows = null; renderReview(main); }); return; }
+  const s = RV.s, R = RV.rows, open = r => ['open', 'in_progress'].includes(r.st);
+  const mineN = RV.me ? R.filter(r => r.assigned_to_id === RV.me.id && open(r)).length : 0;
+  const places = new Map(); R.forEach(r => { const k = r.wms_project_id ? String(r.wms_project_id) : r.oid ? 'o' + r.oid : null; if(k && !places.has(k)) places.set(k, (r.client ? r.client + ': ' : '') + r.where); });
+  const active = RV.team.filter(t => t.is_active);
+  main.innerHTML = `<div class="tview">
+  <div class="thead-row"><div><h1 class="tv-title">Review list</h1><p class="tv-sub">Clean-up work found while cataloging: data security first, then Drive, then the catalog itself. Project items start with the project's manager.</p></div>
+    <div class="seg" role="group" aria-label="Whose items"><button type="button" data-mine="0" aria-pressed="${!s.mine}">All items</button><button type="button" data-mine="1" aria-pressed="${s.mine}" ${RV.me ? '' : 'disabled title="Your email is not in the team directory"'}>Assigned to me (${mineN})</button></div></div>
+  ${RV.me ? '' : `<p class="tv-note">${esc(KB.email)} isn't in the team directory yet, so "Assigned to me" is off. Ask the KMS admin to add you.</p>`}
+  <div class="gstrip">${GROUPS.map(([id, name, blurb, types]) => { const g = R.filter(r => types.includes(r.item_type) && open(r)); const un = g.filter(r => !r.assigned_to_id).length;
+    return `<button type="button" class="gcard${s.group === id ? ' on' : ''}" data-group="${id}" aria-pressed="${s.group === id}"><span class="gname">${esc(name)}</span><span class="gnum">${g.length.toLocaleString('en-IN')} <small>open</small></span><span class="gun${un ? ' warn' : ''}">${un ? `${un.toLocaleString('en-IN')} not assigned` : 'All assigned'}</span><span class="gblurb">${esc(blurb)}</span></button>`; }).join('')}</div>
+  <div class="fbar" role="search">
+    <label class="fsearch"><span class="sr">Search the review list</span><input type="search" id="rvQ" placeholder="Search what to do, project or client" value="${esc(s.q)}"></label>
+    <label><span>Item type</span><select data-f="type"><option value="">Any type</option>${GROUPS.map(([, name, , types]) => `<optgroup label="${esc(name)}">${types.map(t => opt(t, ITYPE[t], s.type)).join('')}</optgroup>`).join('')}</select></label>
+    <label><span>Project</span><select data-f="project"><option value="">Any project or opportunity</option>${[...places].sort((a, b) => a[1].localeCompare(b[1])).map(([k, v]) => opt(k, v, s.project)).join('')}</select></label>
+    <label><span>Suggested owner</span><select data-f="role"><option value="">Any role</option>${Object.entries(ROLE).map(([k, v]) => opt(k, v, s.role)).join('')}</select></label>
+    <label><span>Assigned to</span><select data-f="who"><option value="">Anyone</option>${opt('none', 'Not assigned', s.who)}${active.map(t => opt(t.id, t.name, s.who)).join('')}</select></label>
+    <label><span>Status</span><select data-f="status">${opt('not_done', 'Open or in progress', s.status)}${Object.entries(STATUS).map(([k, v]) => opt(k, v, s.status)).join('')}${opt('', 'Any status', s.status)}</select></label>
+  </div>
+  <div class="fsum" id="rvSum"></div>
+  <div class="bulkbar" id="rvBulk" role="region" aria-label="Selected items" hidden></div>
+  <div id="rvBody"></div></div>
+  <div class="drawer-back" id="rvBack" hidden></div><aside class="drawer" id="rvDrawer" role="dialog" aria-modal="true" aria-labelledby="rvDH" hidden></aside>`;
+  const reset = () => { s.page = 0; if(RV.picked.size){ RV.picked.clear(); toast('Selection cleared because the filters changed.'); } };
+  main.querySelectorAll('[data-mine]').forEach(b => b.addEventListener('click', () => { s.mine = b.dataset.mine === '1'; reset(); renderReview(main); }));
+  main.querySelectorAll('[data-group]').forEach(b => b.addEventListener('click', () => { s.group = s.group === b.dataset.group ? '' : b.dataset.group; reset(); renderReview(main); }));
+  $('#rvQ').addEventListener('input', e => { s.q = e.target.value; reset(); drawReview(); });
+  main.querySelectorAll('select[data-f]').forEach(el => el.addEventListener('change', () => { s[el.dataset.f] = el.value; reset(); drawReview(); }));
+  drawReview();
+}
+function drawReview(){
+  const s = RV.s, rows = rvFiltered(), total = RV.rows.length;
+  const FL = {group: ['Group', v => GROUPS.find(g => g[0] === v)[1]], type: ['Type', v => ITYPE[v]], project: ['Project', v => { const r = RV.rows.find(x => (x.wms_project_id ? String(x.wms_project_id) : 'o' + x.oid) === v); return r ? r.where : v; }],
+    role: ['Owner role', v => ROLE[v]], who: ['Assigned to', v => v === 'none' ? 'Not assigned' : memberName(+v)], status: ['Status', v => v === 'not_done' ? 'Open or in progress' : STATUS[v]]};
+  const chips = Object.keys(FL).filter(k => s[k]).map(k => [k, `${FL[k][0]}: ${FL[k][1](s[k])}`]);
+  if(s.mine) chips.unshift(['mine', 'Assigned to me']); if(s.q.trim()) chips.unshift(['q', `Search: ${s.q.trim()}`]);
+  $('#rvSum').innerHTML = `<span class="count" aria-live="polite">Showing ${rows.length.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}</span>${chipsHtml(chips)}${chips.length ? '<button type="button" class="linkbtn" data-clear="*">Reset all</button>' : ''}`;
+  $('#rvSum').querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.clear;
+    if(k === '*') Object.assign(s, {mine: false, group: '', type: '', project: '', role: '', who: '', status: '', q: ''}); else s[k] = k === 'mine' ? false : ''; s.page = 0; RV.picked.clear(); renderReview($('#main')); }));
+  const body = $('#rvBody');
+  if(!rows.length){ body.innerHTML = `<div class="tempty"><p>${s.mine ? 'Nothing assigned to you matches these filters.' : 'No review items match these filters.'}</p><button type="button" class="eb" data-clear="*">Clear filters</button></div>`;
+    body.querySelector('[data-clear]').addEventListener('click', () => { Object.assign(s, {mine: false, group: '', type: '', project: '', role: '', who: '', status: '', q: ''}); renderReview($('#main')); }); drawBulk(rows); return; }
+  s.page = Math.min(s.page, Math.ceil(rows.length / T_PAGE) - 1);
+  const pg = rows.slice(s.page * T_PAGE, (s.page + 1) * T_PAGE), allOnPage = pg.every(r => RV.picked.has(r.id));
+  const who = r => r.assigned_to_id ? esc(memberName(r.assigned_to_id)) : '<span class="unassigned">Not assigned</span>';
+  const tag = r => `<span class="itag g-${r.g}">${esc(r.dpdp ? 'DPDP decision' : ITYPE[r.item_type] || r.item_type)}</span>`;
+  body.innerHTML = `<div class="tscroll"><table class="dtable rtable"><thead><tr><th scope="col" class="c-pick"><input type="checkbox" id="rvAll" aria-label="Select the ${pg.length} on this page" ${allOnPage ? 'checked' : ''}></th>${thSort('group', 'Type', s)}${thSort('what', 'What to do', s)}${thSort('where', 'Project', s)}<th scope="col">Owner role</th>${thSort('who', 'Assigned to', s)}${thSort('status', 'Status', s)}</tr></thead>
+    <tbody>${pg.map(r => `<tr class="${RV.open === r.id ? 'sel' : ''}"><td class="c-pick"><input type="checkbox" data-pick="${r.id}" aria-label="Select: ${esc(r.q1.slice(0, 80))}" ${RV.picked.has(r.id) ? 'checked' : ''}></td><td>${tag(r)}</td><td class="c-what"><button type="button" class="rowopen" data-open="${r.id}" title="${esc(r.q1)}">${esc(r.q1)}</button></td><td class="c-proj"><span class="tclip" title="${esc(r.where)}">${esc(r.where)}</span><span class="tsub tclip">${esc(r.client)}</span></td><td>${ROLE[r.assigned_role] || '—'}</td><td>${who(r)}</td><td><span class="pill st-${r.st}">${STATUS[r.st]}</span></td></tr>`).join('')}</tbody></table></div>
+    <ul class="tcards">${pg.map(r => `<li><div class="tc-top"><input type="checkbox" data-pick="${r.id}" aria-label="Select this item" ${RV.picked.has(r.id) ? 'checked' : ''}>${tag(r)}<span class="pill st-${r.st}">${STATUS[r.st]}</span></div><button type="button" class="rowopen" data-open="${r.id}">${esc(r.q1)}</button><div class="tc-meta">${esc(r.where)}${r.client ? ` · ${esc(r.client)}` : ''}</div><div class="tc-meta">${who(r)} · suggested: ${ROLE[r.assigned_role] || 'anyone'}</div></li>`).join('')}</ul>
+    ${pagerHtml(s.page, rows.length)}`;
+  body.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.sort; s.dir = s.sort === k && s.dir === 'asc' ? 'desc' : 'asc'; s.sort = k; s.page = 0; drawReview(); }));
+  body.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { s.page = +b.dataset.page; drawReview(); $('#rvSum').scrollIntoView({block: 'start'}); }));
+  body.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openItem(+b.dataset.open)));
+  body.querySelectorAll('[data-pick]').forEach(c => c.addEventListener('change', () => { const id = +c.dataset.pick; c.checked ? RV.picked.add(id) : RV.picked.delete(id); drawReview(); }));
+  $('#rvAll').addEventListener('change', e => { pg.forEach(r => e.target.checked ? RV.picked.add(r.id) : RV.picked.delete(r.id)); drawReview(); });
+  drawBulk(rows);
+}
+function drawBulk(rows){
+  const bar = $('#rvBulk'), n = RV.picked.size;
+  if(!n){ bar.hidden = true; bar.innerHTML = ''; return; }
+  const active = RV.team.filter(t => t.is_active);
+  bar.hidden = false;
+  bar.innerHTML = `<span class="bcount"><b>${n}</b> selected</span>${rows.length > n ? `<button type="button" class="linkbtn" id="bkAll">Select all ${rows.length.toLocaleString('en-IN')} that match</button>` : ''}<button type="button" class="linkbtn" id="bkNone">Clear selection</button>
+    <label class="binline"><span>Assign to</span><select id="bkWho"><option value="">Choose a person</option>${active.map(t => opt(t.id, t.name, '')).join('')}</select></label><button type="button" class="eb primary" id="bkAssign">Assign</button>
+    <label class="binline"><span>Set status</span><select id="bkSt"><option value="">Choose</option>${Object.entries(STATUS).map(([k, v]) => opt(k, v, '')).join('')}</select></label><button type="button" class="eb" id="bkStatus">Set status</button>`;
+  $('#bkNone').addEventListener('click', () => { RV.picked.clear(); drawReview(); });
+  $('#bkAll')?.addEventListener('click', () => { rows.forEach(r => RV.picked.add(r.id)); drawReview(); });
+  $('#bkAssign').addEventListener('click', () => { const v = $('#bkWho').value; if(!v){ toast('Choose who to assign them to.', true); $('#bkWho').focus(); return; } bulkSave({assigned_to_id: +v}, `assigned to ${memberName(+v)}`); });
+  $('#bkStatus').addEventListener('click', () => { const v = $('#bkSt').value; if(!v){ toast('Choose a status.', true); $('#bkSt').focus(); return; } bulkSave({status: v}, `marked ${STATUS[v]}`); });
+}
+async function bulkSave(patch, verb){
+  const ids = [...RV.picked], key = Object.keys(patch)[0];
+  const skip = ids.filter(id => { const r = RV.rows.find(x => x.id === id); return key === 'status' ? stOf(r.status) === patch.status && r.status === patch.status : r.assigned_to_id === patch[key]; });
+  const todo = ids.filter(id => !skip.includes(id));
+  $('#bkAssign').disabled = $('#bkStatus').disabled = true;
+  let done = [], failed = 0;
+  for(let i = 0; i < todo.length; i += 200){
+    const {data, error} = await KN().from('review_item').update(patch).in('id', todo.slice(i, i + 200)).select('id,status,assigned_to_id,note,updated_at,updated_by');
+    if(error) failed += Math.min(200, todo.length - i); else data.forEach(d => { const r = RV.rows.find(x => x.id === d.id); Object.assign(r, d, {st: stOf(d.status)}); done.push(d.id); });
+  }
+  failed += todo.length - done.length - failed;
+  RV.picked = new Set(failed ? todo.filter(id => !done.includes(id)) : []);
+  toast(`${done.length} ${verb}.${skip.length ? ` ${skip.length} skipped: already ${verb}.` : ''}${failed ? ` ${failed} couldn't be saved and are still selected, so you can try again.` : ''}`, !!failed);
+  renderReview($('#main'));
+}
+function evidenceHtml(ev){
+  const items = Array.isArray(ev) ? ev : ev && typeof ev === 'object' ? [ev] : [];
+  const one = e => { if(typeof e === 'string' || typeof e === 'number') return `<li>${esc(am(String(e)))}</li>`;
+    const id = e.file_id || e.drive_file_id, txt = am(e.title || e.where || e.sources || '');
+    return `<li>${id ? `<a href="${esc(driveUrl(id))}" target="_blank" rel="noopener">${esc(txt || 'Open the file')}</a>` : esc(txt)}${e.found_by ? `<span class="tsub">Found by ${esc(e.found_by)}</span>` : ''}</li>`; };
+  return items.length ? `<ul class="evlist">${items.slice(0, 40).map(one).join('')}</ul>${items.length > 40 ? `<p class="quiet">and ${items.length - 40} more</p>` : ''}` : '<p class="quiet">No sources recorded.</p>';
+}
+async function openItem(id){
+  const r = RV.rows.find(x => x.id === id); if(!r) return;
+  RV.open = id; drawReview();
+  const d = $('#rvDrawer'), back = $('#rvBack'), active = RV.team.filter(t => t.is_active || t.id === r.assigned_to_id);
+  const placeLink = r.wms_project_id && P[String(r.wms_project_id)] ? `<a href="#/projects/${r.wms_project_id}">${esc(r.where)}</a>` : r.oid && O[r.oid] ? `<a href="#/opportunities/${r.oid}">${esc(r.where)}</a>` : esc(r.where);
+  d.innerHTML = `<div class="dr-head"><div><p class="dr-kicker">${esc(r.dpdp ? 'DPDP decision' : ITYPE[r.item_type])} · ${esc(GROUPS.find(g => g[0] === r.g)[1])}</p><h2 id="rvDH">${esc(r.q1)}</h2><p class="dr-place">${placeLink}${r.client ? ` · ${esc(r.client)}` : ''}</p></div><button type="button" class="eb quiet" id="drX" aria-label="Close">Close</button></div>
+    <div class="dr-body">
+      ${r.ai_suggestion ? `<section><h3>Suggested next step</h3><p>${esc(am(r.ai_suggestion))}</p></section>` : ''}
+      ${r.answer ? `<section><h3>Earlier answer</h3><p>${esc(am(r.answer))}</p>${r.answered_by ? `<p class="tsub">${esc(r.answered_by)}</p>` : ''}</section>` : ''}
+      <section><h3>Where it was found</h3>${evidenceHtml(r.evidence)}</section>
+      <form id="drForm" novalidate>
+        <label class="dfield"><span>Assigned to</span><select name="who"><option value="">Not assigned</option>${active.map(t => opt(t.id, t.name + (t.is_active ? '' : ' (has left)'), r.assigned_to_id || '')).join('')}</select><span class="tsub">Suggested owner: ${ROLE[r.assigned_role] || 'anyone'}</span></label>
+        <fieldset class="dfield"><legend>Status</legend><div class="seg" role="radiogroup">${Object.entries(STATUS).map(([k, v]) => `<label class="segr"><input type="radio" name="st" value="${k}" ${r.st === k ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div></fieldset>
+        <label class="dfield"><span>Note <small class="quiet">(optional)</small></span><textarea name="note" rows="4" placeholder="What you did, or why it won't be fixed">${esc(r.note || '')}</textarea></label>
+        <p class="dr-err" id="drErr" role="alert" hidden></p>
+        <div class="dr-actions"><button type="submit" class="eb primary" id="drSave">Save changes</button><button type="button" class="eb" id="drCancel">Cancel</button></div>
+      </form>
+      <section><h3>History</h3><div id="drHist" class="quiet">Loading…</div></section>
+    </div>`;
+  d.hidden = back.hidden = false; document.body.classList.add('drawer-open');
+  const f = $('#drForm'), initial = new FormData(f), dirty = () => { const n = new FormData(f); return ['who', 'st', 'note'].some(k => (n.get(k) || '') !== (initial.get(k) || '')); };
+  const close = (force) => { if(!force && dirty() && !confirm('Discard your unsaved changes to this item?')) return;
+    d.hidden = back.hidden = true; document.body.classList.remove('drawer-open'); RV.open = null; document.removeEventListener('keydown', onKey); drawReview(); document.querySelector(`.tscroll [data-open="${id}"]`)?.focus(); };
+  const onKey = e => { if(e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  $('#drX').addEventListener('click', () => close()); $('#drCancel').addEventListener('click', () => close()); back.addEventListener('click', () => close(), {once: true});
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); const n = new FormData(f);
+    const patch = {assigned_to_id: n.get('who') ? +n.get('who') : null, status: n.get('st') || r.status, note: (n.get('note') || '').trim() || null};
+    if(patch.status === r.st && ['answered', 'applied', 'dismissed'].includes(r.status)) patch.status = r.status;
+    if(patch.status === 'wont_fix' && !patch.note){ const er = $('#drErr'); er.textContent = "Say in the note why it won't be fixed."; er.hidden = false; f.note.focus(); return; }
+    $('#drSave').disabled = true; $('#drSave').textContent = 'Saving…';
+    let q = KN().from('review_item').update(patch).eq('id', r.id); q = r.updated_at ? q.eq('updated_at', r.updated_at) : q.is('updated_at', null);
+    const {data, error} = await q.select('id,status,assigned_to_id,note,updated_at,updated_by');
+    if(error){ const er = $('#drErr'); er.textContent = `Couldn't save: ${error.message}. Your changes are still here; try again.`; er.hidden = false; $('#drSave').disabled = false; $('#drSave').textContent = 'Save changes'; return; }
+    if(!data.length){ const {data: fresh} = await KN().from('review_item').select('id,status,assigned_to_id,note,updated_at,updated_by').eq('id', r.id).single();
+      if(fresh) Object.assign(r, fresh, {st: stOf(fresh.status)}); toast('Someone else changed this item while you had it open. Their version is shown now; make your change again.', true); close(true); openItem(r.id); return; }
+    Object.assign(r, data[0], {st: stOf(data[0].status)}); toast('Item saved'); close(true);
+  });
+  f.querySelector('select').focus();
+  const {data: hist} = await KN().from('edit_log').select('field,old_value,new_value,edited_by,edited_at').eq('table_name', 'review_item').eq('record_id', String(r.id)).order('edited_at', {ascending: false}).limit(20);
+  const val = (fld, v) => v == null ? 'none' : fld === 'assigned_to_id' ? memberName(+v) || 'someone' : fld === 'status' ? STATUS[stOf(v)] || v : String(v).slice(0, 80);
+  const FN = {assigned_to_id: 'Assigned to', status: 'Status', note: 'Note'};
+  if($('#drHist')) $('#drHist').innerHTML = hist && hist.length ? `<ul class="hlist">${hist.map(h => `<li><b>${FN[h.field] || h.field}</b>: ${esc(val(h.field, h.old_value))} → ${esc(val(h.field, h.new_value))}<span class="tsub">${esc(/@/.test(h.edited_by) ? h.edited_by : 'Set up by the KMS')}, ${fmtDay(h.edited_at)}</span></li>`).join('')}</ul>` : 'No changes yet.';
+}

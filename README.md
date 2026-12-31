@@ -29,6 +29,18 @@ so nobody overwrites someone else's change without seeing it.
 "Mark as reviewed" sets `review_status = 'approved'`; the database stamps `reviewed_by` and `reviewed_at` from the
 signed-in account.
 
+## Deliverables and Review list
+
+- **Deliverables** lists every row of `knowledge.deliverable` (planned in WMS or found in project folders) with filters for
+  project, type, financial year, phase, delivered, file and domain. Read-only. There are no descriptions yet.
+- **Review list** (last tab) lists `knowledge.review_item`, grouped into Data security, Drive tidy-up and Catalog accuracy.
+  Staff can change only who an item is assigned to, its status (Open, In progress, Done, Won't fix) and a note; every change
+  goes to `edit_log`. "Assigned to me" matches the signed-in email to `knowledge.team_member.email` (goalkeep.net and
+  goalkeep.org count as the same address).
+- `knowledge.team_member` is the KMS's own directory (name, the name WMS uses, work email, active). It holds no pay or
+  contact details; `wms_team_member_id` can link it to `public.team_members` later. `knowledge.project_pm` gives each
+  cataloged project's manager, and a trigger assigns new project items to that manager.
+
 ## Look
 
 The Goalkeep Data design system: Nunito Sans for text, Nunito for titles, Goalkeep blue for the active tab and main buttons, light and dark themes. The theme button in the top bar cycles auto (follow the device) → light → dark and remembers the choice in the browser. The Goalkeep mark is in `img/` (`mark-light.png` for light backgrounds, `mark-dark.png` for dark).
