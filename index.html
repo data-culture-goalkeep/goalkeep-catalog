@@ -226,7 +226,7 @@ details.more[open] summary{margin-bottom:8px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--slate);margin:0 0 20px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
-.sw.pre{background:var(--slate)} .sw.built{background:var(--sage)} .sw.prop{background:var(--mari)}
+.sw.pre,.bars .pre{background:color-mix(in srgb,var(--slate) 42%,transparent)} .sw.built,.bars .built{background:var(--primary)} .sw.prop,.bars .prop{background:repeating-linear-gradient(135deg,var(--highlight) 0 4px,color-mix(in srgb,var(--highlight) 55%,transparent) 4px 7px)}
 .modules{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
 .module{background:var(--sheet);border-radius:var(--r-pane);padding:16px 16px 10px;box-shadow:0 0 0 1px var(--rule)}
 .module h2{font-size:16px;margin:0 0 2px;font-weight:650}
@@ -239,7 +239,7 @@ details.more[open] summary{margin-bottom:8px}
 .etype .num{font-size:13px;color:var(--slate)}
 .bars{grid-column:1/-1;display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--sunk)}
 .bars i{display:block;height:100%}
-.bars .pre{background:var(--slate)} .bars .built{background:var(--sage)} .bars .prop{background:var(--mari)}
+
 .proposed{margin-top:22px;padding:14px 16px;border:1.5px dashed var(--rule);border-radius:var(--r-pane);font-size:14px;max-width:80ch}
 .ent-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,1fr);gap:24px;align-items:start}
 .edetail{position:sticky;top:16px;background:var(--sheet);border-radius:var(--r-pane);box-shadow:0 0 0 1px var(--rule);padding:20px 22px;max-height:calc(100vh - 110px);overflow:auto}
@@ -395,10 +395,10 @@ th[aria-sort=ascending] .arr,th[aria-sort=descending] .arr{opacity:1;color:var(-
 .dl th:nth-child(6),.dl th:nth-child(7){width:96px}
 .dl th:nth-child(8){width:104px}
 .rtable th:nth-child(1){width:44px}
-.rtable th:nth-child(2){width:150px}
+.rtable th:nth-child(2){width:24%}
 .rtable th:nth-child(3){width:auto}
-.rtable th:nth-child(4){width:22%}
-.rtable th:nth-child(5){width:96px}
+.rtable th:nth-child(4){width:96px}
+.rtable th:nth-child(5){width:140px}
 .rtable th:nth-child(6){width:150px}
 .rtable th:nth-child(7){width:112px}
 .c-pick{text-align:center;padding-left:8px!important;padding-right:8px!important}
@@ -546,6 +546,33 @@ mark.hit{background:#ffe28a;color:#1b1b1b;border-radius:2px;padding:0 1px}
 .kvs dt{color:var(--slate);font-size:13px;font-weight:600}
 .kvs dd{margin:0}
 .gtot{font-size:12.5px;color:var(--slate)}
+/* lookup filters */
+.lk{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-size:13px;color:var(--slate);font-weight:600;min-width:0}
+.lk-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:38px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--ink);padding:7px 10px;font:400 14px/1.3 var(--ui);text-align:left;cursor:pointer}
+.lk-btn::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);flex:none;opacity:.7}
+.lk-btn.on{border-color:var(--primary)}
+.lk-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.lk-v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-pop{position:absolute;top:100%;left:0;z-index:30;margin-top:4px;width:max(100%,320px);max-width:min(440px,92vw);background:var(--sheet);border:1px solid var(--rule);border-radius:10px;box-shadow:0 10px 28px rgb(0 0 0 / .16);padding:8px}
+.lk-q{width:100%;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--ink);padding:8px 10px;font:400 14px var(--ui)}
+.lk-q:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.lk-list{list-style:none;margin:6px 0 0;padding:0;max-height:300px;overflow:auto}
+.lk-list li[role=option]{padding:7px 10px;border-radius:6px;font:400 14px/1.35 var(--ui);color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.lk-list li.act{background:var(--primary);color:var(--on-primary)}
+.lk-list li[role=option]:hover:not(.act){background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.lk-g{padding:8px 10px 3px;font-size:12px;font-weight:700;color:var(--slate)}
+.lk-none{padding:8px 10px;font-size:13.5px;color:var(--slate)}
+.lk-n{font-variant-numeric:tabular-nums;opacity:.7;font-size:12.5px}
+@media (max-width:820px){.lk-pop{position:fixed;left:8px;right:8px;top:auto;width:auto;max-width:none}}
+.fbar .lk{gap:4px;font-size:12.5px}
+.fbar .lk-btn{min-height:36px;width:240px;max-width:100%;padding:7px 9px}
+.fbar .lk-q{max-width:none;width:100%}
+@media (max-width:820px){.fbar .lk{flex:1 1 140px}.fbar .lk-btn{width:100%}}
+.fbar label.fcheck{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;color:var(--ink);min-height:36px;cursor:pointer}
+.fbar label.fcheck input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--primary)}
+
+.tc-proj{font-weight:700;font-size:13.5px;margin:4px 0 2px}
+.dtable.dl tbody td{height:45px}
 
 </style>
 </head>
@@ -990,14 +1017,7 @@ function projDossier(p){
 }
 
 /* ---------- ERD ---------- */
-const ERD_POS = {person:[500,282],household:[660,282],group:[500,350],organisation:[660,350],
-  programme:[500,112],enrolment:[660,112], site:[500,546],geographic_unit:[660,546],
-  session:[120,112],attendance:[280,112],visit:[120,180],meeting:[280,180],
-  assessment:[120,478],assessment_item:[280,478],feedback:[120,546],target:[280,546],
-  case:[880,112],service:[1040,112],follow_up:[880,180],
-  transaction:[880,478],funding:[1040,478],task:[880,546],inventory:[1040,546]};
-const ERD_SHORT = {household:'Household',group:'Group / cohort',programme:'Program',enrolment:'Enrollment',site:'Site / facility',session:'Session',attendance:'Attendance',visit:'Visit',meeting:'Meeting',assessment_item:'Assessment item',feedback:'Feedback',service:'Service / benefit',follow_up:'Follow-up',transaction:'Payment / expense',funding:'Donor / grant',inventory:'Inventory'};
-const NW = 136, NH = 38;
+const NW = 136, NH = 36;
 const erdLabel = t => ERD_SHORT[t] || TYPE_LABEL[t];
 function erdSide(a, b){ // anchor points and control direction
   const [ax, ay] = ERD_POS[a], [bx, by] = ERD_POS[b]; const dx = bx - ax, dy = by - ay;
@@ -1005,18 +1025,18 @@ function erdSide(a, b){ // anchor points and control direction
   const s = Math.sign(dy) || 1; return [[ax, ay + s*NH/2], [bx, by - s*NH/2], 'v'];
 }
 function erdSvg(){
-  const maxN = Math.max(...DATA.links.map(l => l[3]));
-  const clusters = MODULES.map(([id, name, , ts]) => { const xs = ts.map(t => ERD_POS[t][0]), ys = ts.map(t => ERD_POS[t][1]);
-    const x0 = Math.min(...xs) - NW/2 - 14, x1 = Math.max(...xs) + NW/2 + 14, y0 = Math.min(...ys) - NH/2 - 32, y1 = Math.max(...ys) + NH/2 + 14;
-    return `<g class="clu${id === 'registry' ? ' hub' : ''}"><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="12"/><text x="${x0+12}" y="${y0+19}">${esc(name)}</text></g>`; }).join('');
-  const edges = DATA.links.map(([a, b, , n], i) => { const [[x1,y1],[x2,y2],o] = erdSide(a, b);
+  const maxN = Math.max(1, ...LINKS.map(l => l[3]));
+  const clusters = MODULES.map(([id, name]) => { const [x0, y0, w, h] = ERD_BOX[id];
+    return `<g class="clu${id === 'registry' ? ' hub' : ''}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="12"/><text x="${x0+12}" y="${y0+21}">${esc(name)}</text></g>`; }).join('');
+  const edges = LINKS.filter(([a, b]) => a !== b).map(([a, b, , n], i) => { const [[x1,y1],[x2,y2],o] = erdSide(a, b);
     const k = o === 'h' ? Math.max(40, Math.abs(x2-x1)*.45) : Math.max(30, Math.abs(y2-y1)*.45);
     const c1 = o === 'h' ? [x1 + Math.sign(x2-x1)*k, y1] : [x1, y1 + Math.sign(y2-y1)*k];
     const c2 = o === 'h' ? [x2 - Math.sign(x2-x1)*k, y2] : [x2, y2 - Math.sign(y2-y1)*k];
     const w = n ? 1.2 + 3.8 * Math.sqrt(n / maxN) : 1.2;
     return `<path class="edge${n ? '' : ' unseen'}" data-i="${i}" data-a="${a}" data-b="${b}" d="M${x1},${y1} C${c1} ${c2} ${x2},${y2}" stroke-width="${w.toFixed(1)}" marker-start="url(#crow)" marker-end="url(#one)"/>`; }).join('');
   const nodes = Object.entries(ERD_POS).map(([t, [x, y]]) => `<g class="node" data-t="${t}" tabindex="0" role="button" aria-label="${esc(TYPE_LABEL[t])}: show its links"><rect x="${x-NW/2}" y="${y-NH/2}" width="${NW}" height="${NH}" rx="8"/><text x="${x}" y="${y+4.5}" text-anchor="middle">${esc(erdLabel(t))}</text></g>`).join('');
-  return `<svg viewBox="20 40 1120 545" role="img" aria-label="Diagram of how the IDS entity types link to each other">
+  const H = Math.max(...Object.values(ERD_BOX).map(b => b[1] + b[3])) + 20;
+  return `<svg viewBox="20 40 1360 ${H - 40}" role="img" aria-label="Diagram of how the IDS entity types link to each other">
   <defs><marker id="crow" viewBox="-2 -8 16 16" refX="12" refY="0" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M12,-6 L1,0 L12,6 M1,0 L12,0"/></marker>
   <marker id="one" viewBox="-2 -8 16 16" refX="10" refY="0" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path class="mk" d="M4,-6 L4,6"/></marker></defs>
   ${clusters}<g>${edges}</g>${nodes}</svg>`;
@@ -1028,13 +1048,13 @@ function erdFocus(root, t){
   box.querySelectorAll('.edge').forEach(e => { const on = t && (e.dataset.a === t || e.dataset.b === t); e.classList.toggle('on', !!on);
     if(on){ box.querySelector(`.node[data-t="${e.dataset.a === t ? e.dataset.b : e.dataset.a}"]`).classList.add('on'); e.parentNode.appendChild(e); } });
   if(!t){ out.innerHTML = `<p class="quiet" style="margin:0">Pick a type in the diagram to see what it links to, and how many cataloged projects already kept that link.</p>`; return; }
-  const ls = DATA.links.filter(l => l[0] === t || l[1] === t);
-  const li = ([a, b, v, n]) => `<li>${esc(TYPE_LABEL[a])} <i>${esc(v)}</i> ${esc(TYPE_LABEL[b])} <span class="n">${n ? `seen in ${n} project${n === 1 ? '' : 's'}` : 'not yet seen in project records'}</span></li>`;
+  const ls = LINKS.filter(l => l[0] === t || l[1] === t);
+  const li = ([a, b, v, n]) => `<li>${esc(TYPE_LABEL[a])} <i>${esc(v)}</i> ${a === b ? 'another' : esc(TYPE_LABEL[b])} <span class="n">${n ? `seen in ${n} project${n === 1 ? '' : 's'}` : 'not yet seen in project records'}</span></li>`;
   out.innerHTML = `<h3>${esc(TYPE_LABEL[t])} <button class="go" type="button" data-ent="${t}">Open its records</button></h3>${ls.length ? `<ul>${ls.sort((x,y) => y[3]-x[3]).map(li).join('')}</ul>` : '<p class="quiet">No links in the model.</p>'}`;
   out.querySelector('.go').addEventListener('click', () => { location.hash = `#/entities/${t}`; });
 }
 function erdBlock(){
-  return `<section class="erd" aria-labelledby="erd-h"><div class="erd-head"><h2 id="erd-h">How the types link</h2><p>Each line is a link in the IDS model; the forked end is the side with many rows (many attendance rows point to one session). Thicker lines mean more cataloged projects already kept that link in their records.</p></div>
+  return `<section class="erd" aria-labelledby="erd-h"><div class="erd-head"><h2 id="erd-h">How the types link</h2><p>Each line is a link in the IDS model (v3, as built in the IDS template); the forked end is the side with many rows (many attendance rows point to one session). Thicker lines mean more cataloged projects already kept that link in their records.</p></div>
   <div class="erd-key"><span><svg width="34" height="10" aria-hidden="true"><path d="M2,5 H32" stroke="currentColor" stroke-width="3.5" opacity=".5"/></svg>Seen in many projects</span><span><svg width="34" height="10" aria-hidden="true"><path d="M2,5 H32" stroke="currentColor" stroke-width="1.3" opacity=".5"/></svg>Seen in a few</span><span><svg width="34" height="10" aria-hidden="true"><path d="M2,5 H32" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 5"/></svg>In the model, not yet seen</span></div>
   <div class="erd-scroll">${erdSvg()}</div><div class="erd-links" aria-live="polite"></div></section>`;
 }
@@ -1046,15 +1066,64 @@ function wireErd(root, t){
 }
 
 /* ---------- entity map ---------- */
+/* The IDS model v3 (the ids schema in Supabase), grouped as the IDS modules are: reach first, then delivery, then
+   measurement, then operations. System tables (users, roles, settings, dropdown values, attachments) are left out. */
 const MODULES = [
-  ['registry', 'People, households & groups', 'Who the work is with. Most other records point back here.', ['person','household','group','organisation']],
-  ['programme', 'Programs & enrollment', 'What people join, and when.', ['programme','enrolment']],
-  ['geography', 'Geography & sites', 'Where the work happens.', ['site','geographic_unit']],
-  ['delivery', 'Delivery & participation', 'What was run, and who took part.', ['session','attendance','visit','meeting']],
-  ['measurement', 'Assessment & feedback', 'What was measured or asked.', ['assessment','assessment_item','feedback','target']],
-  ['casework', 'Case management & services', 'Issues tracked over time and what was provided.', ['case','service','follow_up']],
-  ['operations', 'Operations, resources & finance', 'Money, materials and work.', ['transaction','funding','task','inventory']]];
-const TYPE_LABEL = {person:'Person', household:'Household / family', group:'Group / cohort', organisation:'Organization', programme:'Program / scheme', enrolment:'Registration / enrollment', site:'Site / facility', geographic_unit:'Geographic unit', session:'Session / activity', attendance:'Attendance / participation', visit:'Visit / observation', meeting:'Meeting / conversation', assessment:'Assessment', assessment_item:'Assessment item / goal', feedback:'Survey / feedback response', target:'Target', case:'Case', service:'Service / referral / benefit', follow_up:'Follow-up / outcome tracking', transaction:'Payment / expense', funding:'Donor / grant', task:'Task', inventory:'Inventory / stock', other:'One-off types'};
+  ['registry', 'People & organizations', 'Who the work is with. Most other records point back here.', ['person','household','person_relationship','organisation']],
+  ['programme', 'Programs & enrollment', 'What people join, in which group and period.', ['program','cohort','enrollment','subject','time_period']],
+  ['geography', 'Places', 'Where the work happens.', ['geographic_unit','site']],
+  ['delivery', 'Sessions & attendance', 'What was run, who took part, and who was assigned where.', ['session','attendance','assignment']],
+  ['casework', 'Visits, cases & services', 'Contacts over time, issues tracked and what was provided.', ['interaction','case','follow_up','service_delivery']],
+  ['content', 'Content & stock', 'Materials shared and items distributed.', ['content_item','content_delivery','inventory_item','stock_movement']],
+  ['measurement', 'Assessments & feedback', 'What was measured or asked, by which tool and in which round.', ['assessment_tool','assessment_round','assessment','assessment_question','assessment_response','feedback']],
+  ['mel', 'MEL framework', 'Outcomes, the indicators that track them and their targets.', ['outcome','indicator','indicator_value','target']],
+  ['livelihood', 'Jobs & placements', 'Openings with employers and the people placed in them.', ['job_opening','placement']],
+  ['operations', 'Grants, finance & tasks', 'Money in and out, and the work to do.', ['grant_award','grant_budget_line','finance_transaction','task']]];
+const TYPE_LABEL = {person:'Person', household:'Household / family', person_relationship:'Relationship between people', organisation:'Organization', program:'Program / scheme', cohort:'Cohort / group / batch',
+  enrollment:'Enrollment', subject:'Subject / topic', time_period:'Time period', geographic_unit:'Geographic unit', site:'Site / center / facility', session:'Session / activity',
+  attendance:'Attendance', assignment:'Assignment (staff to site or cohort)', interaction:'Visit / meeting / call', case:'Case', follow_up:'Follow-up / outcome tracking',
+  service_delivery:'Service / referral / benefit', content_item:'Content item', content_delivery:'Content shared', inventory_item:'Inventory item', stock_movement:'Stock movement / distribution',
+  assessment_tool:'Assessment tool', assessment_round:'Assessment round', assessment:'Assessment', assessment_question:'Assessment question', assessment_response:'Assessment response',
+  feedback:'Feedback / complaint', outcome:'Outcome', indicator:'Indicator', indicator_value:'Indicator value', target:'Target', job_opening:'Job opening', placement:'Placement',
+  grant_award:'Grant', grant_budget_line:'Grant budget line', finance_transaction:'Payment / expense', task:'Task', other:'One-off types'};
+const ERD_SHORT = {household:'Household', person_relationship:'Relationship', cohort:'Cohort', site:'Site / center', session:'Session', assignment:'Assignment', interaction:'Visit / meeting',
+  follow_up:'Follow-up', service_delivery:'Service', content_delivery:'Content shared', stock_movement:'Stock movement', assessment_question:'Question', assessment_response:'Response',
+  feedback:'Feedback', grant_budget_line:'Budget line', finance_transaction:'Payment / expense', program:'Program', subject:'Subject', time_period:'Time period'};
+/* How the types link: [many side, one side, how]. From the foreign keys of the ids schema. */
+const V3_LINKS = [
+  ['person','household','belongs to'],['person','site','is based at'],['person_relationship','person','connects'],['organisation','geographic_unit','is in'],['household','geographic_unit','is in'],
+  ['site','geographic_unit','is in'],['site','organisation','is run by'],['geographic_unit','geographic_unit','sits inside'],
+  ['program','program','is part of'],['cohort','program','runs under'],['cohort','site','meets at'],['cohort','time_period','runs in'],['cohort','subject','covers'],
+  ['enrollment','person','enrolls'],['enrollment','program','is in'],['enrollment','cohort','is in'],['enrollment','time_period','is for'],
+  ['session','program','is part of'],['session','cohort','is for'],['session','site','happens at'],['session','subject','covers'],['session','person','is facilitated by'],
+  ['attendance','session','is for'],['attendance','person','records'],['assignment','person','assigns'],['assignment','site','is at'],['assignment','cohort','is for'],['assignment','program','is in'],
+  ['interaction','person','is with'],['interaction','household','is with'],['interaction','site','happens at'],['interaction','program','is in'],
+  ['case','person','is about'],['case','site','is at'],['case','indicator','can be raised by'],['follow_up','case','follows up'],['follow_up','person','is about'],['follow_up','placement','checks'],
+  ['service_delivery','case','resolves'],['service_delivery','person','is given to'],['service_delivery','household','is given to'],['service_delivery','program','is in'],
+  ['content_item','program','belongs to'],['content_item','subject','covers'],['content_delivery','content_item','shares'],['content_delivery','person','reaches'],['content_delivery','cohort','reaches'],
+  ['inventory_item','organisation','is held by'],['stock_movement','inventory_item','moves'],['stock_movement','site','goes to or from'],['stock_movement','person','goes to'],
+  ['assessment_round','assessment_tool','uses'],['assessment_round','cohort','is for'],['assessment_round','time_period','is in'],['assessment','assessment_round','is in'],['assessment','person','assesses'],
+  ['assessment','site','is at'],['assessment','subject','covers'],['assessment_question','assessment_tool','belongs to'],['assessment_question','indicator','measures'],
+  ['assessment_response','assessment','answers'],['assessment_response','assessment_question','answers'],['feedback','person','comes from'],['feedback','site','is about'],
+  ['outcome','program','is for'],['indicator','outcome','tracks'],['indicator','program','is for'],['indicator','assessment_tool','is measured with'],
+  ['indicator_value','indicator','gives a value for'],['indicator_value','time_period','is for'],['indicator_value','site','is for'],['indicator_value','cohort','is for'],
+  ['target','indicator','sets a goal for'],['target','time_period','is for'],['target','site','is for'],
+  ['job_opening','organisation','is offered by'],['job_opening','program','is in'],['placement','person','places'],['placement','job_opening','fills'],['placement','enrollment','follows'],
+  ['grant_award','organisation','is given by or to'],['grant_award','program','funds'],['grant_budget_line','grant_award','breaks down'],['finance_transaction','grant_award','is paid from'],
+  ['finance_transaction','grant_budget_line','is charged to'],['finance_transaction','organisation','is paid to or by'],['task','grant_award','is for'],['task','program','is for'],['task','person','is owned by']];
+/* Project records were cataloged against the v2 types; this is where each one sits in v3. */
+const V2_TO_V3 = {group:'cohort', programme:'program', enrolment:'enrollment', visit:'interaction', meeting:'interaction', assessment_item:'assessment_question', service:'service_delivery',
+  transaction:'finance_transaction', funding:'grant_award', inventory:'inventory_item'};
+/* Node positions: each module is a box of two columns, placed on a four-column grid. */
+const ERD_POS = {}, ERD_BOX = {};
+(() => { const COLS = [['programme','delivery','content'], ['registry','geography','livelihood'], ['casework','measurement'], ['mel','operations']];
+  COLS.forEach((ids, c) => { let y = 60; ids.forEach(id => { const ts = MODULES.find(m => m[0] === id)[3], x0 = 30 + c * 340, rows = Math.ceil(ts.length / 2);
+    ts.forEach((t, k) => { ERD_POS[t] = [x0 + 14 + NW / 2 + (k % 2) * (NW + 16), y + 36 + NH / 2 + Math.floor(k / 2) * (NH + 16)]; });
+    ERD_BOX[id] = [x0, y, 2 * NW + 44, 36 + rows * (NH + 16) + 2]; y += ERD_BOX[id][3] + 22; }); }); })();
+DATA.ents.forEach(e => { const o = (e.o || '').replace(/^other:/, ''); e.t = V2_TO_V3[e.t] || (e.t === 'other' && TYPE_LABEL[o] && o !== 'other' ? o : e.t); });
+// How many cataloged projects kept each v3 link: the v2 counts, carried across to the v3 pair they became.
+const LINKS = (() => { const n = {}; (DATA.links || []).forEach(([a, b, , c]) => { const k = `${V2_TO_V3[a] || a}|${V2_TO_V3[b] || b}`; n[k] = Math.max(n[k] || 0, c || 0); });
+  return V3_LINKS.map(([a, b, v]) => [a, b, v, n[`${a}|${b}`] || 0]); })();
 const SRC = {pre_existing:'Client already had', built:'Goalkeep built', proposed:'Proposed'};
 function renderEntities(main){
   const byT = {}; DATA.ents.forEach(e => (byT[e.t] ||= []).push(e));
@@ -1065,11 +1134,11 @@ function renderEntities(main){
     return `<button class="etype" type="button" data-t="${t}" aria-selected="${etype === t}"><span class="lbl">${TYPE_LABEL[t]}</span><span class="num">${np} project${np === 1 ? '' : 's'}</span><span class="bars" aria-hidden="true"><i class="pre" style="width:${w(c('pre_existing'))}%"></i><i class="built" style="width:${w(c('built'))}%"></i><i class="prop" style="width:${w(c('proposed'))}%"></i></span></button>`; };
   const others = byT.other || [];
   const oc = {}; others.forEach(e => { const k = (e.o || '').replace('other:','').replace(/_/g,' ') || 'unnamed'; oc[k] = (oc[k] || 0) + 1; });
-  main.innerHTML = `<div class="emap"><p class="emap-intro">The 24 entity types of the IDS model (v2): how they link to each other, and how many cataloged projects kept each kind of record.</p>
+  main.innerHTML = `<div class="emap"><p class="emap-intro">The ${Object.keys(ERD_POS).length} entity types of the IDS model (v3), in the same modules as the IDS template: how they link to each other, and how many cataloged projects kept each kind of record. Types new in v3 show 0 projects until projects are cataloged against them.</p>
   ${erdBlock()}<h2 class="emap-sub">Types and the projects that used them</h2><p class="emap-note">Bar length shows how many projects used a type; its colors show whether the client already had the data, Goalkeep built it, or it was only proposed.</p><div class="legend"><span><i class="sw pre"></i>Client already had</span><span><i class="sw built"></i>Goalkeep built</span><span><i class="sw prop"></i>Proposed</span></div>
   <div class="ent-split"><div><div class="modules">${MODULES.map(([id, name, blurb, ts]) => `<section class="module${id === 'registry' ? ' hub' : ''}"><h2>${esc(name)}</h2><p>${esc(blurb)}</p>${ts.map(row).join('')}</section>`).join('')}
     <section class="module"><h2>Others (one-off)</h2><p>Named per project when nothing above fits.</p>${row('other')}<div class="chips" style="margin:8px 0 6px">${Object.entries(oc).sort((a,b) => b[1]-a[1]).slice(0,14).map(([k,n]) => `<span class="chip">${esc(k)} (${n})</span>`).join('')}</div></section></div>
-    <aside class="proposed"><b>Proposed for v3.</b> The check against 66 opportunities that didn't convert suggests an MEL framework module (indicator, indicator value, outcome, measurement tool) and promoting content item, product and qualitative evidence. See the <a href="https://claude.ai/artifact/3sxFBThQv3QUS2cQJp56tN" target="_blank" rel="noopener">entity model check</a>.</aside></div>
+</div>
   <div id="edetail">${etype ? entDetail(etype, byT[etype]) : `<div class="edetail"><h2>Pick an entity type</h2><p class="prose quiet">Each type opens the records projects actually kept: their names, what one row means, and the key fields. Use it to start a data model from real precedent.</p></div>`}</div></div></div>`;
   main.querySelectorAll('.etype').forEach(b => b.addEventListener('click', () => { location.hash = `#/entities/${b.dataset.t}`; }));
   wireErd(main, etype);
@@ -1258,6 +1327,56 @@ const pname = id => { const p = P[String(id)]; if(p) return [p.name, p.client];
 const opt = (v, label, cur) => `<option value="${esc(v)}"${String(cur) === String(v) ? ' selected' : ''}>${esc(label)}</option>`;
 const ICON_FILE = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
 
+/* A lookup filter: a button that opens a searchable list (for long lists such as projects and people).
+   opts = [{v, l, g?}] where g is an optional group heading. onPick(v) is called with '' for "any". */
+const LK = {};
+function lookupHtml(key, label, opts, cur, anyLabel){
+  const o = opts.find(x => String(x.v) === String(cur));
+  return `<div class="lk" data-lk="${key}"><span class="lk-l" id="lk-${key}-l">${esc(label)}</span><button type="button" class="lk-btn${o ? ' on' : ''}" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="lk-${key}-l lk-${key}-v"><span class="lk-v" id="lk-${key}-v">${esc(o ? o.l : anyLabel)}</span></button></div>`;
+}
+function bindLookup(root, key, opts, anyLabel, onPick){
+  const box = root.querySelector(`[data-lk="${key}"]`); if(!box) return;
+  const btn = box.querySelector('.lk-btn');
+  LK[key] = {opts, anyLabel, onPick};
+  btn.addEventListener('click', () => box.querySelector('.lk-pop') ? closeLk(box) : openLk(box, key));
+  btn.addEventListener('keydown', e => { if(e.key === 'ArrowDown' || e.key === 'Enter' && !box.querySelector('.lk-pop')){ e.preventDefault(); openLk(box, key); } });
+}
+function closeLk(box, refocus = true){
+  box.querySelector('.lk-pop')?.remove(); const b = box.querySelector('.lk-btn'); b.setAttribute('aria-expanded', 'false');
+  document.removeEventListener('pointerdown', box._out, true); if(refocus) b.focus();
+}
+function openLk(box, key){
+  document.querySelectorAll('.lk .lk-pop').forEach(p => closeLk(p.closest('.lk'), false));
+  const {opts, anyLabel, onPick} = LK[key], btn = box.querySelector('.lk-btn');
+  const pop = document.createElement('div'); pop.className = 'lk-pop';
+  pop.innerHTML = `<input type="search" class="lk-q" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="lk-${key}-list" aria-label="Search ${esc(box.querySelector('.lk-l').textContent)}" placeholder="Type to search" autocomplete="off"><ul class="lk-list" id="lk-${key}-list" role="listbox"></ul>`;
+  box.appendChild(pop); btn.setAttribute('aria-expanded', 'true');
+  const q = pop.querySelector('.lk-q'), ul = pop.querySelector('.lk-list'); let act = 0, shown = [];
+  const draw = () => {
+    const t = q.value.trim().toLowerCase();
+    shown = [{v: '', l: anyLabel}, ...opts.filter(o => !t || o.l.toLowerCase().includes(t) || (o.g || '').toLowerCase().includes(t))];
+    act = Math.min(act, shown.length - 1); let g = null, html = '';
+    shown.forEach((o, k) => { if(o.g && o.g !== g){ g = o.g; html += `<li class="lk-g" role="presentation">${esc(g)}</li>`; }
+      html += `<li role="option" id="lk-${key}-o${k}" data-k="${k}" class="${k === act ? 'act' : ''}" aria-selected="${k === act}">${esc(o.l)}${o.n != null ? `<span class="lk-n">${o.n}</span>` : ''}</li>`; });
+    ul.innerHTML = html || '<li class="lk-none" role="presentation">No match</li>';
+    q.setAttribute('aria-activedescendant', `lk-${key}-o${act}`);
+    ul.querySelector('.act')?.scrollIntoView({block: 'nearest'});
+  };
+  const pick = k => { const o = shown[k]; if(!o) return; closeLk(box); onPick(o.v); requestAnimationFrame(() => document.querySelector(`[data-lk="${key}"] .lk-btn`)?.focus()); };
+  q.addEventListener('input', () => { act = q.value.trim() ? 1 : 0; if(act >= shown.length) act = 0; draw(); if(shown.length > 1 && q.value.trim()){ act = 1; draw(); } });
+  q.addEventListener('keydown', e => {
+    if(e.key === 'ArrowDown'){ e.preventDefault(); act = Math.min(shown.length - 1, act + 1); draw(); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); act = Math.max(0, act - 1); draw(); }
+    else if(e.key === 'Enter'){ e.preventDefault(); pick(act); }
+    else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closeLk(box); }
+    else if(e.key === 'Tab') closeLk(box, false);
+  });
+  ul.addEventListener('pointerdown', e => { const li = e.target.closest('[data-k]'); if(li){ e.preventDefault(); pick(+li.dataset.k); } });
+  box._out = e => { if(!box.contains(e.target)) closeLk(box, false); };
+  document.addEventListener('pointerdown', box._out, true);
+  draw(); q.focus();
+}
+
 /* Shared: a sortable, paged table with filter chips, "Showing X of Y" and phone cards. */
 function chipsHtml(chips){
   return chips.map(([k, label]) => `<button type="button" class="fchip" data-clear="${esc(k)}" aria-label="Remove filter ${esc(label)}">${esc(label)} <span aria-hidden="true">×</span></button>`).join('');
@@ -1283,7 +1402,10 @@ const cmp = (a, b) => (a ?? '') === (b ?? '') ? 0 : (a ?? '') === '' ? 1 : (b ??
 /* ================= Deliverables ================= */
 const DFACETS = [['type', 'Deliverable type', r => [r.type], v => v], ['sl', 'Type of work', r => r.sl, v => label('service_line', v)], ['dom', 'Domains', r => r.dom, v => label('domain', v)],
   ['meth', 'Methods', r => r.meth, v => label('method', v)], ['fy', 'Year', r => r.fy ? [r.fy] : [], v => v], ['phase', 'Phase', r => r.phase ? [r.phase] : [], v => v]];
-const DL = {rows: null, loading: false, error: null, s: {tags: {}, q: '', project: '', type: '', fy: '', phase: '', delivered: '', file: '', domain: '', origin: '', sort: 'project', dir: 'asc', page: 0}};
+const GKOWN = new Set((DATA.gkown || []).map(String));  // Goalkeep's own projects: internal time reporting, not client deliverables
+const DTYPE_ORDER = (DATA.dtypes || []).map(x => x[0]);
+const dtIdx = t => { const i = DTYPE_ORDER.indexOf(t); return i < 0 ? 999 : i; };
+const DL = {rows: null, loading: false, error: null, s: {own: false, tags: {}, q: '', project: '', type: '', fy: '', phase: '', delivered: '', file: '', domain: '', origin: '', sort: 'project', dir: 'asc', page: 0}};
 const DELIVERED = {yes: 'Yes', partly: 'Partly', no: 'No', unknown: 'Unknown'};
 // Who added a deliverable's link: staff in the work management system, or Claude (Drive indexing, or matching to the catalog).
 const ORIGIN = {wms: 'Staff, in WMS', drive_index: 'Claude, from the Drive folder', catalog_match: 'Claude, from the catalog', drive_search: "Claude, searching the project's Drive"};
@@ -1296,16 +1418,16 @@ async function loadDeliverables(){
     DL.rows = rows.map(r => { const [n, c] = pname(r.wms_project_id); const when = r.actual_end || r.planned_end || '', start = r.actual_start || r.planned_start || '';
       return {...r, name: am(r.name || 'Untitled'), pn: am(n), client: c || '', when, start, seq: r.sequence, fy: fy(when), type: r.deliverable_type || 'Type not recorded',
         phase: r.phase && r.phase !== 'N/A' ? r.phase : '', href: r.output_link || (r.drive_file_id ? driveUrl(r.drive_file_id) : ''),
-        dom: (P[String(r.wms_project_id)]?.tags?.domain) || [], sl: (P[String(r.wms_project_id)]?.tags?.service_line) || [], meth: (P[String(r.wms_project_id)]?.tags?.method) || [], dl: r.delivered || 'unknown', origin: r.link_origin || (r.output_link ? 'wms' : (r.drive_file_id ? 'drive_index' : ''))}; });
+        gk: GKOWN.has(String(r.wms_project_id)), dom: (P[String(r.wms_project_id)]?.tags?.domain) || [], sl: (P[String(r.wms_project_id)]?.tags?.service_line) || [], meth: (P[String(r.wms_project_id)]?.tags?.method) || [], dl: r.delivered || 'unknown', origin: r.link_origin || (r.output_link ? 'wms' : (r.drive_file_id ? 'drive_index' : ''))}; });
   } catch(e){ DL.error = e.message || String(e); }
   DL.loading = false;
 }
 function dlFiltered(noTags){
   const s = DL.s, q = s.q.trim().toLowerCase();
-  const out = DL.rows.filter(r => (noTags || facetPass(r, DFACETS, s.tags)) && (!q || `${r.name} ${r.pn} ${r.client} ${r.type}`.toLowerCase().includes(q)) && (!s.project || String(r.wms_project_id) === s.project)
+  const out = DL.rows.filter(r => (s.own || !r.gk) && (noTags || facetPass(r, DFACETS, s.tags)) && (!q || `${r.name} ${r.pn} ${r.client} ${r.type}`.toLowerCase().includes(q)) && (!s.project || String(r.wms_project_id) === s.project)
     && (!s.type || r.type === s.type) && (!s.fy || r.fy === s.fy) && (!s.phase || r.phase === s.phase) && (!s.delivered || r.dl === s.delivered)
     && (!s.file || (s.file === 'yes') === !!r.href) && (!s.domain || r.dom.includes(s.domain)) && (!s.origin || r.origin === s.origin));
-  const key = {name: r => r.name, project: r => r.pn + ' ' + r.client, seq: r => r.seq ?? 9999, type: r => r.type, phase: r => r.phase, start: r => r.start, when: r => r.when, delivered: r => ['yes','partly','no','unknown'].indexOf(r.dl)}[s.sort];
+  const key = {name: r => r.name, project: r => r.pn + ' ' + r.client, seq: r => r.seq ?? 9999, type: r => dtIdx(r.type), phase: r => r.phase, start: r => r.start, when: r => r.when, delivered: r => ['yes','partly','no','unknown'].indexOf(r.dl)}[s.sort];
   // Within a project, deliverables keep their plan order.
   out.sort((a, b) => { const v = typeof key(a) === 'number' ? key(a) - key(b) : cmp(key(a), key(b)); return (s.dir === 'asc' ? v : -v) || (a.wms_project_id - b.wms_project_id) || ((a.seq ?? 9999) - (b.seq ?? 9999)) || a.id - b.id; });
   return out;
@@ -1320,21 +1442,27 @@ function renderDeliverables(main){
     $('#dlRetry').addEventListener('click', () => { DL.rows = null; renderDeliverables(main); }); return; }
   const s = DL.s, R = DL.rows;
   const uniq = f => [...new Set(R.map(f).filter(Boolean))];
-  const projects = uniq(r => String(r.wms_project_id)).map(id => [id, pname(id)]).sort((a, b) => (a[1][1] + a[1][0]).localeCompare(b[1][1] + b[1][0]));
-  const types = uniq(r => r.type).sort(), fys = uniq(r => r.fy).sort().reverse(), phases = ['Design', 'Build', 'Execute', 'Adopt'].filter(p => R.some(r => r.phase === p));
+  const RS = R.filter(r => s.own || !r.gk), cnt = f => RS.reduce((m, r) => (m[f(r)] = (m[f(r)] || 0) + 1, m), {});
+  const pc = cnt(r => String(r.wms_project_id)), tc = cnt(r => r.type);
+  const projects = Object.keys(pc).map(id => [id, pname(id)]).sort((a, b) => ((a[1][1] || '') + a[1][0]).localeCompare((b[1][1] || '') + b[1][0]));
+  const projOpts = projects.map(([id, [n, c]]) => ({v: id, l: c && c !== n ? `${c}: ${n}` : n, n: pc[id]}));
+  const PHASE_OF = Object.fromEntries((DATA.dtypes || []).map(([t, ph]) => [t, ph]));
+  const typeOpts = Object.keys(tc).sort((a, b) => dtIdx(a) - dtIdx(b) || a.localeCompare(b)).map(t => ({v: t, l: t, g: PHASE_OF[t] || 'Other', n: tc[t]}));
+  const types = typeOpts.map(o => o.v), fys = uniq(r => r.fy).sort().reverse(), phases = ['Design', 'Build', 'Execute', 'Adopt'].filter(p => R.some(r => r.phase === p));
   const doms = [...new Set(R.flatMap(r => r.dom))].sort((a, b) => label('domain', a).localeCompare(label('domain', b)));
   main.innerHTML = `<div class="tview">
-  <div class="thead-row"><div><h1 class="tv-title">Deliverables</h1><p class="tv-sub">Every deliverable planned or found across ${projects.length} projects, from the work management system and project folders. ${R.filter(r => r.href).length} link to a file.</p></div></div>
+  <div class="thead-row"><div><h1 class="tv-title">Deliverables</h1><p class="tv-sub">Every client deliverable planned or found across ${projects.length} projects, from the work management system and project folders. ${RS.filter(r => r.href).length.toLocaleString('en-IN')} link to a file.</p></div></div>
   <div class="fbar" role="search">
     <label class="fsearch"><span class="sr">Search deliverables</span><input type="search" id="dlQ" placeholder="Search by deliverable, project or client" value="${esc(s.q)}"></label>
-    <label><span>Project</span><select data-f="project"><option value="">Any project</option>${projects.map(([id, [n, c]]) => opt(id, c ? `${c}: ${n}` : n, s.project)).join('')}</select></label>
-    <label><span>Type</span><select data-f="type"><option value="">Any type</option>${types.map(t => opt(t, t, s.type)).join('')}</select></label>
+    ${lookupHtml('dlProject', 'Project', projOpts, s.project, 'Any project')}
+    ${lookupHtml('dlType', 'Type', typeOpts, s.type, 'Any type')}
     <label><span>Year</span><select data-f="fy"><option value="">Any year</option>${fys.map(f => opt(f, f, s.fy)).join('')}</select></label>
     <label><span>Phase</span><select data-f="phase"><option value="">Any phase</option>${phases.map(p => opt(p, p, s.phase)).join('')}</select></label>
     <label><span>Delivered</span><select data-f="delivered"><option value="">Any</option>${Object.entries(DELIVERED).map(([k, v]) => opt(k, v, s.delivered)).join('')}</select></label>
     <label><span>File</span><select data-f="file"><option value="">With or without</option>${opt('yes', 'Has a file', s.file)}${opt('no', 'No file yet', s.file)}</select></label>
     <label><span>Link added by</span><select data-f="origin"><option value="">Anyone</option>${Object.entries(ORIGIN).map(([k, v]) => opt(k, v, s.origin)).join('')}</select></label>
     <label><span>Domain</span><select data-f="domain"><option value="">Any domain</option>${doms.map(d => opt(d, label('domain', d), s.domain)).join('')}</select></label>
+    <label class="fcheck"><input type="checkbox" id="dlOwn" ${s.own ? 'checked' : ''}><span>Include Goalkeep's own projects</span></label>
   </div>
   <div id="dlFacets"></div>
   <div class="fsum" id="dlSum"></div>
@@ -1342,17 +1470,20 @@ function renderDeliverables(main){
   <div class="drawer-back" id="dlBack" hidden></div><aside class="drawer" id="dlDrawer" role="dialog" aria-modal="true" aria-labelledby="dlDH" hidden></aside>`;
   $('#dlQ').addEventListener('input', e => { s.q = e.target.value; s.page = 0; drawDeliverables(); });
   main.querySelectorAll('select[data-f]').forEach(el => el.addEventListener('change', () => { s[el.dataset.f] = el.value; s.page = 0; drawDeliverables(); }));
+  bindLookup(main, 'dlProject', projOpts, 'Any project', v => { s.project = v; s.page = 0; renderDeliverables($('#main')); });
+  bindLookup(main, 'dlType', typeOpts, 'Any type', v => { s.type = v; s.page = 0; renderDeliverables($('#main')); });
+  $('#dlOwn').addEventListener('change', e => { s.own = e.target.checked; if(!s.own && s.project && GKOWN.has(s.project)) s.project = ''; s.page = 0; renderDeliverables($('#main')); });
   drawDeliverables();
 }
 function drawDeliverables(){
-  const s = DL.s, rows = dlFiltered(), total = DL.rows.length;
+  const s = DL.s, rows = dlFiltered(), total = DL.rows.filter(r => s.own || !r.gk).length, hid = s.own ? 0 : DL.rows.length - total;
   const name = {project: v => { const [n, c] = pname(v); return c || n; }, type: v => v, fy: v => v, phase: v => v, delivered: v => DELIVERED[v], file: v => v === 'yes' ? 'Has a file' : 'No file yet', domain: v => label('domain', v), origin: v => ORIGIN[v]};
   const FL = {project: 'Project', type: 'Type', fy: 'Year', phase: 'Phase', delivered: 'Delivered', file: 'File', domain: 'Domain', origin: 'Link added by'};
   const chips = Object.keys(FL).filter(k => s[k]).map(k => [k, `${FL[k]}: ${name[k](s[k])}`]);
   if(s.q.trim()) chips.unshift(['q', `Search: ${s.q.trim()}`]);
   chips.push(...tagChips(DFACETS, s.tags));
   const fx = $('#dlFacets'); fx.innerHTML = facetPanel('d', DFACETS, s.tags, dlFiltered(true), FACET_MORE['d:open']); bindFacets(fx, 'd', s.tags, () => { s.page = 0; drawDeliverables(); });
-  $('#dlSum').innerHTML = `<span class="count" aria-live="polite">Showing ${rows.length.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}</span>${chipsHtml(chips)}${chips.length ? '<button type="button" class="linkbtn" data-clear="*">Reset all</button>' : ''}`;
+  $('#dlSum').innerHTML = `<span class="count" aria-live="polite">Showing ${rows.length.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}${hid ? `<span class="quiet"> · ${hid.toLocaleString('en-IN')} from Goalkeep's own projects hidden</span>` : ''}</span>${chipsHtml(chips)}${chips.length ? '<button type="button" class="linkbtn" data-clear="*">Reset all</button>' : ''}`;
   $('#dlSum').querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.clear;
     if(k === '*') Object.assign(s, {q: '', project: '', type: '', fy: '', phase: '', delivered: '', file: '', domain: '', origin: '', tags: {}}); else if(k.startsWith('tag:')) clearTagChip(s.tags, k); else s[k] = ''; s.page = 0; renderDeliverables($('#main')); }));
   const body = $('#dlBody');
@@ -1429,7 +1560,7 @@ const stOf = s => ({answered: 'done', applied: 'done', dismissed: 'wont_fix'}[s]
 const groupOf = t => (GROUPS.find(g => g[3].includes(t)) || GROUPS[2])[0];
 const normEmail = e => { const [u, d] = String(e || '').toLowerCase().split('@'); return u && d ? `${u}@${/^goalkeep\.(net|org)$/.test(d) ? 'goalkeep' : d}` : ''; };
 const RV = {rows: null, team: [], me: null, loading: false, error: null, picked: new Set(),
-  s: {mine: true, group: '', type: '', project: '', role: '', who: '', status: 'not_done', q: '', sort: 'group', dir: 'asc', page: 0}};
+  s: {mine: true, group: '', type: '', project: '', fy: '', who: '', status: 'not_done', q: '', sort: 'start', dir: 'desc', page: 0}};
 async function loadReview(){
   RV.loading = true; RV.error = null;
   try {
@@ -1439,6 +1570,7 @@ async function loadReview(){
     const {data: team, error: te} = await KN().from('team_member').select('id,name,known_as,email,is_active').order('name'); if(te) throw te;
     RV.team = team; RV.me = team.find(t => t.email && normEmail(t.email) === normEmail(KB.email)) || null;
     RV.rows = rows.map(rvShape);
+    RV.rows.filter(r => r.dpdp).forEach(r => { r.q0 = r.q1; r.q1 = dpdpSummary(r); });
     if(!RV.me) RV.s.mine = false;  // "Assigned to me" is the default view, for people in the team directory
   } catch(e){ RV.error = e.message || String(e); }
   RV.loading = false;
@@ -1448,19 +1580,37 @@ function rvShape(r){
   let where, client = '';
   if(r.wms_project_id){ const [n, c] = pname(r.wms_project_id); where = am(n); client = c || ''; }
   else if(o){ where = o.name; client = o.org || ''; } else where = oid ? `Opportunity ${oid}` : 'Across the KMS';
-  return {...r, g: groupOf(r.item_type), st: stOf(r.status), where, client, oid, q1: am(r.question || ''), dpdp: r.field === 'dpdp_decision'};
+  const pid = r.wms_project_id ? String(r.wms_project_id) : null;
+  const start = pid ? (DATA.pstart || {})[pid] || '' : o ? o.fc || '' : '';
+  const end = pid ? (DATA.pend || {})[pid] || start : start;
+  return {...r, g: groupOf(r.item_type), st: stOf(r.status), where, client, oid, q1: am(r.question || ''), dpdp: r.field === 'dpdp_decision', start, fys: fySpan(start, end)};
+}
+/* Every financial year a project ran in (April to March), so "FY 2026–27" finds projects still running then. */
+function fySpan(a, b){
+  if(!a) return []; const y0 = +fy(a).slice(3, 7), y1 = +fy(b && b >= a ? b : a).slice(3, 7), out = [];
+  for(let y = y0; y <= Math.min(y1, y0 + 6); y++) out.push(`FY ${y}–${String(y + 1).slice(2)}`);
+  return out;
+}
+/* A DPDP decision names what its flagged files hold, instead of repeating the same instruction on every row. */
+function dpdpSummary(r){
+  const kids = (Array.isArray(r.evidence) ? r.evidence : []).map(id => RV.rows.find(x => x.id === Number(id))).filter(Boolean);
+  const what = [...new Set(kids.map(k => k.q1.replace(/^personal data (found|in)[:\s-]*/i, '').split(/\.\s|\. *$|;\s(?:remove|restrict|delete)/i)[0].trim()).filter(Boolean))];
+  const n = kids.length || (Array.isArray(r.evidence) ? r.evidence.length : 0);
+  return `Keep or delete ${n} file${n === 1 ? '' : 's'}: ${what.length ? what.map(w => w.charAt(0).toLowerCase() + w.slice(1)).join('; ') : 'personal data flagged in this project'}`;
 }
 const memberName = id => { const t = RV.team.find(x => x.id === id); return t ? t.name : ''; };
 function rvFiltered(noGroup){
   const s = RV.s, q = s.q.trim().toLowerCase();
   const out = RV.rows.filter(r => (!s.mine || (RV.me && r.assigned_to_id === RV.me.id)) && (noGroup || !s.group || r.g === s.group) && (!s.type || r.item_type === s.type)
     && (!s.project || (s.project.startsWith('o') ? r.oid === s.project.slice(1) : String(r.wms_project_id) === s.project))
-    && (!s.role || r.assigned_role === s.role) && (!s.who || (s.who === 'none' ? !r.assigned_to_id : String(r.assigned_to_id) === s.who))
+    && (!s.fy || r.fys.includes(s.fy)) && (!s.who || (s.who === 'none' ? !r.assigned_to_id : String(r.assigned_to_id) === s.who))
     && (!s.status || (s.status === 'not_done' ? ['open', 'in_progress'].includes(r.st) : r.st === s.status))
     && (!q || `${r.q1} ${r.where} ${r.client} ${ITYPE[r.item_type]}`.toLowerCase().includes(q)));
   const gi = g => GROUPS.findIndex(x => x[0] === g);
-  const key = {group: r => `${gi(r.g)}${r.dpdp ? 0 : 1}${r.where}`, what: r => r.q1, where: r => r.client + r.where, who: r => memberName(r.assigned_to_id), status: r => Object.keys(STATUS).indexOf(r.st)}[s.sort];
-  out.sort((a, b) => { const ka = key(a), kb = key(b); const v = typeof ka === 'number' ? ka - kb : cmp(ka, kb); return (s.dir === 'asc' ? v : -v) || a.id - b.id; });
+  const key = {start: r => (r.start || '').slice(0, 7), group: r => `${gi(r.g)}${r.dpdp ? 0 : 1}${r.where}`, what: r => r.q1, where: r => r.client + r.where, who: r => memberName(r.assigned_to_id), status: r => Object.keys(STATUS).indexOf(r.st)}[s.sort];
+  // Newest projects first by default; within a month, projects A to Z, then security items first.
+  out.sort((a, b) => { const ka = key(a), kb = key(b); const v = typeof ka === 'number' ? ka - kb : cmp(ka, kb);
+    return (s.dir === 'asc' ? v : -v) || cmp(a.where, b.where) || (gi(a.g) - gi(b.g)) || ((b.dpdp ? 1 : 0) - (a.dpdp ? 1 : 0)) || a.id - b.id; });
   return out;
 }
 function renderReview(main){
@@ -1475,6 +1625,13 @@ function renderReview(main){
   const mineN = RV.me ? R.filter(r => r.assigned_to_id === RV.me.id && open(r)).length : 0;
   const places = new Map(); R.forEach(r => { const k = r.wms_project_id ? String(r.wms_project_id) : r.oid ? 'o' + r.oid : null; if(k && !places.has(k)) places.set(k, (r.client ? r.client + ': ' : '') + r.where); });
   const active = RV.team.filter(t => t.is_active);
+  const pcount = {}; R.forEach(r => { const k = r.wms_project_id ? String(r.wms_project_id) : r.oid ? 'o' + r.oid : null; if(k && open(r)) pcount[k] = (pcount[k] || 0) + 1; });
+  const placeOpts = [...places].sort((a, b) => a[1].localeCompare(b[1])).map(([k, v]) => ({v: k, l: v, g: k.startsWith('o') ? 'Opportunities' : 'Projects', n: pcount[k] || 0})).sort((a, b) => (a.g === b.g ? 0 : a.g === 'Projects' ? -1 : 1));
+  const wcount = {}; R.forEach(r => { if(open(r)) wcount[r.assigned_to_id || 'none'] = (wcount[r.assigned_to_id || 'none'] || 0) + 1; });
+  const whoOpts = [{v: 'none', l: 'Not assigned', n: wcount.none || 0}, ...active.map(t => ({v: String(t.id), l: t.name, n: wcount[t.id] || 0}))];
+  const FYNOW = fy(new Date().toISOString().slice(0, 10));
+  const fyList = [...new Set(R.flatMap(r => r.fys))].sort().reverse();
+  if(!fyList.includes(FYNOW)) fyList.unshift(FYNOW);
   main.innerHTML = `<div class="tview">
   <div class="thead-row"><div><h1 class="tv-title">Review list</h1><p class="tv-sub">Clean-up work found while cataloging: data security first, then Drive, then the catalog itself. Project items start with the project's manager.</p></div>
     <div class="seg" role="group" aria-label="Whose items"><button type="button" data-mine="0" aria-pressed="${!s.mine}">All items</button><button type="button" data-mine="1" aria-pressed="${s.mine}" ${RV.me ? '' : 'disabled title="Your email is not in the team directory"'}>Assigned to me (${mineN})</button></div></div>
@@ -1483,9 +1640,9 @@ function renderReview(main){
   <div class="fbar" role="search">
     <label class="fsearch"><span class="sr">Search the review list</span><input type="search" id="rvQ" placeholder="Search what to do, project or client" value="${esc(s.q)}"></label>
     <label><span>Item type</span><select data-f="type"><option value="">Any type</option>${GROUPS.map(([, name, , types]) => `<optgroup label="${esc(name)}">${types.map(t => opt(t, ITYPE[t], s.type)).join('')}</optgroup>`).join('')}</select></label>
-    <label><span>Project</span><select data-f="project"><option value="">Any project or opportunity</option>${[...places].sort((a, b) => a[1].localeCompare(b[1])).map(([k, v]) => opt(k, v, s.project)).join('')}</select></label>
-    <label><span>Suggested owner</span><select data-f="role"><option value="">Any role</option>${Object.entries(ROLE).map(([k, v]) => opt(k, v, s.role)).join('')}</select></label>
-    <label><span>Assigned to</span><select data-f="who"><option value="">Anyone</option>${opt('none', 'Not assigned', s.who)}${active.map(t => opt(t.id, t.name, s.who)).join('')}</select></label>
+    ${lookupHtml('rvProject', 'Project', placeOpts, s.project, 'Any project or opportunity')}
+    <label><span>Year</span><select data-f="fy"><option value="">Any year</option>${fyList.map(f => opt(f, f, s.fy)).join('')}</select></label>
+    ${lookupHtml('rvWho', 'Assigned to', whoOpts, s.who, 'Anyone')}
     <label><span>Status</span><select data-f="status">${opt('not_done', 'Open or in progress', s.status)}${Object.entries(STATUS).map(([k, v]) => opt(k, v, s.status)).join('')}${opt('', 'Any status', s.status)}</select></label>
   </div>
   <div class="fsum" id="rvSum"></div>
@@ -1496,6 +1653,8 @@ function renderReview(main){
   main.querySelectorAll('[data-mine]').forEach(b => b.addEventListener('click', () => { s.mine = b.dataset.mine === '1'; reset(); renderReview(main); }));
   $('#rvQ').addEventListener('input', e => { s.q = e.target.value; reset(); drawReview(); });
   main.querySelectorAll('select[data-f]').forEach(el => el.addEventListener('change', () => { s[el.dataset.f] = el.value; reset(); drawReview(); }));
+  bindLookup(main, 'rvProject', placeOpts, 'Any project or opportunity', v => { s.project = v; reset(); renderReview($('#main')); });
+  bindLookup(main, 'rvWho', whoOpts, 'Anyone', v => { s.who = v; reset(); renderReview($('#main')); });
   drawReview();
 }
 /* The three group cards count what the other filters show (search, Assigned to me, status...), with the group's total underneath. */
@@ -1510,22 +1669,22 @@ function drawReview(){
   drawCards();
   const s = RV.s, rows = rvFiltered(), total = RV.rows.length;
   const FL = {group: ['Group', v => GROUPS.find(g => g[0] === v)[1]], type: ['Type', v => ITYPE[v]], project: ['Project', v => { const r = RV.rows.find(x => (x.wms_project_id ? String(x.wms_project_id) : 'o' + x.oid) === v); return r ? r.where : v; }],
-    role: ['Owner role', v => ROLE[v]], who: ['Assigned to', v => v === 'none' ? 'Not assigned' : memberName(+v)], status: ['Status', v => v === 'not_done' ? 'Open or in progress' : STATUS[v]]};
+    fy: ['Year', v => v], who: ['Assigned to', v => v === 'none' ? 'Not assigned' : memberName(+v)], status: ['Status', v => v === 'not_done' ? 'Open or in progress' : STATUS[v]]};
   const chips = Object.keys(FL).filter(k => s[k]).map(k => [k, `${FL[k][0]}: ${FL[k][1](s[k])}`]);
   if(s.mine) chips.unshift(['mine', 'Assigned to me']); if(s.q.trim()) chips.unshift(['q', `Search: ${s.q.trim()}`]);
   $('#rvSum').innerHTML = `<span class="count" aria-live="polite">Showing ${rows.length.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}</span>${chipsHtml(chips)}${chips.length ? '<button type="button" class="linkbtn" data-clear="*">Reset all</button>' : ''}`;
   $('#rvSum').querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.clear;
-    if(k === '*') Object.assign(s, {mine: false, group: '', type: '', project: '', role: '', who: '', status: '', q: ''}); else s[k] = k === 'mine' ? false : ''; s.page = 0; RV.picked.clear(); renderReview($('#main')); }));
+    if(k === '*') Object.assign(s, {mine: false, group: '', type: '', project: '', fy: '', who: '', status: '', q: ''}); else s[k] = k === 'mine' ? false : ''; s.page = 0; RV.picked.clear(); renderReview($('#main')); }));
   const body = $('#rvBody');
   if(!rows.length){ body.innerHTML = `<div class="tempty"><p>${s.mine ? 'Nothing assigned to you matches these filters.' : 'No review items match these filters.'}</p><button type="button" class="eb" data-clear="*">Clear filters</button></div>`;
-    body.querySelector('[data-clear]').addEventListener('click', () => { Object.assign(s, {mine: false, group: '', type: '', project: '', role: '', who: '', status: '', q: ''}); renderReview($('#main')); }); drawBulk(rows); return; }
+    body.querySelector('[data-clear]').addEventListener('click', () => { Object.assign(s, {mine: false, group: '', type: '', project: '', fy: '', who: '', status: '', q: ''}); renderReview($('#main')); }); drawBulk(rows); return; }
   s.page = Math.min(s.page, Math.ceil(rows.length / T_PAGE) - 1);
   const pg = rows.slice(s.page * T_PAGE, (s.page + 1) * T_PAGE), allOnPage = pg.every(r => RV.picked.has(r.id));
   const who = r => r.assigned_to_id ? esc(memberName(r.assigned_to_id)) : '<span class="unassigned">Not assigned</span>';
   const tag = r => `<span class="itag g-${r.g}">${esc(r.dpdp ? 'DPDP decision' : ITYPE[r.item_type] || r.item_type)}</span>`;
-  body.innerHTML = `<table class="dtable rtable"><thead><tr><th scope="col" class="c-pick"><input type="checkbox" id="rvAll" aria-label="Select the ${pg.length} on this page" ${allOnPage ? 'checked' : ''}></th>${thSort('group', 'Type', s)}${thSort('what', 'What to do', s)}${thSort('where', 'Project', s)}<th scope="col">Owner role</th>${thSort('who', 'Assigned to', s)}${thSort('status', 'Status', s)}</tr></thead>
-    <tbody>${pg.map(r => `<tr data-id="${r.id}" class="${RV.open === r.id ? 'sel' : ''}"><td class="c-pick"><input type="checkbox" data-pick="${r.id}" aria-label="Select: ${esc(r.q1.slice(0, 80))}" ${RV.picked.has(r.id) ? 'checked' : ''}></td><td>${tag(r)}</td><td class="c-what"><button type="button" class="rowopen" data-open="${r.id}" title="${esc(r.q1)}">${esc(r.q1)}</button></td><td title="${esc(r.client && r.client !== r.where ? `${r.where} (${r.client})` : r.where)}">${esc(r.where)}${r.client && r.client !== r.where ? `<span class="quiet"> · ${esc(r.client)}</span>` : ''}</td><td>${ROLE[r.assigned_role] || '—'}</td><td>${who(r)}</td><td><span class="badge st-${r.st}">${STATUS[r.st]}</span></td></tr>`).join('')}</tbody></table>
-    <ul class="tcards">${pg.map(r => `<li><div class="tc-top"><input type="checkbox" data-pick="${r.id}" aria-label="Select this item" ${RV.picked.has(r.id) ? 'checked' : ''}>${tag(r)}<span class="badge st-${r.st}">${STATUS[r.st]}</span></div><button type="button" class="rowopen" data-open="${r.id}">${esc(r.q1)}</button><div class="tc-meta">${esc(r.where)}${r.client ? ` · ${esc(r.client)}` : ''}</div><div class="tc-meta">${who(r)} · suggested: ${ROLE[r.assigned_role] || 'anyone'}</div></li>`).join('')}</ul>
+  body.innerHTML = `<table class="dtable rtable"><thead><tr><th scope="col" class="c-pick"><input type="checkbox" id="rvAll" aria-label="Select the ${pg.length} on this page" ${allOnPage ? 'checked' : ''}></th>${thSort('where', 'Project', s)}${thSort('what', 'What to do', s)}${thSort('start', 'Started', s, 'num')}${thSort('group', 'Type', s)}${thSort('who', 'Assigned to', s)}${thSort('status', 'Status', s)}</tr></thead>
+    <tbody>${pg.map(r => `<tr data-id="${r.id}" class="${RV.open === r.id ? 'sel' : ''}"><td class="c-pick"><input type="checkbox" data-pick="${r.id}" aria-label="Select: ${esc(r.q1.slice(0, 80))}" ${RV.picked.has(r.id) ? 'checked' : ''}></td><td class="c-proj" title="${esc(r.client && r.client !== r.where ? `${r.where} (${r.client})` : r.where)}">${esc(r.where)}${r.client && r.client !== r.where ? `<span class="quiet"> · ${esc(r.client)}</span>` : ''}</td><td class="c-what"><button type="button" class="rowopen" data-open="${r.id}" title="${esc(r.q1)}">${esc(r.q1)}</button></td><td class="num">${r.start ? esc(fmtMonth(r.start.slice(0, 10))) : '<span class="quiet">—</span>'}</td><td>${tag(r)}</td><td>${who(r)}</td><td><span class="badge st-${r.st}">${STATUS[r.st]}</span></td></tr>`).join('')}</tbody></table>
+    <ul class="tcards">${pg.map(r => `<li><div class="tc-top"><input type="checkbox" data-pick="${r.id}" aria-label="Select this item" ${RV.picked.has(r.id) ? 'checked' : ''}>${tag(r)}<span class="badge st-${r.st}">${STATUS[r.st]}</span></div><div class="tc-proj">${esc(r.where)}${r.client && r.client !== r.where ? ` · ${esc(r.client)}` : ''}${r.start ? `<span class="quiet"> · started ${esc(fmtMonth(r.start.slice(0, 10)))}</span>` : ''}</div><button type="button" class="rowopen" data-open="${r.id}">${esc(r.q1)}</button><div class="tc-meta">${who(r)}</div></li>`).join('')}</ul>
     ${pagerHtml(s.page, rows.length)}`;
   body.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.sort; s.dir = s.sort === k && s.dir === 'asc' ? 'desc' : 'asc'; s.sort = k; s.page = 0; drawReview(); }));
   body.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { s.page = +b.dataset.page; drawReview(); $('#rvSum').scrollIntoView({block: 'start'}); }));
@@ -1587,14 +1746,37 @@ function srow(href, title, kind, icon){
   const inner = `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SICON[icon] || SICON.note}</svg><span class="sr-t"><span class="sr-title">${esc(title)}</span>${kind ? `<span class="sr-kind">${esc(kind)}</span>` : ''}</span>${href ? '<span class="sr-go" aria-hidden="true">↗</span>' : ''}`;
   return href ? `<a class="srow" href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="srow static">${inner}</div>`;
 }
+/* Slack, Gmail and Drive references can sit anywhere in an evidence entry's text: pull each one out as its own link. */
+const tsDate = ts => new Date(+ts.split('.')[0] * 1000).toLocaleString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata'});
+function slackRows(text, title){
+  const chans = [...text.matchAll(/(?<![A-Za-z0-9])([CDG][A-Z0-9]{8,11})(?![A-Za-z0-9])/g)].map(m => m[1]);
+  const named = [...text.matchAll(/#([a-z0-9][a-z0-9_-]+)/g)].map(m => CHAN[m[1]]).filter(Boolean);
+  const ch = chans[0] || named[0];
+  const tss = [...new Set([...text.matchAll(/(?<![0-9.])(\d{10})\.(\d{6})(?![0-9])/g)].map(m => m[0]))];
+  if(!ch) return tss.length && /slack/i.test(text) ? [srow(null, title || 'Slack message', `Slack · channel not recorded, message ${tss[0]}`, 'slack')] : [];
+  const cname = DATA.channels?.[ch] ? `#${DATA.channels[ch]}` : (ch.startsWith('D') ? 'a direct message' : 'Slack');
+  if(!tss.length) return [srow(`${SLACK}/archives/${ch}`, title || `Slack ${cname}`, `Slack · opens ${cname}; find the message by date`, 'slack')];
+  return tss.slice(0, 3).map((ts, k) => srow(`${SLACK}/archives/${ch}/p${ts.replace('.', '')}`, k === 0 && title ? title : 'Slack message', `Slack · ${cname} · ${tsDate(ts)}`, 'slack'));
+}
 function evidenceItems(ev){
-  const items = Array.isArray(ev) ? ev : ev && typeof ev === 'object' ? [ev] : [];
-  return items.map(e => {
-    if(typeof e === 'string') return /^[A-Za-z0-9_-]{25,}$/.test(e) ? srcLink(e) : whereLink(e);
-    if(typeof e === 'object' && e){ const id = e.file_id || e.drive_file_id; const by = e.found_by;
-      const row = id ? srcLink(String(id), e.title || e.where) : whereLink(String(e.where || e.sources || ''));
-      return by ? row.replace('</span></span>', ` · found by ${esc(e.found_by)}</span></span>`) : row; }
-    return null; }).filter(Boolean);
+  const items = Array.isArray(ev) ? ev : ev && typeof ev === 'object' ? [ev] : ev ? [ev] : [];
+  return items.flatMap(e => {
+    if(typeof e === 'string'){
+      if(/^[A-Za-z0-9_-]{25,}$/.test(e)) return [srcLink(e)];
+      const sl = slackRows(e, null); if(sl.length) return sl;
+      return [whereLink(e)];
+    }
+    if(!e || typeof e !== 'object') return [];
+    const title = am(String(e.where || e.sources || e.title || '')), by = e.found_by ? ` · found by ${e.found_by}` : '';
+    const text = Object.values(e).filter(v => typeof v === 'string').join(' ');
+    const id = String(e.file_id || e.drive_file_id || '');
+    const rows = [];
+    if(/^[A-Za-z0-9_-]{25,}$/.test(id) || /^[0-9a-f]{16}$/.test(id) || /^F[A-Z0-9]{8,}$/.test(id)) rows.push(srcLink(id, title || e.title));
+    const sl = slackRows(text, rows.length ? null : title); rows.push(...sl);
+    [...text.matchAll(/gmail(?: thread)?\s+([0-9a-f]{16})/gi)].forEach(m => { if(m[1] !== id) rows.push(srow(`https://mail.google.com/mail/u/0/#all/${m[1]}`, 'Email', 'Gmail · opens in the mailbox that received it', 'mail')); });
+    if(!rows.length) rows.push(srow(null, title || id || 'Source', id && !title.includes(id) ? id : '', 'note'));
+    return by ? rows.map((r, k) => k === 0 ? r.replace('</span></span>', `${esc(by)}</span></span>`) : r) : rows;
+  });
 }
 function evidenceHtml(r){
   // A DPDP decision lists the personal-data items of its project: show each one with its own files.
@@ -1614,11 +1796,12 @@ async function openItem(id){
   const placeLink = r.wms_project_id && P[String(r.wms_project_id)] ? `<a href="#/projects/${r.wms_project_id}">${esc(r.where)}</a>` : r.oid && O[r.oid] ? `<a href="#/opportunities/${r.oid}">${esc(r.where)}</a>` : esc(r.where);
   d.innerHTML = `<div class="dr-head"><div><p class="dr-kicker">${esc(r.dpdp ? 'DPDP decision' : ITYPE[r.item_type])} · ${esc(GROUPS.find(g => g[0] === r.g)[1])}</p><h2 id="rvDH">${esc(r.q1)}</h2><p class="dr-place">${placeLink}${r.client ? ` · ${esc(r.client)}` : ''}</p></div><button type="button" class="eb quiet" id="drX" aria-label="Close">Close</button></div>
     <div class="dr-body">
+      ${r.dpdp && r.q0 ? `<section><h3>What to decide</h3><p>${esc(r.q0)}</p></section>` : ''}
       ${r.ai_suggestion ? `<section class="nextstep"><h3>Suggested next step</h3><p>${esc(am(r.ai_suggestion))}</p></section>` : ''}
       ${r.answer ? `<section><h3>Earlier answer</h3><p>${esc(am(r.answer))}</p>${r.answered_by ? `<p class="tsub">${esc(r.answered_by)}</p>` : ''}</section>` : ''}
       <section><h3>${r.dpdp ? 'Flagged items in this project' : 'Files and messages to open'}</h3>${evidenceHtml(r)}${folder ? `<div class="srows drfolder">${srow(folder, 'Project folder', 'Google Drive · everything for this project', 'folder')}</div>` : ''}</section>
       <form id="drForm" novalidate>
-        <label class="dfield"><span>Assigned to</span><select name="who"><option value="">Not assigned</option>${active.map(t => opt(t.id, t.name + (t.is_active ? '' : ' (has left)'), r.assigned_to_id || '')).join('')}</select><span class="tsub">Suggested owner: ${ROLE[r.assigned_role] || 'anyone'}</span></label>
+        <label class="dfield"><span>Assigned to</span><select name="who"><option value="">Not assigned</option>${active.map(t => opt(t.id, t.name + (t.is_active ? '' : ' (has left)'), r.assigned_to_id || '')).join('')}</select></label>
         <fieldset class="dfield"><legend>Status</legend><div class="seg" role="radiogroup">${Object.entries(STATUS).map(([k, v]) => `<label class="segr"><input type="radio" name="st" value="${k}" ${r.st === k ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div></fieldset>
         <label class="dfield"><span>Note <small class="quiet">(optional)</small></span><textarea name="note" rows="4" placeholder="What you did, or why it won't be fixed">${esc(r.note || '')}</textarea></label>
         <p class="dr-err" id="drErr" role="alert" hidden></p>
@@ -1718,7 +1901,8 @@ function assemble(S, projects, opps, ents, matches){
   const OR = Object.fromEntries(opps.map(r => [String(r.wms_opportunity_id), r]));
   const MB = {}; matches.forEach(m => (MB[String(m.wms_opportunity_id)] ||= []).push(m));
   const names = Object.fromEntries(projects.map(r => [String(r.wms_project_id), [r.project_name, r.client_name]]));
-  return {built: S.built, links: S.links, labels: S.labels, channels: S.channels, pmap: S.pmap,
+  return {built: S.built, links: S.links, labels: S.labels, channels: S.channels, pmap: S.pmap, gkown: S.gkown || [], dtypes: S.dtypes || [],
+    pstart: Object.fromEntries(projects.map(r => [String(r.wms_project_id), r.start_date])), pend: Object.fromEntries(projects.map(r => [String(r.wms_project_id), r.end_date])),
     projects: S.projects.filter(s => PR[s.id]).map(s => { const r = PR[s.id];
       return {id: s.id, client: r.client_name, name: r.project_name, start: r.start_date, end: r.end_date, folder: r.drive_project_folder_url, notes: am(r.notes),
         ptype: s.ptype, pm: s.pm, similar: s.similar, status: r.review_status, tags: {geography: s.geo || []}, deliverables: [], ...(r.enr_src || r.enr_cov ? {enr: {n: (r.enr_src || []).reduce((a, x) => (a[x.type] = (a[x.type] || 0) + 1, a), {}), cov: am(r.enr_cov || '')}} : {})}; }),

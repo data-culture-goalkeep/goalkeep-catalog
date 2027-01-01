@@ -205,7 +205,7 @@ details.more[open] summary{margin-bottom:8px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--slate);margin:0 0 20px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
-.sw.pre{background:var(--slate)} .sw.built{background:var(--sage)} .sw.prop{background:var(--mari)}
+.sw.pre,.bars .pre{background:color-mix(in srgb,var(--slate) 42%,transparent)} .sw.built,.bars .built{background:var(--primary)} .sw.prop,.bars .prop{background:repeating-linear-gradient(135deg,var(--highlight) 0 4px,color-mix(in srgb,var(--highlight) 55%,transparent) 4px 7px)}
 .modules{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
 .module{background:var(--sheet);border-radius:var(--r-pane);padding:16px 16px 10px;box-shadow:0 0 0 1px var(--rule)}
 .module h2{font-size:16px;margin:0 0 2px;font-weight:650}
@@ -218,7 +218,7 @@ details.more[open] summary{margin-bottom:8px}
 .etype .num{font-size:13px;color:var(--slate)}
 .bars{grid-column:1/-1;display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--sunk)}
 .bars i{display:block;height:100%}
-.bars .pre{background:var(--slate)} .bars .built{background:var(--sage)} .bars .prop{background:var(--mari)}
+
 .proposed{margin-top:22px;padding:14px 16px;border:1.5px dashed var(--rule);border-radius:var(--r-pane);font-size:14px;max-width:80ch}
 .ent-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,1fr);gap:24px;align-items:start}
 .edetail{position:sticky;top:16px;background:var(--sheet);border-radius:var(--r-pane);box-shadow:0 0 0 1px var(--rule);padding:20px 22px;max-height:calc(100vh - 110px);overflow:auto}
@@ -632,14 +632,7 @@ function projDossier(p){
 }
 
 /* ---------- ERD ---------- */
-const ERD_POS = {person:[500,282],household:[660,282],group:[500,350],organisation:[660,350],
-  programme:[500,112],enrolment:[660,112], site:[500,546],geographic_unit:[660,546],
-  session:[120,112],attendance:[280,112],visit:[120,180],meeting:[280,180],
-  assessment:[120,478],assessment_item:[280,478],feedback:[120,546],target:[280,546],
-  case:[880,112],service:[1040,112],follow_up:[880,180],
-  transaction:[880,478],funding:[1040,478],task:[880,546],inventory:[1040,546]};
-const ERD_SHORT = {household:'Household',group:'Group / cohort',programme:'Program',enrolment:'Enrollment',site:'Site / facility',session:'Session',attendance:'Attendance',visit:'Visit',meeting:'Meeting',assessment_item:'Assessment item',feedback:'Feedback',service:'Service / benefit',follow_up:'Follow-up',transaction:'Payment / expense',funding:'Donor / grant',inventory:'Inventory'};
-const NW = 136, NH = 38;
+const NW = 136, NH = 36;
 const erdLabel = t => ERD_SHORT[t] || TYPE_LABEL[t];
 function erdSide(a, b){ // anchor points and control direction
   const [ax, ay] = ERD_POS[a], [bx, by] = ERD_POS[b]; const dx = bx - ax, dy = by - ay;
@@ -647,18 +640,18 @@ function erdSide(a, b){ // anchor points and control direction
   const s = Math.sign(dy) || 1; return [[ax, ay + s*NH/2], [bx, by - s*NH/2], 'v'];
 }
 function erdSvg(){
-  const maxN = Math.max(...DATA.links.map(l => l[3]));
-  const clusters = MODULES.map(([id, name, , ts]) => { const xs = ts.map(t => ERD_POS[t][0]), ys = ts.map(t => ERD_POS[t][1]);
-    const x0 = Math.min(...xs) - NW/2 - 14, x1 = Math.max(...xs) + NW/2 + 14, y0 = Math.min(...ys) - NH/2 - 32, y1 = Math.max(...ys) + NH/2 + 14;
-    return `<g class="clu${id === 'registry' ? ' hub' : ''}"><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="12"/><text x="${x0+12}" y="${y0+19}">${esc(name)}</text></g>`; }).join('');
-  const edges = DATA.links.map(([a, b, , n], i) => { const [[x1,y1],[x2,y2],o] = erdSide(a, b);
+  const maxN = Math.max(1, ...LINKS.map(l => l[3]));
+  const clusters = MODULES.map(([id, name]) => { const [x0, y0, w, h] = ERD_BOX[id];
+    return `<g class="clu${id === 'registry' ? ' hub' : ''}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="12"/><text x="${x0+12}" y="${y0+21}">${esc(name)}</text></g>`; }).join('');
+  const edges = LINKS.filter(([a, b]) => a !== b).map(([a, b, , n], i) => { const [[x1,y1],[x2,y2],o] = erdSide(a, b);
     const k = o === 'h' ? Math.max(40, Math.abs(x2-x1)*.45) : Math.max(30, Math.abs(y2-y1)*.45);
     const c1 = o === 'h' ? [x1 + Math.sign(x2-x1)*k, y1] : [x1, y1 + Math.sign(y2-y1)*k];
     const c2 = o === 'h' ? [x2 - Math.sign(x2-x1)*k, y2] : [x2, y2 - Math.sign(y2-y1)*k];
     const w = n ? 1.2 + 3.8 * Math.sqrt(n / maxN) : 1.2;
     return `<path class="edge${n ? '' : ' unseen'}" data-i="${i}" data-a="${a}" data-b="${b}" d="M${x1},${y1} C${c1} ${c2} ${x2},${y2}" stroke-width="${w.toFixed(1)}" marker-start="url(#crow)" marker-end="url(#one)"/>`; }).join('');
   const nodes = Object.entries(ERD_POS).map(([t, [x, y]]) => `<g class="node" data-t="${t}" tabindex="0" role="button" aria-label="${esc(TYPE_LABEL[t])}: show its links"><rect x="${x-NW/2}" y="${y-NH/2}" width="${NW}" height="${NH}" rx="8"/><text x="${x}" y="${y+4.5}" text-anchor="middle">${esc(erdLabel(t))}</text></g>`).join('');
-  return `<svg viewBox="20 40 1120 545" role="img" aria-label="Diagram of how the IDS entity types link to each other">
+  const H = Math.max(...Object.values(ERD_BOX).map(b => b[1] + b[3])) + 20;
+  return `<svg viewBox="20 40 1360 ${H - 40}" role="img" aria-label="Diagram of how the IDS entity types link to each other">
   <defs><marker id="crow" viewBox="-2 -8 16 16" refX="12" refY="0" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk" d="M12,-6 L1,0 L12,6 M1,0 L12,0"/></marker>
   <marker id="one" viewBox="-2 -8 16 16" refX="10" refY="0" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path class="mk" d="M4,-6 L4,6"/></marker></defs>
   ${clusters}<g>${edges}</g>${nodes}</svg>`;
@@ -670,13 +663,13 @@ function erdFocus(root, t){
   box.querySelectorAll('.edge').forEach(e => { const on = t && (e.dataset.a === t || e.dataset.b === t); e.classList.toggle('on', !!on);
     if(on){ box.querySelector(`.node[data-t="${e.dataset.a === t ? e.dataset.b : e.dataset.a}"]`).classList.add('on'); e.parentNode.appendChild(e); } });
   if(!t){ out.innerHTML = `<p class="quiet" style="margin:0">Pick a type in the diagram to see what it links to, and how many cataloged projects already kept that link.</p>`; return; }
-  const ls = DATA.links.filter(l => l[0] === t || l[1] === t);
-  const li = ([a, b, v, n]) => `<li>${esc(TYPE_LABEL[a])} <i>${esc(v)}</i> ${esc(TYPE_LABEL[b])} <span class="n">${n ? `seen in ${n} project${n === 1 ? '' : 's'}` : 'not yet seen in project records'}</span></li>`;
+  const ls = LINKS.filter(l => l[0] === t || l[1] === t);
+  const li = ([a, b, v, n]) => `<li>${esc(TYPE_LABEL[a])} <i>${esc(v)}</i> ${a === b ? 'another' : esc(TYPE_LABEL[b])} <span class="n">${n ? `seen in ${n} project${n === 1 ? '' : 's'}` : 'not yet seen in project records'}</span></li>`;
   out.innerHTML = `<h3>${esc(TYPE_LABEL[t])} <button class="go" type="button" data-ent="${t}">Open its records</button></h3>${ls.length ? `<ul>${ls.sort((x,y) => y[3]-x[3]).map(li).join('')}</ul>` : '<p class="quiet">No links in the model.</p>'}`;
   out.querySelector('.go').addEventListener('click', () => { location.hash = `#/entities/${t}`; });
 }
 function erdBlock(){
-  return `<section class="erd" aria-labelledby="erd-h"><div class="erd-head"><h2 id="erd-h">How the types link</h2><p>Each line is a link in the IDS model; the forked end is the side with many rows (many attendance rows point to one session). Thicker lines mean more cataloged projects already kept that link in their records.</p></div>
+  return `<section class="erd" aria-labelledby="erd-h"><div class="erd-head"><h2 id="erd-h">How the types link</h2><p>Each line is a link in the IDS model (v3, as built in the IDS template); the forked end is the side with many rows (many attendance rows point to one session). Thicker lines mean more cataloged projects already kept that link in their records.</p></div>
   <div class="erd-key"><span><svg width="34" height="10" aria-hidden="true"><path d="M2,5 H32" stroke="currentColor" stroke-width="3.5" opacity=".5"/></svg>Seen in many projects</span><span><svg width="34" height="10" aria-hidden="true"><path d="M2,5 H32" stroke="currentColor" stroke-width="1.3" opacity=".5"/></svg>Seen in a few</span><span><svg width="34" height="10" aria-hidden="true"><path d="M2,5 H32" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 5"/></svg>In the model, not yet seen</span></div>
   <div class="erd-scroll">${erdSvg()}</div><div class="erd-links" aria-live="polite"></div></section>`;
 }
@@ -688,15 +681,64 @@ function wireErd(root, t){
 }
 
 /* ---------- entity map ---------- */
+/* The IDS model v3 (the ids schema in Supabase), grouped as the IDS modules are: reach first, then delivery, then
+   measurement, then operations. System tables (users, roles, settings, dropdown values, attachments) are left out. */
 const MODULES = [
-  ['registry', 'People, households & groups', 'Who the work is with. Most other records point back here.', ['person','household','group','organisation']],
-  ['programme', 'Programs & enrollment', 'What people join, and when.', ['programme','enrolment']],
-  ['geography', 'Geography & sites', 'Where the work happens.', ['site','geographic_unit']],
-  ['delivery', 'Delivery & participation', 'What was run, and who took part.', ['session','attendance','visit','meeting']],
-  ['measurement', 'Assessment & feedback', 'What was measured or asked.', ['assessment','assessment_item','feedback','target']],
-  ['casework', 'Case management & services', 'Issues tracked over time and what was provided.', ['case','service','follow_up']],
-  ['operations', 'Operations, resources & finance', 'Money, materials and work.', ['transaction','funding','task','inventory']]];
-const TYPE_LABEL = {person:'Person', household:'Household / family', group:'Group / cohort', organisation:'Organization', programme:'Program / scheme', enrolment:'Registration / enrollment', site:'Site / facility', geographic_unit:'Geographic unit', session:'Session / activity', attendance:'Attendance / participation', visit:'Visit / observation', meeting:'Meeting / conversation', assessment:'Assessment', assessment_item:'Assessment item / goal', feedback:'Survey / feedback response', target:'Target', case:'Case', service:'Service / referral / benefit', follow_up:'Follow-up / outcome tracking', transaction:'Payment / expense', funding:'Donor / grant', task:'Task', inventory:'Inventory / stock', other:'One-off types'};
+  ['registry', 'People & organizations', 'Who the work is with. Most other records point back here.', ['person','household','person_relationship','organisation']],
+  ['programme', 'Programs & enrollment', 'What people join, in which group and period.', ['program','cohort','enrollment','subject','time_period']],
+  ['geography', 'Places', 'Where the work happens.', ['geographic_unit','site']],
+  ['delivery', 'Sessions & attendance', 'What was run, who took part, and who was assigned where.', ['session','attendance','assignment']],
+  ['casework', 'Visits, cases & services', 'Contacts over time, issues tracked and what was provided.', ['interaction','case','follow_up','service_delivery']],
+  ['content', 'Content & stock', 'Materials shared and items distributed.', ['content_item','content_delivery','inventory_item','stock_movement']],
+  ['measurement', 'Assessments & feedback', 'What was measured or asked, by which tool and in which round.', ['assessment_tool','assessment_round','assessment','assessment_question','assessment_response','feedback']],
+  ['mel', 'MEL framework', 'Outcomes, the indicators that track them and their targets.', ['outcome','indicator','indicator_value','target']],
+  ['livelihood', 'Jobs & placements', 'Openings with employers and the people placed in them.', ['job_opening','placement']],
+  ['operations', 'Grants, finance & tasks', 'Money in and out, and the work to do.', ['grant_award','grant_budget_line','finance_transaction','task']]];
+const TYPE_LABEL = {person:'Person', household:'Household / family', person_relationship:'Relationship between people', organisation:'Organization', program:'Program / scheme', cohort:'Cohort / group / batch',
+  enrollment:'Enrollment', subject:'Subject / topic', time_period:'Time period', geographic_unit:'Geographic unit', site:'Site / center / facility', session:'Session / activity',
+  attendance:'Attendance', assignment:'Assignment (staff to site or cohort)', interaction:'Visit / meeting / call', case:'Case', follow_up:'Follow-up / outcome tracking',
+  service_delivery:'Service / referral / benefit', content_item:'Content item', content_delivery:'Content shared', inventory_item:'Inventory item', stock_movement:'Stock movement / distribution',
+  assessment_tool:'Assessment tool', assessment_round:'Assessment round', assessment:'Assessment', assessment_question:'Assessment question', assessment_response:'Assessment response',
+  feedback:'Feedback / complaint', outcome:'Outcome', indicator:'Indicator', indicator_value:'Indicator value', target:'Target', job_opening:'Job opening', placement:'Placement',
+  grant_award:'Grant', grant_budget_line:'Grant budget line', finance_transaction:'Payment / expense', task:'Task', other:'One-off types'};
+const ERD_SHORT = {household:'Household', person_relationship:'Relationship', cohort:'Cohort', site:'Site / center', session:'Session', assignment:'Assignment', interaction:'Visit / meeting',
+  follow_up:'Follow-up', service_delivery:'Service', content_delivery:'Content shared', stock_movement:'Stock movement', assessment_question:'Question', assessment_response:'Response',
+  feedback:'Feedback', grant_budget_line:'Budget line', finance_transaction:'Payment / expense', program:'Program', subject:'Subject', time_period:'Time period'};
+/* How the types link: [many side, one side, how]. From the foreign keys of the ids schema. */
+const V3_LINKS = [
+  ['person','household','belongs to'],['person','site','is based at'],['person_relationship','person','connects'],['organisation','geographic_unit','is in'],['household','geographic_unit','is in'],
+  ['site','geographic_unit','is in'],['site','organisation','is run by'],['geographic_unit','geographic_unit','sits inside'],
+  ['program','program','is part of'],['cohort','program','runs under'],['cohort','site','meets at'],['cohort','time_period','runs in'],['cohort','subject','covers'],
+  ['enrollment','person','enrolls'],['enrollment','program','is in'],['enrollment','cohort','is in'],['enrollment','time_period','is for'],
+  ['session','program','is part of'],['session','cohort','is for'],['session','site','happens at'],['session','subject','covers'],['session','person','is facilitated by'],
+  ['attendance','session','is for'],['attendance','person','records'],['assignment','person','assigns'],['assignment','site','is at'],['assignment','cohort','is for'],['assignment','program','is in'],
+  ['interaction','person','is with'],['interaction','household','is with'],['interaction','site','happens at'],['interaction','program','is in'],
+  ['case','person','is about'],['case','site','is at'],['case','indicator','can be raised by'],['follow_up','case','follows up'],['follow_up','person','is about'],['follow_up','placement','checks'],
+  ['service_delivery','case','resolves'],['service_delivery','person','is given to'],['service_delivery','household','is given to'],['service_delivery','program','is in'],
+  ['content_item','program','belongs to'],['content_item','subject','covers'],['content_delivery','content_item','shares'],['content_delivery','person','reaches'],['content_delivery','cohort','reaches'],
+  ['inventory_item','organisation','is held by'],['stock_movement','inventory_item','moves'],['stock_movement','site','goes to or from'],['stock_movement','person','goes to'],
+  ['assessment_round','assessment_tool','uses'],['assessment_round','cohort','is for'],['assessment_round','time_period','is in'],['assessment','assessment_round','is in'],['assessment','person','assesses'],
+  ['assessment','site','is at'],['assessment','subject','covers'],['assessment_question','assessment_tool','belongs to'],['assessment_question','indicator','measures'],
+  ['assessment_response','assessment','answers'],['assessment_response','assessment_question','answers'],['feedback','person','comes from'],['feedback','site','is about'],
+  ['outcome','program','is for'],['indicator','outcome','tracks'],['indicator','program','is for'],['indicator','assessment_tool','is measured with'],
+  ['indicator_value','indicator','gives a value for'],['indicator_value','time_period','is for'],['indicator_value','site','is for'],['indicator_value','cohort','is for'],
+  ['target','indicator','sets a goal for'],['target','time_period','is for'],['target','site','is for'],
+  ['job_opening','organisation','is offered by'],['job_opening','program','is in'],['placement','person','places'],['placement','job_opening','fills'],['placement','enrollment','follows'],
+  ['grant_award','organisation','is given by or to'],['grant_award','program','funds'],['grant_budget_line','grant_award','breaks down'],['finance_transaction','grant_award','is paid from'],
+  ['finance_transaction','grant_budget_line','is charged to'],['finance_transaction','organisation','is paid to or by'],['task','grant_award','is for'],['task','program','is for'],['task','person','is owned by']];
+/* Project records were cataloged against the v2 types; this is where each one sits in v3. */
+const V2_TO_V3 = {group:'cohort', programme:'program', enrolment:'enrollment', visit:'interaction', meeting:'interaction', assessment_item:'assessment_question', service:'service_delivery',
+  transaction:'finance_transaction', funding:'grant_award', inventory:'inventory_item'};
+/* Node positions: each module is a box of two columns, placed on a four-column grid. */
+const ERD_POS = {}, ERD_BOX = {};
+(() => { const COLS = [['programme','delivery','content'], ['registry','geography','livelihood'], ['casework','measurement'], ['mel','operations']];
+  COLS.forEach((ids, c) => { let y = 60; ids.forEach(id => { const ts = MODULES.find(m => m[0] === id)[3], x0 = 30 + c * 340, rows = Math.ceil(ts.length / 2);
+    ts.forEach((t, k) => { ERD_POS[t] = [x0 + 14 + NW / 2 + (k % 2) * (NW + 16), y + 36 + NH / 2 + Math.floor(k / 2) * (NH + 16)]; });
+    ERD_BOX[id] = [x0, y, 2 * NW + 44, 36 + rows * (NH + 16) + 2]; y += ERD_BOX[id][3] + 22; }); }); })();
+DATA.ents.forEach(e => { const o = (e.o || '').replace(/^other:/, ''); e.t = V2_TO_V3[e.t] || (e.t === 'other' && TYPE_LABEL[o] && o !== 'other' ? o : e.t); });
+// How many cataloged projects kept each v3 link: the v2 counts, carried across to the v3 pair they became.
+const LINKS = (() => { const n = {}; (DATA.links || []).forEach(([a, b, , c]) => { const k = `${V2_TO_V3[a] || a}|${V2_TO_V3[b] || b}`; n[k] = Math.max(n[k] || 0, c || 0); });
+  return V3_LINKS.map(([a, b, v]) => [a, b, v, n[`${a}|${b}`] || 0]); })();
 const SRC = {pre_existing:'Client already had', built:'Goalkeep built', proposed:'Proposed'};
 function renderEntities(main){
   const byT = {}; DATA.ents.forEach(e => (byT[e.t] ||= []).push(e));
@@ -707,11 +749,11 @@ function renderEntities(main){
     return `<button class="etype" type="button" data-t="${t}" aria-selected="${etype === t}"><span class="lbl">${TYPE_LABEL[t]}</span><span class="num">${np} project${np === 1 ? '' : 's'}</span><span class="bars" aria-hidden="true"><i class="pre" style="width:${w(c('pre_existing'))}%"></i><i class="built" style="width:${w(c('built'))}%"></i><i class="prop" style="width:${w(c('proposed'))}%"></i></span></button>`; };
   const others = byT.other || [];
   const oc = {}; others.forEach(e => { const k = (e.o || '').replace('other:','').replace(/_/g,' ') || 'unnamed'; oc[k] = (oc[k] || 0) + 1; });
-  main.innerHTML = `<div class="emap"><p class="emap-intro">The 24 entity types of the IDS model (v2): how they link to each other, and how many cataloged projects kept each kind of record.</p>
+  main.innerHTML = `<div class="emap"><p class="emap-intro">The ${Object.keys(ERD_POS).length} entity types of the IDS model (v3), in the same modules as the IDS template: how they link to each other, and how many cataloged projects kept each kind of record. Types new in v3 show 0 projects until projects are cataloged against them.</p>
   ${erdBlock()}<h2 class="emap-sub">Types and the projects that used them</h2><p class="emap-note">Bar length shows how many projects used a type; its colors show whether the client already had the data, Goalkeep built it, or it was only proposed.</p><div class="legend"><span><i class="sw pre"></i>Client already had</span><span><i class="sw built"></i>Goalkeep built</span><span><i class="sw prop"></i>Proposed</span></div>
   <div class="ent-split"><div><div class="modules">${MODULES.map(([id, name, blurb, ts]) => `<section class="module${id === 'registry' ? ' hub' : ''}"><h2>${esc(name)}</h2><p>${esc(blurb)}</p>${ts.map(row).join('')}</section>`).join('')}
     <section class="module"><h2>Others (one-off)</h2><p>Named per project when nothing above fits.</p>${row('other')}<div class="chips" style="margin:8px 0 6px">${Object.entries(oc).sort((a,b) => b[1]-a[1]).slice(0,14).map(([k,n]) => `<span class="chip">${esc(k)} (${n})</span>`).join('')}</div></section></div>
-    <aside class="proposed"><b>Proposed for v3.</b> The check against 66 opportunities that didn't convert suggests an MEL framework module (indicator, indicator value, outcome, measurement tool) and promoting content item, product and qualitative evidence. See the <a href="https://claude.ai/artifact/3sxFBThQv3QUS2cQJp56tN" target="_blank" rel="noopener">entity model check</a>.</aside></div>
+</div>
   <div id="edetail">${etype ? entDetail(etype, byT[etype]) : `<div class="edetail"><h2>Pick an entity type</h2><p class="prose quiet">Each type opens the records projects actually kept: their names, what one row means, and the key fields. Use it to start a data model from real precedent.</p></div>`}</div></div></div>`;
   main.querySelectorAll('.etype').forEach(b => b.addEventListener('click', () => { location.hash = `#/entities/${b.dataset.t}`; }));
   wireErd(main, etype);

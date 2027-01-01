@@ -35,7 +35,8 @@ function assemble(S, projects, opps, ents, matches){
   const OR = Object.fromEntries(opps.map(r => [String(r.wms_opportunity_id), r]));
   const MB = {}; matches.forEach(m => (MB[String(m.wms_opportunity_id)] ||= []).push(m));
   const names = Object.fromEntries(projects.map(r => [String(r.wms_project_id), [r.project_name, r.client_name]]));
-  return {built: S.built, links: S.links, labels: S.labels, channels: S.channels, pmap: S.pmap,
+  return {built: S.built, links: S.links, labels: S.labels, channels: S.channels, pmap: S.pmap, gkown: S.gkown || [], dtypes: S.dtypes || [],
+    pstart: Object.fromEntries(projects.map(r => [String(r.wms_project_id), r.start_date])), pend: Object.fromEntries(projects.map(r => [String(r.wms_project_id), r.end_date])),
     projects: S.projects.filter(s => PR[s.id]).map(s => { const r = PR[s.id];
       return {id: s.id, client: r.client_name, name: r.project_name, start: r.start_date, end: r.end_date, folder: r.drive_project_folder_url, notes: am(r.notes),
         ptype: s.ptype, pm: s.pm, similar: s.similar, status: r.review_status, tags: {geography: s.geo || []}, deliverables: [], ...(r.enr_src || r.enr_cov ? {enr: {n: (r.enr_src || []).reduce((a, x) => (a[x.type] = (a[x.type] || 0) + 1, a), {}), cov: am(r.enr_cov || '')}} : {})}; }),

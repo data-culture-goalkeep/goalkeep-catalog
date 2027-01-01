@@ -65,3 +65,14 @@ The Goalkeep Data design system: Nunito Sans for text, Nunito for titles, Goalke
 
 Vercel project `goalkeep-catalog` deploys `main` automatically. No build step; no environment variables (the
 Supabase URL and publishable key in the page are public by design; access is enforced in the database).
+
+## January 2027 changes
+
+- Deliverables hide Goalkeep's own projects by default (the `gkown` list in the snapshot: projects whose WMS client is Goalkeep,
+  used for internal time reporting). "Include Goalkeep's own projects" brings them back. The type filter follows the order in
+  the snapshot's `dtypes` (Design, then Build, then Adopt).
+- Project, type and assigned-to filters are lookups (`lookupHtml` / `bindLookup` in `src/tables.js`).
+- Review list: project first, a Started column (project start month, newest first), a Year filter (financial years a project
+  ran in), and Slack references turned into links wherever a channel and message time are recorded.
+- The IDS entity map follows the v3 `ids` schema (38 types in the IDS template's modules). Project records cataloged against
+  the v2 types are carried across with `V2_TO_V3` in `src/page.html`.
