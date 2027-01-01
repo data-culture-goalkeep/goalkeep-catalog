@@ -283,8 +283,8 @@ details.more[open] summary{margin-bottom:8px}
   <nav class="views" aria-label="KMS views">
     <a href="#/opportunities" data-view="opportunities">Opportunities</a>
     <a href="#/projects" data-view="projects">Projects</a>
-    <a href="#/entities" data-view="entities">IDS entity map</a>
     <a href="#/deliverables" data-view="deliverables">Deliverables</a>
+    <a href="#/entities" data-view="entities">IDS entity map</a>
     <a href="#/review" data-view="review">Review list</a>
   </nav>
   <div class="stamp" id="stamp"></div>
@@ -413,7 +413,7 @@ function timeline(o){
 /*@include hist.js*/
 
 /* ---------- generic list + pane view ---------- */
-const state = {opp:{q:'', status:'all', offer:'', fy:''}, proj:{q:'', ptype:'', outcome:'', pm:''}};
+const state = {opp:{q:'', status:'all', offer:'', fy:'', tags:{}}, proj:{q:'', ptype:'', outcome:'', pm:'', tags:{}}};
 let view = 'opportunities', sel = null, etype = null;
 
 function route(){
@@ -435,13 +435,67 @@ function render(){
   isOpp ? bindOppHead() : bindProjHead();
   drawList(); drawPane();
 }
+/* ---------- tag facets: browse how records were tagged, with counts (as in the first catalog) ---------- */
+const OFACETS = [['dom', 'Domains', o => o.dom, c => label('o', c)], ['sl', 'Type of work', o => o.sl, c => label('o', c)], ['bg', 'Who it served', o => o.bg, c => label('o', c)], ['geo', 'Geography', o => o.geo, c => c]];
+const PFACETS = [['domain', 'Domains'], ['service_line', 'Type of work'], ['method', 'Methods'], ['tool', 'Tools'], ['beneficiary_group', 'Who it served'], ['geography', 'Geography']]
+  .map(([f, n]) => [f, n, p => p.tags[f] || [], c => label(f, c)]);
+const FACET_MORE = {};
+/* Rows pass when, for every facet with picks, they carry at least one picked value. */
+function facetPass(row, facets, picks, skip){
+  return facets.every(([k, , get]) => k === skip || !(picks[k] || []).length || (get(row) || []).some(v => picks[k].includes(v)));
+}
+/* The panel: one group per facet, values sorted by how many records carry them among the rows the other filters leave. */
+function facetPanel(scope, facets, picks, baseRows, open){
+  const n = Object.values(picks).reduce((a, v) => a + v.length, 0);
+  const groups = facets.map(([k, name, get, lab]) => {
+    const rows = baseRows.filter(r => facetPass(r, facets, picks, k));
+    const cnt = {}; rows.forEach(r => (get(r) || []).forEach(v => { cnt[v] = (cnt[v] || 0) + 1; }));
+    (picks[k] || []).forEach(v => { cnt[v] ||= 0; });
+    const vals = Object.entries(cnt).sort((a, b) => b[1] - a[1] || String(lab(a[0])).localeCompare(String(lab(b[0]))));
+    if(!vals.length) return '';
+    const more = FACET_MORE[scope + k], shown = more ? vals : vals.slice(0, 8);
+    return `<div class="fgroup"><h4>${esc(name)}</h4><div class="ftags">${shown.map(([v, c]) => { const on = (picks[k] || []).includes(v);
+      return `<button type="button" class="ftag" data-fk="${k}" data-fv="${esc(v)}" aria-pressed="${on}"${!c && !on ? ' disabled' : ''}>${esc(lab(v))}<span class="fcount">${c}</span></button>`; }).join('')}
+      ${vals.length > 8 ? `<button type="button" class="linkbtn fmore" data-fmore="${k}">${more ? 'Show fewer' : `Show all ${vals.length}`}</button>` : ''}</div></div>`; }).join('');
+  return `<details class="facets"${open ? ' open' : ''}><summary>Browse by tag${n ? ` <span class="fon">${n} on</span>` : ''}</summary><div class="fbody">${groups}</div></details>`;
+}
+function bindFacets(root, scope, picks, redraw){
+  const det = root.querySelector('details.facets'); if(!det) return;
+  det.addEventListener('toggle', () => { FACET_MORE[scope + ':open'] = det.open; });
+  det.querySelectorAll('[data-fk]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.fk, v = b.dataset.fv, a = picks[k] || (picks[k] = []); const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); redraw(); }));
+  det.querySelectorAll('[data-fmore]').forEach(b => b.addEventListener('click', () => { FACET_MORE[scope + b.dataset.fmore] = !FACET_MORE[scope + b.dataset.fmore]; redraw(); }));
+}
+function tagChips(facets, picks){
+  return facets.flatMap(([k, name, , lab]) => (picks[k] || []).map(v => [`tag:${k}:${v}`, `${name}: ${lab(v)}`]));
+}
+function clearTagChip(picks, key){ const [, k, ...rest] = key.split(':'); const v = rest.join(':'); picks[k] = (picks[k] || []).filter(x => x !== v); }
+
+/* ---------- highlight the search words in a record once it is open ---------- */
+function markTerm(root, q){
+  q = (q || '').trim(); if(!root || q.length < 2) return;
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.nodeValue.trim() && !n.parentElement.closest('script, style, textarea, input, select, button.back, mark') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT});
+  const hits = []; let n; while((n = walk.nextNode())) if(re.test(n.nodeValue)) hits.push(n), re.lastIndex = 0;
+  hits.forEach(t => { const frag = document.createDocumentFragment(); let last = 0; t.nodeValue.replace(re, (m, i) => { frag.append(t.nodeValue.slice(last, i)); const mk = document.createElement('mark'); mk.className = 'hit'; mk.textContent = m; frag.append(mk); last = i + m.length; return m; }); frag.append(t.nodeValue.slice(last)); t.replaceWith(frag); });
+  const first = root.querySelector('mark.hit'); if(first && hits.length) first.scrollIntoView({block: 'center'});
+}
+
 function drawList(){
   const isOpp = view === 'opportunities';
   const rows = isOpp ? filterOpps() : filterProjects();
   railSummary(isOpp, rows.length);
+  drawRailFacets(isOpp);
   $('#list').innerHTML = rows.length ? rows.map(r => isOpp ? oppItem(r) : projItem(r)).join('') : `<p class="empty">Nothing matches these filters. Clear the search or pick a different filter.</p>`;
   $('#list').querySelectorAll('.item').forEach(b => b.addEventListener('click', () => { location.hash = `#/${view}/${b.dataset.id}`; }));
   const cur = $('#list .item[aria-selected=true]'); if(cur) cur.scrollIntoView({block:'nearest'});
+}
+function drawRailFacets(isOpp){
+  const s = isOpp ? state.opp : state.proj, facets = isOpp ? OFACETS : PFACETS, scope = isOpp ? 'o' : 'p';
+  const base = isOpp ? filterOpps(true) : filterProjects(true);
+  let box = $('#railFacets'); if(!box){ box = document.createElement('div'); box.id = 'railFacets'; $('#count').before(box); }
+  box.innerHTML = facetPanel(scope, facets, s.tags, base, FACET_MORE[scope + ':open']);
+  bindFacets(box, scope, s.tags, drawList);
 }
 /* "Showing X of Y", one removable chip per active filter, and Reset all, for both rails. */
 function railSummary(isOpp, n){
@@ -449,12 +503,12 @@ function railSummary(isOpp, n){
   const chips = isOpp
     ? [['q', s.q.trim() && `Search: ${s.q.trim()}`], ['status', s.status !== 'all' && `Outcome: ${s.status}`], ['fy', s.fy && `Year: ${s.fy}`], ['offer', s.offer && `Offering: ${s.offer}`]]
     : [['q', s.q.trim() && `Search: ${s.q.trim()}`], ['ptype', s.ptype && `Type: ${PTYPE[s.ptype] || s.ptype}`], ['outcome', s.outcome && `Outcome: ${OUTCOME[s.outcome] || s.outcome}`], ['pm', s.pm && `Manager: ${s.pm}`]];
-  const on = chips.filter(c => c[1]);
+  const on = [...chips.filter(c => c[1]), ...tagChips(isOpp ? OFACETS : PFACETS, s.tags)];
   const el = $('#count'); el.classList.add('fsum-rail');
-  el.innerHTML = `<span aria-live="polite">Showing ${n.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}</span>${on.map(([k, l]) => `<button type="button" class="fchip" data-rclear="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)} <span aria-hidden="true">×</span></button>`).join('')}${on.length ? '<button type="button" class="linkbtn" data-rclear="*">Reset all</button>' : ''}`;
+  el.innerHTML = `<span aria-live="polite">Showing ${n.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}</span>${on.map(([k, l]) => `<button type="button" class="fchip" data-rclear="${esc(k)}" aria-label="Remove filter ${esc(l)}">${esc(l)} <span aria-hidden="true">×</span></button>`).join('')}${on.length ? '<button type="button" class="linkbtn" data-rclear="*">Reset all</button>' : ''}`;
   el.querySelectorAll('[data-rclear]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.rclear, blank = isOpp ? {q: '', status: 'all', fy: '', offer: ''} : {q: '', ptype: '', outcome: '', pm: ''};
-    if(k === '*') Object.assign(s, blank); else s[k] = blank[k];
+    if(k === '*') Object.assign(s, blank, {tags: {}}); else if(k.startsWith('tag:')) clearTagChip(s.tags, k); else s[k] = blank[k];
     const head = $('.rail-head'); head.outerHTML = isOpp ? oppHead() : projHead(); isOpp ? bindOppHead() : bindProjHead(); drawList();
   }));
 }
@@ -463,6 +517,7 @@ function drawPane(){
   if(!sel){ pane.innerHTML = view === 'opportunities' ? `<div class="dossier"><p class="d-client">Opportunity catalog</p><h1 class="d-title">Pick an opportunity to see what the client needed, what we proposed and how it went.</h1><p class="prose quiet">${DATA.opps.length} opportunities that reached the proposal stage are cataloged here, drafted by AI from proposals, Slack threads, call notes and email, and waiting for colleague review.</p></div>` : `<div class="dossier"><p class="d-client">Project catalog</p><h1 class="d-title">Pick a project to see what we built, who led it and the records it kept.</h1><p class="prose quiet">${DATA.projects.length} delivered projects and CBEs, with deliverables, tags and the IDS entities each one used.</p></div>`; return; }
   pane.innerHTML = `<button class="back" type="button">Back to list</button>` + (view === 'opportunities' ? oppDossier(O[sel]) : projDossier(P[sel]));
   pane.scrollTop = 0;
+  markTerm(pane, (view === 'opportunities' ? state.opp : state.proj).q);
   $('.back', pane).addEventListener('click', () => { location.hash = `#/${view}`; });
   pane.querySelectorAll('[data-ent]').forEach(b => b.addEventListener('click', () => { location.hash = `#/entities/${b.dataset.ent}`; }));
 }
@@ -486,9 +541,9 @@ function bindOppHead(){
   $('#fyp').addEventListener('change', e => { s.fy = e.target.value; drawList(); });
   $('#ofp').addEventListener('change', e => { s.offer = e.target.value; drawList(); });
 }
-function filterOpps(){
+function filterOpps(noTags){
   const s = state.opp, q = s.q.trim().toLowerCase();
-  return DATA.opps.filter(o => (s.status === 'all' || o.status === s.status) && (!s.fy || fy(o.fc) === s.fy) && (!s.offer || offerGroup(o.offer) === s.offer)
+  return DATA.opps.filter(o => (noTags || facetPass(o, OFACETS, s.tags)) && (s.status === 'all' || o.status === s.status) && (!s.fy || fy(o.fc) === s.fy) && (!s.offer || offerGroup(o.offer) === s.offer)
     && (!q || [o.org, o.name, o.need, o.approach, o.history, ...o.dom.map(c => label('o', c)), ...o.sl.map(c => label('o', c))].join(' ').toLowerCase().includes(q)))
     .sort((a,b) => (b.fc || '').localeCompare(a.fc || ''));
 }
@@ -537,9 +592,9 @@ function bindProjHead(){
   $('#outp').addEventListener('change', e => { s.outcome = e.target.value; drawList(); });
   $('#pmp').addEventListener('change', e => { s.pm = e.target.value; drawList(); });
 }
-function filterProjects(){
+function filterProjects(noTags){
   const s = state.proj, q = s.q.trim().toLowerCase();
-  return DATA.projects.filter(p => (!s.ptype || p.ptype === s.ptype) && (!s.outcome || p.outcome === s.outcome) && (!s.pm || p.pm === s.pm)
+  return DATA.projects.filter(p => (noTags || facetPass(p, PFACETS, s.tags)) && (!s.ptype || p.ptype === s.ptype) && (!s.outcome || p.outcome === s.outcome) && (!s.pm || p.pm === s.pm)
     && (!q || [p.client, p.name, p.summary, p.context, ...(p.enr ? [p.enr.story, p.enr.scope, p.enr.feedback, p.enr.outcomes, p.enr.lessons] : []), ...Object.entries(p.tags).flatMap(([f, cs]) => cs.map(c => label(f, c)))].join(' ').toLowerCase().includes(q)))
     .sort((a,b) => (b.start || '').localeCompare(a.start || ''));
 }
