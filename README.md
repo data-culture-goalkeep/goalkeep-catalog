@@ -68,8 +68,8 @@ Supabase URL and publishable key in the page are public by design; access is enf
 
 ## January 2027 changes
 
-- Deliverables hide Goalkeep's own projects by default (the `gkown` list in the snapshot: projects whose WMS client is Goalkeep,
-  used for internal time reporting). "Include Goalkeep's own projects" brings them back. The type filter follows the order in
+- Deliverables hide the "Goalkeep Internal" project by default (the `gkown` list in the snapshot), which is used only for
+  internal time reporting. "Include Goalkeep Internal" brings it back. The type filter follows the order in
   the snapshot's `dtypes` (Design, then Build, then Adopt).
 - Project, type and assigned-to filters are lookups (`lookupHtml` / `bindLookup` in `src/tables.js`).
 - Review list: project first, a Started column (project start month, newest first), a Year filter (financial years a project

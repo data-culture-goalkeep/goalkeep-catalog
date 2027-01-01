@@ -83,7 +83,7 @@ const cmp = (a, b) => (a ?? '') === (b ?? '') ? 0 : (a ?? '') === '' ? 1 : (b ??
 /* ================= Deliverables ================= */
 const DFACETS = [['type', 'Deliverable type', r => [r.type], v => v], ['sl', 'Type of work', r => r.sl, v => label('service_line', v)], ['dom', 'Domains', r => r.dom, v => label('domain', v)],
   ['meth', 'Methods', r => r.meth, v => label('method', v)], ['fy', 'Year', r => r.fy ? [r.fy] : [], v => v], ['phase', 'Phase', r => r.phase ? [r.phase] : [], v => v]];
-const GKOWN = new Set((DATA.gkown || []).map(String));  // Goalkeep's own projects: internal time reporting, not client deliverables
+const GKOWN = new Set((DATA.gkown || []).map(String));  // "Goalkeep Internal": time reporting only, not client deliverables
 const DTYPE_ORDER = (DATA.dtypes || []).map(x => x[0]);
 const dtIdx = t => { const i = DTYPE_ORDER.indexOf(t); return i < 0 ? 999 : i; };
 const DL = {rows: null, loading: false, error: null, s: {own: false, tags: {}, q: '', project: '', type: '', fy: '', phase: '', delivered: '', file: '', domain: '', origin: '', sort: 'project', dir: 'asc', page: 0}};
@@ -143,7 +143,7 @@ function renderDeliverables(main){
     <label><span>File</span><select data-f="file"><option value="">With or without</option>${opt('yes', 'Has a file', s.file)}${opt('no', 'No file yet', s.file)}</select></label>
     <label><span>Link added by</span><select data-f="origin"><option value="">Anyone</option>${Object.entries(ORIGIN).map(([k, v]) => opt(k, v, s.origin)).join('')}</select></label>
     <label><span>Domain</span><select data-f="domain"><option value="">Any domain</option>${doms.map(d => opt(d, label('domain', d), s.domain)).join('')}</select></label>
-    <label class="fcheck"><input type="checkbox" id="dlOwn" ${s.own ? 'checked' : ''}><span>Include Goalkeep's own projects</span></label>
+    <label class="fcheck"><input type="checkbox" id="dlOwn" ${s.own ? 'checked' : ''}><span>Include Goalkeep Internal</span></label>
   </div>
   <div id="dlFacets"></div>
   <div class="fsum" id="dlSum"></div>
@@ -164,7 +164,7 @@ function drawDeliverables(){
   if(s.q.trim()) chips.unshift(['q', `Search: ${s.q.trim()}`]);
   chips.push(...tagChips(DFACETS, s.tags));
   const fx = $('#dlFacets'); fx.innerHTML = facetPanel('d', DFACETS, s.tags, dlFiltered(true), FACET_MORE['d:open']); bindFacets(fx, 'd', s.tags, () => { s.page = 0; drawDeliverables(); });
-  $('#dlSum').innerHTML = `<span class="count" aria-live="polite">Showing ${rows.length.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}${hid ? `<span class="quiet"> · ${hid.toLocaleString('en-IN')} from Goalkeep's own projects hidden</span>` : ''}</span>${chipsHtml(chips)}${chips.length ? '<button type="button" class="linkbtn" data-clear="*">Reset all</button>' : ''}`;
+  $('#dlSum').innerHTML = `<span class="count" aria-live="polite">Showing ${rows.length.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}${hid ? `<span class="quiet"> · ${hid.toLocaleString('en-IN')} from Goalkeep Internal hidden</span>` : ''}</span>${chipsHtml(chips)}${chips.length ? '<button type="button" class="linkbtn" data-clear="*">Reset all</button>' : ''}`;
   $('#dlSum').querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.clear;
     if(k === '*') Object.assign(s, {q: '', project: '', type: '', fy: '', phase: '', delivered: '', file: '', domain: '', origin: '', tags: {}}); else if(k.startsWith('tag:')) clearTagChip(s.tags, k); else s[k] = ''; s.page = 0; renderDeliverables($('#main')); }));
   const body = $('#dlBody');

@@ -234,7 +234,21 @@ details.more[open] summary{margin-bottom:8px}
 .module.hub{box-shadow:0 0 0 2px var(--primary)}
 .etype{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;border:0;background:none;text-align:left;padding:8px 8px;border-radius:8px;cursor:pointer}
 .etype:hover{background:var(--sunk)}
-.etype[aria-selected=true]{background:var(--indigo-tint)}
+.etype[aria-selected=true]{background:var(--indigo-tint);box-shadow:inset 3px 0 0 var(--primary)}
+.ftable{margin:6px 0 18px}.ftable h3{font-size:15px;margin:0 0 4px}.ftable code{font-size:12.5px}
+.ftwrap{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;margin-top:8px}
+.ftable table{width:100%;border-collapse:collapse;font-size:13.5px}
+.ftable th,.ftable td{padding:6px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.ftable thead th{background:var(--sunk);font-size:12.5px;color:var(--slate);font-weight:700;position:sticky;top:0}
+.ftable tbody th{font-weight:500}.ftable tbody th code{white-space:nowrap}.ftable td.ty{white-space:nowrap}.fkto{white-space:normal}
+.ftable tr.sys th,.ftable tr.sys td{color:var(--slate)}
+.ftable .sysrows th[colspan]{background:var(--sunk);font-size:12.5px;color:var(--slate);font-weight:700}
+.ftable .samp .chip{display:inline-block;margin:0 4px 3px 0;font-size:12px}
+.kb{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:1px 5px;border-radius:4px;vertical-align:1px}
+.kb.pk{background:var(--primary);color:var(--on-primary)}.kb.fk{background:var(--indigo-tint);color:var(--primary);border:1px solid var(--primary)}
+.req{color:var(--rose);margin-left:3px;font-weight:700}
+.fkto{font-size:12.5px;color:var(--slate)}.fkto .linkbtn{font-size:12.5px}
+.erec-h{font-size:15px;margin:10px 0 2px}
 .etype .lbl{font-weight:600;font-size:14.5px}
 .etype .num{font-size:13px;color:var(--slate)}
 .bars{grid-column:1/-1;display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--sunk)}
@@ -1050,8 +1064,7 @@ function erdFocus(root, t){
   if(!t){ out.innerHTML = `<p class="quiet" style="margin:0">Pick a type in the diagram to see what it links to, and how many cataloged projects already kept that link.</p>`; return; }
   const ls = LINKS.filter(l => l[0] === t || l[1] === t);
   const li = ([a, b, v, n]) => `<li>${esc(TYPE_LABEL[a])} <i>${esc(v)}</i> ${a === b ? 'another' : esc(TYPE_LABEL[b])} <span class="n">${n ? `seen in ${n} project${n === 1 ? '' : 's'}` : 'not yet seen in project records'}</span></li>`;
-  out.innerHTML = `<h3>${esc(TYPE_LABEL[t])} <button class="go" type="button" data-ent="${t}">Open its records</button></h3>${ls.length ? `<ul>${ls.sort((x,y) => y[3]-x[3]).map(li).join('')}</ul>` : '<p class="quiet">No links in the model.</p>'}`;
-  out.querySelector('.go').addEventListener('click', () => { location.hash = `#/entities/${t}`; });
+  out.innerHTML = `<h3>${esc(TYPE_LABEL[t])} <span class="quiet">links to</span></h3>${ls.length ? `<ul>${ls.sort((x,y) => y[3]-x[3]).map(li).join('')}</ul>` : '<p class="quiet">No links in the model.</p>'}`;
 }
 function erdBlock(){
   return `<section class="erd" aria-labelledby="erd-h"><div class="erd-head"><h2 id="erd-h">How the types link</h2><p>Each line is a link in the IDS model (v3, as built in the IDS template); the forked end is the side with many rows (many attendance rows point to one session). Thicker lines mean more cataloged projects already kept that link in their records.</p></div>
@@ -1060,9 +1073,10 @@ function erdBlock(){
 }
 function wireErd(root, t){
   root.querySelectorAll('.erd .node').forEach(n => {
-    const go = () => erdFocus(root, root.querySelector('.erd .node.me')?.dataset.t === n.dataset.t ? null : n.dataset.t);
+    const go = () => selectEnt(root, root._byT || {}, n.dataset.t, 'diagram');
     n.addEventListener('click', go); n.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } }); });
   erdFocus(root, t && ERD_POS[t] ? t : null);
+  wireEntDetail(root, root._byT || {});
 }
 
 /* ---------- entity map ---------- */
@@ -1128,7 +1142,7 @@ const SRC = {pre_existing:'Client already had', built:'Goalkeep built', proposed
 function renderEntities(main){
   const byT = {}; DATA.ents.forEach(e => (byT[e.t] ||= []).push(e));
   const maxP = Math.max(...Object.values(byT).map(es => new Set(es.map(e => e.pid)).size));
-  etype = sel && byT[sel] ? sel : null;
+  etype = sel && (byT[sel] || TYPE_LABEL[sel]) ? sel : null;
   const row = t => { const es = byT[t] || []; const np = new Set(es.map(e => e.pid)).size; const c = s => es.filter(e => e.s === s).length;
     const w = n => es.length ? (n / es.length) * (np / maxP) * 100 : 0;
     return `<button class="etype" type="button" data-t="${t}" aria-selected="${etype === t}"><span class="lbl">${TYPE_LABEL[t]}</span><span class="num">${np} project${np === 1 ? '' : 's'}</span><span class="bars" aria-hidden="true"><i class="pre" style="width:${w(c('pre_existing'))}%"></i><i class="built" style="width:${w(c('built'))}%"></i><i class="prop" style="width:${w(c('proposed'))}%"></i></span></button>`; };
@@ -1139,15 +1153,48 @@ function renderEntities(main){
   <div class="ent-split"><div><div class="modules">${MODULES.map(([id, name, blurb, ts]) => `<section class="module${id === 'registry' ? ' hub' : ''}"><h2>${esc(name)}</h2><p>${esc(blurb)}</p>${ts.map(row).join('')}</section>`).join('')}
     <section class="module"><h2>Others (one-off)</h2><p>Named per project when nothing above fits.</p>${row('other')}<div class="chips" style="margin:8px 0 6px">${Object.entries(oc).sort((a,b) => b[1]-a[1]).slice(0,14).map(([k,n]) => `<span class="chip">${esc(k)} (${n})</span>`).join('')}</div></section></div>
 </div>
-  <div id="edetail">${etype ? entDetail(etype, byT[etype]) : `<div class="edetail"><h2>Pick an entity type</h2><p class="prose quiet">Each type opens the records projects actually kept: their names, what one row means, and the key fields. Use it to start a data model from real precedent.</p></div>`}</div></div></div>`;
-  main.querySelectorAll('.etype').forEach(b => b.addEventListener('click', () => { location.hash = `#/entities/${b.dataset.t}`; }));
+  <div id="edetail">${etype ? entDetail(etype, byT[etype] || []) : ENT_PICK}</div></div></div>`;
+  main.querySelectorAll('.etype').forEach(b => b.addEventListener('click', () => selectEnt(main, byT, b.dataset.t, 'list')));
+  main._byT = byT;
   wireErd(main, etype);
   if(etype){ const d = $('#edetail'); if(window.innerWidth <= 1100) d.scrollIntoView({block:'start'}); }
+}
+const ENT_PICK = `<div class="edetail"><h2>Pick an entity type</h2><p class="prose quiet">Pick a box in the diagram or a type in the list. Each type shows its fields in the IDS model and the records projects actually kept.</p></div>`;
+/* One selection for the diagram, the list and the detail panel: picking in either place updates all three, without a page jump. */
+function selectEnt(main, byT, t, from){
+  etype = t; sel = t;
+  history.replaceState(null, '', t ? `#/entities/${t}` : '#/entities');
+  erdFocus(main, t && ERD_POS[t] ? t : null);
+  main.querySelectorAll('.etype').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t)));
+  const d = $('#edetail'); d.innerHTML = t ? entDetail(t, byT[t] || []) : ENT_PICK;
+  wireEntDetail(main, byT);
+  if(!t) return;
+  if(from === 'diagram') main.querySelector(`.etype[data-t="${t}"]`)?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  if(from === 'list'){ const n = main.querySelector(`.erd .node[data-t="${t}"]`); n?.scrollIntoView({block: 'nearest', inline: 'nearest'}); if(window.innerWidth <= 1100) d.scrollIntoView({block: 'start'}); }
+}
+function wireEntDetail(main, byT){
+  main.querySelectorAll('#edetail [data-pick]').forEach(b => b.addEventListener('click', () => selectEnt(main, byT, b.dataset.pick, 'list')));
+}
+/* The table as built in the IDS template (ids schema): each field with its type, keys and a few sample values from the demo client. */
+const FTYPE = {'uuid': 'ID', 'text': 'text', 'integer': 'whole number', 'smallint': 'whole number', 'bigint': 'whole number', 'numeric': 'number', 'date': 'date', 'boolean': 'yes / no',
+  'timestamp with time zone': 'date and time', 'jsonb': 'extra fields (JSON)', 'text[]': 'list of text', 'uuid[]': 'list of IDs', 'time without time zone': 'time'};
+const SYSCOL = new Set(['client_id', 'attributes', 'source_system', 'created_at', 'created_by', 'updated_at', 'last_updated_by']);
+function fieldTable(t){
+  const F = (DATA.ids_fields || {})[t];
+  if(!F) return `<p class="quiet">The field list for this table isn't in the current snapshot.</p>`;
+  const row = ([c, ty, nn, pk, fk, sm]) => `<tr class="${SYSCOL.has(c) ? 'sys' : ''}"><th scope="row"><code>${esc(c)}</code>${pk ? ' <span class="kb pk" title="Primary key">PK</span>' : ''}${fk ? ` <span class="kb fk" title="Foreign key to ${esc(fk)}">FK</span>` : ''}${nn && !pk ? '<span class="req" title="Required">*</span>' : ''}${fk ? `<div class="fkto">links to ${TYPE_LABEL[fk] ? `<button type="button" class="linkbtn" data-pick="${esc(fk)}">${esc(TYPE_LABEL[fk])}</button>` : `<code>${esc(fk)}</code>`}</div>` : ''}</th>
+    <td class="ty">${esc(FTYPE[ty] || ty)}</td>
+    <td class="samp">${(sm || []).length ? sm.map(v => `<span class="chip">${esc(v)}</span>`).join('') : '<span class="quiet">—</span>'}</td></tr>`;
+  const main = F.filter(f => !SYSCOL.has(f[0])), sys = F.filter(f => SYSCOL.has(f[0]));
+  const pii = t === 'person' && DATA.ids_fields.person_pii ? `<p class="tsub">Names, phone numbers and other personal details sit in a separate, locked-down table, <code>person_pii</code> (${DATA.ids_fields.person_pii.length} fields).</p>` : '';
+  return `<section class="ftable"><h3>Fields in the IDS model <code>ids.${esc(t)}</code></h3><p class="tsub">${main.length} fields, plus ${sys.length} standard ones every table has. * required. Samples come from the synthetic demo client.</p>${pii}
+    <div class="ftwrap"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Sample values</th></tr></thead><tbody>${main.map(row).join('')}</tbody>
+    <tbody class="sysrows"><tr><th colspan="3" scope="rowgroup">Standard fields</th></tr>${sys.map(row).join('')}</tbody></table></div></section>`;
 }
 function entDetail(t, es){
   const byP = {}; es.forEach(e => (byP[e.pid] ||= []).push(e));
   const groups = Object.entries(byP).sort((a,b) => (P[b[0]]?.start || '').localeCompare(P[a[0]]?.start || ''));
-  return `<div class="edetail"><h2>${esc(TYPE_LABEL[t])}</h2><p class="jsub">${es.length} records across ${groups.length} projects, newest first.</p>${groups.map(([pid, rs]) => rs.map(e => `<div class="erec"><div class="proj">${P[pid] ? `<a href="#/projects/${pid}">${esc(P[pid].client)}: ${esc(P[pid].name)}</a>` : 'Project ' + esc(pid)}</div><b>${esc(e.n)}<span class="src ${e.s}">${SRC[e.s] || ''}</span></b>${e.d ? `<p>${esc(e.d)}</p>` : ''}${e.g ? `<div class="grain">${/^one row/i.test(e.g) ? esc(e.g.charAt(0).toUpperCase() + e.g.slice(1)) : 'One row: ' + esc(e.g)}</div>` : ''}${e.k.length ? `<div class="keys">${e.k.slice(0,14).map(k => `<span>${esc(k)}</span>`).join('')}${e.k.length > 14 ? `<span>and ${e.k.length - 14} more</span>` : ''}</div>` : ''}</div>`).join('')).join('')}</div>`;
+  return `<div class="edetail"><h2>${esc(TYPE_LABEL[t])}</h2>${fieldTable(t)}<h3 class="erec-h">Records projects kept</h3><p class="jsub">${es.length ? `${es.length} records across ${groups.length} projects, newest first.` : 'No cataloged project has kept this yet.'}</p>${groups.map(([pid, rs]) => rs.map(e => `<div class="erec"><div class="proj">${P[pid] ? `<a href="#/projects/${pid}">${esc(P[pid].client)}: ${esc(P[pid].name)}</a>` : 'Project ' + esc(pid)}</div><b>${esc(e.n)}<span class="src ${e.s}">${SRC[e.s] || ''}</span></b>${e.d ? `<p>${esc(e.d)}</p>` : ''}${e.g ? `<div class="grain">${/^one row/i.test(e.g) ? esc(e.g.charAt(0).toUpperCase() + e.g.slice(1)) : 'One row: ' + esc(e.g)}</div>` : ''}${e.k.length ? `<div class="keys">${e.k.slice(0,14).map(k => `<span>${esc(k)}</span>`).join('')}${e.k.length > 14 ? `<span>and ${e.k.length - 14} more</span>` : ''}</div>` : ''}</div>`).join('')).join('')}</div>`;
 }
 /* ---------- live data and editing (runs inside bootCatalog, so it sees DATA, P, O, label, esc, drawList, drawPane, view, sel) ---------- */
 const SB = KB.sb, KN = () => SB.schema('knowledge');
@@ -1402,7 +1449,7 @@ const cmp = (a, b) => (a ?? '') === (b ?? '') ? 0 : (a ?? '') === '' ? 1 : (b ??
 /* ================= Deliverables ================= */
 const DFACETS = [['type', 'Deliverable type', r => [r.type], v => v], ['sl', 'Type of work', r => r.sl, v => label('service_line', v)], ['dom', 'Domains', r => r.dom, v => label('domain', v)],
   ['meth', 'Methods', r => r.meth, v => label('method', v)], ['fy', 'Year', r => r.fy ? [r.fy] : [], v => v], ['phase', 'Phase', r => r.phase ? [r.phase] : [], v => v]];
-const GKOWN = new Set((DATA.gkown || []).map(String));  // Goalkeep's own projects: internal time reporting, not client deliverables
+const GKOWN = new Set((DATA.gkown || []).map(String));  // "Goalkeep Internal": time reporting only, not client deliverables
 const DTYPE_ORDER = (DATA.dtypes || []).map(x => x[0]);
 const dtIdx = t => { const i = DTYPE_ORDER.indexOf(t); return i < 0 ? 999 : i; };
 const DL = {rows: null, loading: false, error: null, s: {own: false, tags: {}, q: '', project: '', type: '', fy: '', phase: '', delivered: '', file: '', domain: '', origin: '', sort: 'project', dir: 'asc', page: 0}};
@@ -1462,7 +1509,7 @@ function renderDeliverables(main){
     <label><span>File</span><select data-f="file"><option value="">With or without</option>${opt('yes', 'Has a file', s.file)}${opt('no', 'No file yet', s.file)}</select></label>
     <label><span>Link added by</span><select data-f="origin"><option value="">Anyone</option>${Object.entries(ORIGIN).map(([k, v]) => opt(k, v, s.origin)).join('')}</select></label>
     <label><span>Domain</span><select data-f="domain"><option value="">Any domain</option>${doms.map(d => opt(d, label('domain', d), s.domain)).join('')}</select></label>
-    <label class="fcheck"><input type="checkbox" id="dlOwn" ${s.own ? 'checked' : ''}><span>Include Goalkeep's own projects</span></label>
+    <label class="fcheck"><input type="checkbox" id="dlOwn" ${s.own ? 'checked' : ''}><span>Include Goalkeep Internal</span></label>
   </div>
   <div id="dlFacets"></div>
   <div class="fsum" id="dlSum"></div>
@@ -1483,7 +1530,7 @@ function drawDeliverables(){
   if(s.q.trim()) chips.unshift(['q', `Search: ${s.q.trim()}`]);
   chips.push(...tagChips(DFACETS, s.tags));
   const fx = $('#dlFacets'); fx.innerHTML = facetPanel('d', DFACETS, s.tags, dlFiltered(true), FACET_MORE['d:open']); bindFacets(fx, 'd', s.tags, () => { s.page = 0; drawDeliverables(); });
-  $('#dlSum').innerHTML = `<span class="count" aria-live="polite">Showing ${rows.length.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}${hid ? `<span class="quiet"> · ${hid.toLocaleString('en-IN')} from Goalkeep's own projects hidden</span>` : ''}</span>${chipsHtml(chips)}${chips.length ? '<button type="button" class="linkbtn" data-clear="*">Reset all</button>' : ''}`;
+  $('#dlSum').innerHTML = `<span class="count" aria-live="polite">Showing ${rows.length.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}${hid ? `<span class="quiet"> · ${hid.toLocaleString('en-IN')} from Goalkeep Internal hidden</span>` : ''}</span>${chipsHtml(chips)}${chips.length ? '<button type="button" class="linkbtn" data-clear="*">Reset all</button>' : ''}`;
   $('#dlSum').querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.clear;
     if(k === '*') Object.assign(s, {q: '', project: '', type: '', fy: '', phase: '', delivered: '', file: '', domain: '', origin: '', tags: {}}); else if(k.startsWith('tag:')) clearTagChip(s.tags, k); else s[k] = ''; s.page = 0; renderDeliverables($('#main')); }));
   const body = $('#dlBody');
@@ -1901,7 +1948,7 @@ function assemble(S, projects, opps, ents, matches){
   const OR = Object.fromEntries(opps.map(r => [String(r.wms_opportunity_id), r]));
   const MB = {}; matches.forEach(m => (MB[String(m.wms_opportunity_id)] ||= []).push(m));
   const names = Object.fromEntries(projects.map(r => [String(r.wms_project_id), [r.project_name, r.client_name]]));
-  return {built: S.built, links: S.links, labels: S.labels, channels: S.channels, pmap: S.pmap, gkown: S.gkown || [], dtypes: S.dtypes || [],
+  return {built: S.built, links: S.links, labels: S.labels, channels: S.channels, pmap: S.pmap, gkown: S.gkown || [], dtypes: S.dtypes || [], ids_fields: S.ids_fields || {},
     pstart: Object.fromEntries(projects.map(r => [String(r.wms_project_id), r.start_date])), pend: Object.fromEntries(projects.map(r => [String(r.wms_project_id), r.end_date])),
     projects: S.projects.filter(s => PR[s.id]).map(s => { const r = PR[s.id];
       return {id: s.id, client: r.client_name, name: r.project_name, start: r.start_date, end: r.end_date, folder: r.drive_project_folder_url, notes: am(r.notes),
