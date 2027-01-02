@@ -76,3 +76,20 @@ Supabase URL and publishable key in the page are public by design; access is enf
   ran in), and Slack references turned into links wherever a channel and message time are recorded.
 - The IDS entity map follows the v3 `ids` schema (38 types in the IDS template's modules). Project records cataloged against
   the v2 types are carried across with `V2_TO_V3` in `src/page.html`.
+
+### How the IDS model was tested (entity map)
+
+The IDS entity map opens with "How we tested this model": the projects Goalkeep delivered and the opportunities that
+reached a proposal but didn't go ahead, with the share of their records that sit in a standard type. The opportunity
+checks live in `knowledge.opportunity_model_check` (one row per opportunity, or per group of duplicate opportunities) and
+`knowledge.opportunity_entity` (one row per kind of record, with the type it sits in now as `ids_type` and how well it fits
+as `ids_fit`). Both are read-only in the KMS, with the same access as `project_entity`.
+
+- Each type in the list has two bars: projects (client already had / Goalkeep built / proposed) and opportunities (fits as
+  is / fits with extra fields). Pointing at a segment shows its count; each row's accessible name carries the same counts.
+  A switch shows projects, opportunities or both.
+- The detail panel has Projects and Opportunities tabs. Opportunity records show the organization, year, outcome, how
+  well the record fits, and the extra fields it needed.
+- "What doesn't fit, and why" lists types added because the checks found them, what was left out on purpose (sales and
+  fundraising CRMs, investor portfolios, files and access rules) and the kinds of record with no type yet.
+- UI text doesn't mention model versions: for most colleagues this is the first version of the IDS they see.

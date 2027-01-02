@@ -232,7 +232,7 @@ details.more[open] summary{margin-bottom:8px}
 .module h2{font-size:16px;margin:0 0 2px;font-weight:650}
 .module p{margin:0 0 10px;font-size:13px;color:var(--slate)}
 .module.hub{box-shadow:0 0 0 2px var(--primary)}
-.etype{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;border:0;background:none;text-align:left;padding:8px 8px;border-radius:8px;cursor:pointer}
+.etype{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;width:100%;border:0;background:none;text-align:left;padding:8px 8px;border-radius:8px;cursor:pointer}
 .etype:hover{background:var(--sunk)}
 .etype[aria-selected=true]{background:var(--indigo-tint);box-shadow:inset 3px 0 0 var(--primary)}
 .ftable{margin:6px 0 18px}.ftable h3{font-size:15px;margin:0 0 4px}.ftable code{font-size:12.5px}
@@ -250,9 +250,49 @@ details.more[open] summary{margin-bottom:8px}
 .fkto{font-size:12.5px;color:var(--slate)}.fkto .linkbtn{font-size:12.5px}
 .erec-h{font-size:15px;margin:10px 0 2px}
 .etype .lbl{font-weight:600;font-size:14.5px}
-.etype .num{font-size:13px;color:var(--slate)}
+.etype .num{font-size:12.5px;color:var(--slate);margin-bottom:3px}
 .bars{grid-column:1/-1;display:flex;height:7px;border-radius:4px;overflow:hidden;background:var(--sunk)}
 .bars i{display:block;height:100%}
+.bars.ob{height:5px;margin-top:-1px}
+.sw.oe,.bars .oe,.vbar .oe{background:var(--sage)} .sw.op,.bars .op,.vbar .op{background:color-mix(in srgb,var(--sage) 42%,transparent)}
+.etype .num .sep{color:var(--rule)}
+.modules[data-ev=proj] .ob,.modules[data-ev=proj] .no,.modules[data-ev=proj] .sep,.modules[data-ev=opp] .pb,.modules[data-ev=opp] .np,.modules[data-ev=opp] .sep{display:none}
+.ev-row{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 20px;margin:0 0 16px}
+.ev-row .legend{margin:0}
+.evsw{display:inline-flex;border-radius:999px;box-shadow:0 0 0 1px var(--rule);background:var(--sheet);padding:2px}
+.evsw button{border:0;background:none;color:var(--slate);font:600 13px/1 var(--ui);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:32px}
+.evsw button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+.valid{background:var(--sheet);border-radius:var(--r-pane);box-shadow:0 0 0 1px var(--rule);padding:20px 22px;margin:0 0 26px}
+.valid h2{font-size:18px;margin:0 0 6px;letter-spacing:-.01em}
+.val-lede{margin:0 0 16px;font-size:15.5px;max-width:78ch}
+.val-rows{display:grid;gap:18px}
+.val-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:end}
+.val-what b{display:block;font-size:15px}.val-what span{font-size:13px;color:var(--slate)}
+.val-pct{font-size:13px;color:var(--slate);text-align:right;white-space:nowrap}.val-pct b{font-size:22px;color:var(--ink);font-weight:750;margin-right:4px}
+.vbar{grid-column:1/-1;display:flex;height:14px;border-radius:5px;overflow:hidden;background:var(--sunk)}
+.vbar i{display:block;height:100%}
+.vbar .std,.sw.std{background:var(--primary)} .vbar .one,.sw.one{background:color-mix(in srgb,var(--slate) 42%,transparent)}
+.vbar .app,.sw.app{background:color-mix(in srgb,var(--slate) 55%,transparent)} .vbar .out,.sw.out{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--slate) 45%,transparent) 0 3px,transparent 3px 6px)}
+.vbar .none,.sw.none{background:var(--rose)}
+.val-key{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--slate)}
+.val-key span{display:inline-flex;align-items:center;gap:6px}
+.val-how{margin:16px 0 0;font-size:13px;color:var(--slate);max-width:85ch}
+#etip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--paper);font:600 12.5px/1.3 var(--ui);padding:6px 9px;border-radius:6px;max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.eseen{margin:2px 0 10px;font-size:14px;color:var(--slate)}
+.etabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);margin:4px 0 8px}
+.etabs button{border:0;background:none;font:600 14px/1 var(--ui);color:var(--slate);padding:10px 12px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.etabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--primary)}
+.etabs .n{font-weight:500;color:var(--slate)}
+.fit{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:650;padding:2px 7px;border-radius:var(--r-chip);vertical-align:2px}
+.fit.exact{background:var(--sage-tint);color:var(--sage)} .fit.partial{background:var(--mari-tint);color:var(--mari-ink)} .fit.new{background:var(--indigo-tint);color:var(--primary)}
+.gapnote{font-size:13.5px!important;color:var(--slate);font-family:var(--ui)!important}.gapnote span{font-weight:650;color:var(--ink)}
+.gaps{margin:34px 0 0}
+.gaps h2{font-size:18px;margin:0 0 12px;letter-spacing:-.01em}
+.gap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.gap-grid>div{background:var(--sheet);border-radius:var(--r-pane);box-shadow:0 0 0 1px var(--rule);padding:16px 18px}
+.gap-grid h3{font-size:15px;margin:0 0 6px}.gap-grid>div>p{font-size:13.5px;color:var(--slate);margin:0 0 8px}
+.gap-grid ul{list-style:none;margin:0;padding:0}.gap-grid li{padding:7px 0;border-top:1px solid var(--rule);font-size:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}.gap-grid li:first-child{border-top:0}
+.gap-grid .linkbtn{text-align:left;justify-self:start;padding-left:0;padding-right:0}.gap-grid li .n{color:var(--slate);font-size:13px;white-space:nowrap}.gap-grid li p{grid-column:1/-1;margin:0;font-size:13px;color:var(--slate)}
 
 .proposed{margin-top:22px;padding:14px 16px;border:1.5px dashed var(--rule);border-radius:var(--r-pane);font-size:14px;max-width:80ch}
 .ent-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,1fr);gap:24px;align-items:start}
@@ -273,7 +313,8 @@ details.more[open] summary{margin-bottom:8px}
 .recs-for-proj button{border:0;background:none;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
 
 /* ---------- small screens ---------- */
-@media (max-width:1100px){.cols{grid-template-columns:1fr}.ent-split{grid-template-columns:1fr}.edetail{position:static;max-height:none}}
+@media (max-width:1100px){.cols{grid-template-columns:1fr}.ent-split{grid-template-columns:minmax(0,1fr)}.edetail{position:static;max-height:none}}
+@media (max-width:640px){.val-row{grid-template-columns:minmax(0,1fr)}.val-pct{text-align:left}.valid{padding:16px}.ev-row{flex-direction:column}}
 @media (max-width:820px){
   .bar{gap:10px;padding:8px 12px}
   .menubtn{order:-1;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;background:none;color:var(--ink);border-radius:8px;cursor:pointer;margin-left:-6px}
@@ -1067,7 +1108,7 @@ function erdFocus(root, t){
   out.innerHTML = `<h3>${esc(TYPE_LABEL[t])} <span class="quiet">links to</span></h3>${ls.length ? `<ul>${ls.sort((x,y) => y[3]-x[3]).map(li).join('')}</ul>` : '<p class="quiet">No links in the model.</p>'}`;
 }
 function erdBlock(){
-  return `<section class="erd" aria-labelledby="erd-h"><div class="erd-head"><h2 id="erd-h">How the types link</h2><p>Each line is a link in the IDS model (v3, as built in the IDS template); the forked end is the side with many rows (many attendance rows point to one session). Thicker lines mean more cataloged projects already kept that link in their records.</p></div>
+  return `<section class="erd" aria-labelledby="erd-h"><div class="erd-head"><h2 id="erd-h">How the types link</h2><p>Each line is a link in the IDS model, as built in the IDS template; the forked end is the side with many rows (many attendance rows point to one session). Thicker lines mean more cataloged projects already kept that link in their records.</p></div>
   <div class="erd-key"><span><svg width="34" height="10" aria-hidden="true"><path d="M2,5 H32" stroke="currentColor" stroke-width="3.5" opacity=".5"/></svg>Seen in many projects</span><span><svg width="34" height="10" aria-hidden="true"><path d="M2,5 H32" stroke="currentColor" stroke-width="1.3" opacity=".5"/></svg>Seen in a few</span><span><svg width="34" height="10" aria-hidden="true"><path d="M2,5 H32" stroke="currentColor" stroke-width="1.3" stroke-dasharray="4 5"/></svg>In the model, not yet seen</span></div>
   <div class="erd-scroll">${erdSvg()}</div><div class="erd-links" aria-live="polite"></div></section>`;
 }
@@ -1134,33 +1175,125 @@ const ERD_POS = {}, ERD_BOX = {};
   COLS.forEach((ids, c) => { let y = 60; ids.forEach(id => { const ts = MODULES.find(m => m[0] === id)[3], x0 = 30 + c * 340, rows = Math.ceil(ts.length / 2);
     ts.forEach((t, k) => { ERD_POS[t] = [x0 + 14 + NW / 2 + (k % 2) * (NW + 16), y + 36 + NH / 2 + Math.floor(k / 2) * (NH + 16)]; });
     ERD_BOX[id] = [x0, y, 2 * NW + 44, 36 + rows * (NH + 16) + 2]; y += ERD_BOX[id][3] + 22; }); }); })();
-DATA.ents.forEach(e => { const o = (e.o || '').replace(/^other:/, ''); e.t = V2_TO_V3[e.t] || (e.t === 'other' && TYPE_LABEL[o] && o !== 'other' ? o : e.t); });
+/* One-off names the checks kept meeting, and the type that now holds them. */
+const PROP_TO_TYPE = {indicator_definition:'indicator', programme_metric_report:'indicator_value', job_opportunity:'job_opening', job_posting:'job_opening', measurement_tool:'assessment_tool',
+  staff_assignment:'assignment', academic_period:'time_period'};
+DATA.ents.forEach(e => { const o = (e.o || '').replace(/^other:/, ''); e.t = V2_TO_V3[e.t] || (e.t === 'other' && PROP_TO_TYPE[o]) || (e.t === 'other' && TYPE_LABEL[o] && o !== 'other' ? o : e.t); });
+/* Opportunities that didn't become projects, checked record by record against the model (knowledge.opportunity_model_check and opportunity_entity). */
+const OPP = (() => {
+  const byId = Object.fromEntries(DATA.opps.map(o => [o.id, o]));
+  const chk = Object.fromEntries((DATA.ochecks || []).map(c => { const os = c.ids.map(i => byId[i]).filter(Boolean), o = os[0] || {};
+    return [c.key, {...c, oid: c.ids[0], org: o.org || o.name || 'Opportunity', name: o.name || '', status: o.status || '', yr: os.map(x => (x.fc || '').slice(0, 4)).filter(Boolean).sort()[0] || ''}]; }));
+  const recs = (DATA.oents || []).filter(e => chk[e.key]).map(e => ({...e, c: chk[e.key]}));
+  const byT = {}; recs.forEach(e => { if(e.t) (byT[e.t] ||= []).push(e); });
+  return {chk, recs, byT, n: Object.keys(chk).length};
+})();
 // How many cataloged projects kept each v3 link: the v2 counts, carried across to the v3 pair they became.
 const LINKS = (() => { const n = {}; (DATA.links || []).forEach(([a, b, , c]) => { const k = `${V2_TO_V3[a] || a}|${V2_TO_V3[b] || b}`; n[k] = Math.max(n[k] || 0, c || 0); });
   return V3_LINKS.map(([a, b, v]) => [a, b, v, n[`${a}|${b}`] || 0]); })();
 const SRC = {pre_existing:'Client already had', built:'Goalkeep built', proposed:'Proposed'};
+const OFIT = {exact:'Fits as is', partial:'Fits with extra fields'};
+let ev = 'both', etab = 'p';
+const fmt = n => n.toLocaleString('en-US'), pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const plural = (n, w, ws) => `${fmt(n)} ${n === 1 ? w : (ws || w + 's')}`;
+const niceType = p => (p || '').replace(/_/g, ' ').replace(/behaviour/g, 'behavior').replace(/programme/g, 'program').replace(/organisation/g, 'organization');
+/* Opportunities that used a type: fit as is if any record fit exactly, else with extra fields. */
+function oppUse(t){
+  const os = OPP.byT[t] || [], by = {}; os.forEach(e => { by[e.key] = by[e.key] === 'exact' || e.f === 'exact' ? 'exact' : 'partial'; });
+  const v = Object.values(by); return {n: v.length, exact: v.filter(x => x === 'exact').length, partial: v.filter(x => x === 'partial').length, recs: os.length};
+}
+/* The headline: what the model was tested against, in plain sentences, with one bar per source. */
+function validationBlock(nP){
+  const E = DATA.ents, std = E.filter(e => e.t !== 'other').length;
+  const R = OPP.recs, c = k => R.filter(e => e.f === k).length, fitN = c('exact') + c('partial');
+  const pids = [...new Set(E.map(e => e.pid))];
+  const orgs = new Set([...pids.map(p => (P[p]?.client || '').trim().toLowerCase()), ...Object.values(OPP.chk).map(o => (o.org || '').trim().toLowerCase())].filter(Boolean));
+  const y0 = [...pids.map(p => (P[p]?.start || '').slice(0, 4)), ...Object.values(OPP.chk).map(o => o.yr)].filter(Boolean).sort();
+  const seg = (cls, n, tot, tip) => n ? `<i class="${cls}" style="width:${(n / tot * 100).toFixed(2)}%" data-tip="${esc(tip)}"></i>` : '';
+  const key = (cls, txt) => `<span><i class="sw ${cls}"></i>${txt}</span>`;
+  const checked = [...new Set(Object.values(OPP.chk).map(o => o.on).filter(Boolean))].sort();
+  const when = checked.length ? new Date(checked[checked.length - 1] + 'T00:00').toLocaleDateString('en-US', {month: 'long', year: 'numeric'}) : '';
+  return `<section class="valid" aria-labelledby="val-h"><h2 id="val-h">How we tested this model</h2>
+  <p class="val-lede">We checked the model against the records of <b>${fmt(orgs.size)} organizations</b> Goalkeep has worked with or pitched to${y0.length ? ` between ${y0[0]} and ${y0[y0.length - 1]}` : ''}: projects we delivered, and opportunities that reached a proposal but didn't go ahead.</p>
+  <div class="val-rows">
+    <div class="val-row"><div class="val-what"><b>${plural(nP, 'delivered project')}</b><span>${plural(E.length, 'kind')} of records, cataloged from project files</span></div>
+      <div class="val-pct"><b>${pct(std, E.length)}%</b> sit in a standard type</div>
+      <div class="vbar" role="img" aria-label="${fmt(std)} of ${fmt(E.length)} project records sit in a standard type; ${fmt(E.length - std)} are one-offs">${seg('std', std, E.length, `In a standard type: ${fmt(std)} records`)}${seg('one', E.length - std, E.length, `One-off, named per project: ${fmt(E.length - std)} records`)}</div>
+      <div class="val-key">${key('std', `In a standard type (${fmt(std)})`)}${key('one', `One-off (${fmt(E.length - std)})`)}</div></div>
+    <div class="val-row"><div class="val-what"><b>${plural(OPP.n, 'opportunity', 'opportunities')} that didn't become projects</b><span>${plural(R.length, 'kind')} of records, read from proposals and call notes</span></div>
+      <div class="val-pct"><b>${pct(fitN, R.length)}%</b> fit a type</div>
+      <div class="vbar" role="img" aria-label="Of ${fmt(R.length)} opportunity records: ${fmt(c('exact'))} fit a type as is, ${fmt(c('partial'))} fit with extra fields, ${fmt(c('app'))} are handled by the app, ${fmt(c('out_of_scope'))} were left out on purpose, ${fmt(c('none'))} have no type yet">${seg('oe', c('exact'), R.length, `Fits a type as is: ${fmt(c('exact'))} records`)}${seg('op', c('partial'), R.length, `Fits with extra fields: ${fmt(c('partial'))} records`)}${seg('app', c('app'), R.length, `Handled by the app (files, access): ${fmt(c('app'))} records`)}${seg('out', c('out_of_scope'), R.length, `Left out on purpose: ${fmt(c('out_of_scope'))} records`)}${seg('none', c('none'), R.length, `No type yet: ${fmt(c('none'))} records`)}</div>
+      <div class="val-key">${key('oe', `As is (${fmt(c('exact'))})`)}${key('op', `With extra fields (${fmt(c('partial'))})`)}${key('app', `Handled by the app (${fmt(c('app'))})`)}${key('out', `Left out on purpose (${fmt(c('out_of_scope'))})`)}${key('none', `No type yet (${fmt(c('none'))})`)}</div></div>
+  </div>
+  <p class="val-how">For each opportunity, an AI agent read the proposal and call notes, listed every kind of record the client's system would have kept, and matched each one to a type${when ? ` (checked ${when})` : ''}. Pick a type below to see the projects and opportunities behind it.</p></section>`;
+}
+/* Kinds of record with no type, those added because the checks found them, and those left out on purpose. */
+function gapsBlock(){
+  const R = OPP.recs, add = {}, none = {};
+  R.filter(e => e.f0 === 'none' && e.t).forEach(e => { (add[e.t] ||= {r: 0, k: new Set()}).r++; add[e.t].k.add(e.key); });
+  R.filter(e => e.f === 'none').forEach(e => { const k = niceType(e.p) || 'unnamed'; none[k] = (none[k] || 0) + 1; });
+  const out = R.filter(e => e.f === 'out_of_scope'), port = out.filter(e => e.p === 'portfolio_holding').length, app = R.filter(e => e.f === 'app').length;
+  const po = (DATA.ents || []).filter(e => e.t === 'other').length;
+  const addL = Object.entries(add).sort((a, b) => b[1].r - a[1].r).map(([t, v]) => `<li><button type="button" class="linkbtn" data-pick="${t}">${esc(TYPE_LABEL[t])}</button> <span class="n">${plural(v.r, 'record')} in ${plural(v.k.size, 'opportunity', 'opportunities')}</span></li>`).join('');
+  const noneL = Object.entries(none).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `<li>${esc(k.charAt(0).toUpperCase() + k.slice(1))} <span class="n">${n}</span></li>`).join('');
+  return `<section class="gaps" aria-labelledby="gaps-h"><h2 id="gaps-h">What doesn't fit, and why</h2>
+  <div class="gap-grid">
+    <div><h3>Added because the checks found them</h3><p>These kinds of record had no type when the opportunities were first checked. They are in the model now.</p><ul>${addL}</ul></div>
+    <div><h3>Left out on purpose</h3><ul>
+      <li>Sales and fundraising CRMs <span class="n">${plural(out.length - port, 'record')}</span><p>Leads, quotes, orders and pledges belong in a CRM. Donations and fees paid by participants still go in Payment / expense.</p></li>
+      ${port ? `<li>Investor portfolios <span class="n">${plural(port, 'record')}</span><p>These belong in the grant management model.</p></li>` : ''}
+      <li>Files and access rules <span class="n">${plural(app, 'record')}</span><p>Documents, photos and who-sees-what are handled by the app's attachments and role-based access, not by a record type.</p></li></ul></div>
+    <div><h3>No type yet</h3><p>${plural(R.filter(e => e.f === 'none').length, 'opportunity record')} and ${plural(po, 'project record')} are one-offs. The most common:</p><ul>${noneL}</ul></div>
+  </div></section>`;
+}
 function renderEntities(main){
   const byT = {}; DATA.ents.forEach(e => (byT[e.t] ||= []).push(e));
-  const maxP = Math.max(...Object.values(byT).map(es => new Set(es.map(e => e.pid)).size));
+  const nP = new Set(DATA.ents.map(e => e.pid)).size || 1, nO = OPP.n || 1;
   etype = sel && (byT[sel] || TYPE_LABEL[sel]) ? sel : null;
-  const row = t => { const es = byT[t] || []; const np = new Set(es.map(e => e.pid)).size; const c = s => es.filter(e => e.s === s).length;
-    const w = n => es.length ? (n / es.length) * (np / maxP) * 100 : 0;
-    return `<button class="etype" type="button" data-t="${t}" aria-selected="${etype === t}"><span class="lbl">${TYPE_LABEL[t]}</span><span class="num">${np} project${np === 1 ? '' : 's'}</span><span class="bars" aria-hidden="true"><i class="pre" style="width:${w(c('pre_existing'))}%"></i><i class="built" style="width:${w(c('built'))}%"></i><i class="prop" style="width:${w(c('proposed'))}%"></i></span></button>`; };
+  const row = t => { const es = byT[t] || []; const np = new Set(es.map(e => e.pid)).size;
+    const st = s => { const r = es.filter(e => e.s === s); return [r.length, new Set(r.map(e => e.pid)).size]; };
+    const w = n => es.length ? (n / es.length) * (np / nP) * 100 : 0;
+    const pseg = (cls, s) => { const [r, p] = st(s); return r ? `<i class="${cls}" style="width:${w(r).toFixed(2)}%" data-tip="${esc(`${SRC[s]}: ${plural(r, 'record')} in ${plural(p, 'project')}`)}"></i>` : ''; };
+    const o = oppUse(t), ow = n => n / nO * 100;
+    const oseg = (cls, n, lbl) => n ? `<i class="${cls}" style="width:${ow(n).toFixed(2)}%" data-tip="${esc(`${lbl}: ${plural(n, 'opportunity', 'opportunities')}`)}"></i>` : '';
+    const aria = `${TYPE_LABEL[t]}: ${plural(np, 'project')}` + (np ? ` (${Object.keys(SRC).map(s => `${st(s)[0]} ${SRC[s].toLowerCase()}`).join(', ')} records)` : '') + `; ${plural(o.n, 'opportunity', 'opportunities')}` + (o.n ? ` (${o.exact} as is, ${o.partial} with extra fields)` : '');
+    return `<button class="etype" type="button" data-t="${t}" aria-selected="${etype === t}" aria-label="${esc(aria)}"><span class="lbl">${TYPE_LABEL[t]}</span><span class="num"><span class="np">${plural(np, 'project')}</span><span class="sep"> · </span><span class="no">${plural(o.n, 'opportunity', 'opportunities')}</span></span>
+      <span class="bars pb" aria-hidden="true">${pseg('pre', 'pre_existing')}${pseg('built', 'built')}${pseg('prop', 'proposed')}</span><span class="bars ob" aria-hidden="true">${oseg('oe', o.exact, 'Fits as is')}${oseg('op', o.partial, 'Fits with extra fields')}</span></button>`; };
   const others = byT.other || [];
-  const oc = {}; others.forEach(e => { const k = (e.o || '').replace('other:','').replace(/_/g,' ') || 'unnamed'; oc[k] = (oc[k] || 0) + 1; });
-  main.innerHTML = `<div class="emap"><p class="emap-intro">The ${Object.keys(ERD_POS).length} entity types of the IDS model (v3), in the same modules as the IDS template: how they link to each other, and how many cataloged projects kept each kind of record. Types new in v3 show 0 projects until projects are cataloged against them.</p>
-  ${erdBlock()}<h2 class="emap-sub">Types and the projects that used them</h2><p class="emap-note">Bar length shows how many projects used a type; its colors show whether the client already had the data, Goalkeep built it, or it was only proposed.</p><div class="legend"><span><i class="sw pre"></i>Client already had</span><span><i class="sw built"></i>Goalkeep built</span><span><i class="sw prop"></i>Proposed</span></div>
-  <div class="ent-split"><div><div class="modules">${MODULES.map(([id, name, blurb, ts]) => `<section class="module${id === 'registry' ? ' hub' : ''}"><h2>${esc(name)}</h2><p>${esc(blurb)}</p>${ts.map(row).join('')}</section>`).join('')}
+  const oc = {}; others.forEach(e => { const k = niceType((e.o || '').replace('other:','')) || 'unnamed'; oc[k] = (oc[k] || 0) + 1; });
+  const evBtn = (k, l) => `<button type="button" data-ev="${k}" aria-pressed="${ev === k}">${l}</button>`;
+  main.innerHTML = `<div class="emap"><p class="emap-intro">The ${Object.keys(ERD_POS).length} entity types of the IDS model, in the same modules as the IDS template: how they link to each other, and how often the projects we delivered and the opportunities we proposed on needed each kind of record.</p>
+  ${validationBlock(nP)}
+  ${erdBlock()}<h2 class="emap-sub">Types and where they were seen</h2><p class="emap-note">The top bar shows the share of the ${plural(nP, 'project')} that kept a type, split by whether the client already had the data, Goalkeep built it, or it was only proposed. The bottom bar shows the share of the ${plural(OPP.n, 'opportunity', 'opportunities')} that needed it. Point at a bar segment to see its count.</p>
+  <div class="ev-row"><div class="legend"><span><i class="sw pre"></i>Client already had</span><span><i class="sw built"></i>Goalkeep built</span><span><i class="sw prop"></i>Proposed</span><span><i class="sw oe"></i>Opportunity: fits as is</span><span><i class="sw op"></i>Opportunity: fits with extra fields</span></div>
+    <div class="evsw" role="group" aria-label="Show evidence from">${evBtn('both', 'Both')}${evBtn('proj', 'Projects')}${evBtn('opp', 'Opportunities')}</div></div>
+  <div class="ent-split"><div><div class="modules" data-ev="${ev}">${MODULES.map(([id, name, blurb, ts]) => `<section class="module${id === 'registry' ? ' hub' : ''}"><h2>${esc(name)}</h2><p>${esc(blurb)}</p>${ts.map(row).join('')}</section>`).join('')}
     <section class="module"><h2>Others (one-off)</h2><p>Named per project when nothing above fits.</p>${row('other')}<div class="chips" style="margin:8px 0 6px">${Object.entries(oc).sort((a,b) => b[1]-a[1]).slice(0,14).map(([k,n]) => `<span class="chip">${esc(k)} (${n})</span>`).join('')}</div></section></div>
 </div>
-  <div id="edetail">${etype ? entDetail(etype, byT[etype] || []) : ENT_PICK}</div></div></div>`;
+  <div id="edetail">${etype ? entDetail(etype, byT[etype] || []) : ENT_PICK}</div></div>
+  ${gapsBlock()}</div>`;
   main.querySelectorAll('.etype').forEach(b => b.addEventListener('click', () => selectEnt(main, byT, b.dataset.t, 'list')));
+  main.querySelectorAll('.evsw button').forEach(b => b.addEventListener('click', () => { ev = b.dataset.ev; main.querySelector('.modules').dataset.ev = ev;
+    main.querySelectorAll('.evsw button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }));
+  main.querySelectorAll('.gaps [data-pick]').forEach(b => b.addEventListener('click', () => selectEnt(main, byT, b.dataset.pick, 'list')));
+  wireTips(main);
   main._byT = byT;
   wireErd(main, etype);
   if(etype){ const d = $('#edetail'); if(window.innerWidth <= 1100) d.scrollIntoView({block:'start'}); }
 }
-const ENT_PICK = `<div class="edetail"><h2>Pick an entity type</h2><p class="prose quiet">Pick a box in the diagram or a type in the list. Each type shows its fields in the IDS model and the records projects actually kept.</p></div>`;
-/* One selection for the diagram, the list and the detail panel: picking in either place updates all three, without a page jump. */
+/* One floating tooltip for every bar segment with a data-tip: shows on hover, hides on leave, scroll or Esc. */
+function wireTips(root){
+  let tip = document.getElementById('etip');
+  if(!tip){ tip = document.createElement('div'); tip.id = 'etip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true; document.body.appendChild(tip);
+    addEventListener('scroll', () => { tip.hidden = true; }, true); addEventListener('keydown', e => { if(e.key === 'Escape') tip.hidden = true; }); }
+  root.addEventListener('mousemove', e => { const s = e.target.closest?.('[data-tip]');
+    if(!s){ tip.hidden = true; return; }
+    tip.textContent = s.dataset.tip; tip.hidden = false;
+    const r = tip.getBoundingClientRect(), x = Math.min(e.clientX + 12, innerWidth - r.width - 8), y = e.clientY - r.height - 12;
+    tip.style.left = Math.max(8, x) + 'px'; tip.style.top = (y < 8 ? e.clientY + 18 : y) + 'px'; });
+  root.addEventListener('mouseleave', () => { tip.hidden = true; });
+}
+const ENT_PICK = `<div class="edetail"><h2>Pick an entity type</h2><p class="prose quiet">Pick a box in the diagram or a type in the list. Each type shows its fields in the IDS model, the records projects kept, and what the opportunities needed.</p></div>`;
 function selectEnt(main, byT, t, from){
   etype = t; sel = t;
   history.replaceState(null, '', t ? `#/entities/${t}` : '#/entities');
@@ -1174,6 +1307,11 @@ function selectEnt(main, byT, t, from){
 }
 function wireEntDetail(main, byT){
   main.querySelectorAll('#edetail [data-pick]').forEach(b => b.addEventListener('click', () => selectEnt(main, byT, b.dataset.pick, 'list')));
+  const tabs = [...main.querySelectorAll('#edetail [role=tab]')];
+  const show = k => { etab = k; tabs.forEach(b => { const on = b.dataset.tab === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+    main.querySelector(`#edetail [data-panel="${b.dataset.tab}"]`).hidden = !on; }); };
+  tabs.forEach((b, i) => { b.addEventListener('click', () => show(b.dataset.tab));
+    b.addEventListener('keydown', e => { if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; show(n.dataset.tab); n.focus(); }); });
 }
 /* The table as built in the IDS template (ids schema): each field with its type, keys and a few sample values from the demo client. */
 const FTYPE = {'uuid': 'ID', 'text': 'text', 'integer': 'whole number', 'smallint': 'whole number', 'bigint': 'whole number', 'numeric': 'number', 'date': 'date', 'boolean': 'yes / no',
@@ -1194,7 +1332,19 @@ function fieldTable(t){
 function entDetail(t, es){
   const byP = {}; es.forEach(e => (byP[e.pid] ||= []).push(e));
   const groups = Object.entries(byP).sort((a,b) => (P[b[0]]?.start || '').localeCompare(P[a[0]]?.start || ''));
-  return `<div class="edetail"><h2>${esc(TYPE_LABEL[t])}</h2>${fieldTable(t)}<h3 class="erec-h">Records projects kept</h3><p class="jsub">${es.length ? `${es.length} records across ${groups.length} projects, newest first.` : 'No cataloged project has kept this yet.'}</p>${groups.map(([pid, rs]) => rs.map(e => `<div class="erec"><div class="proj">${P[pid] ? `<a href="#/projects/${pid}">${esc(P[pid].client)}: ${esc(P[pid].name)}</a>` : 'Project ' + esc(pid)}</div><b>${esc(e.n)}<span class="src ${e.s}">${SRC[e.s] || ''}</span></b>${e.d ? `<p>${esc(e.d)}</p>` : ''}${e.g ? `<div class="grain">${/^one row/i.test(e.g) ? esc(e.g.charAt(0).toUpperCase() + e.g.slice(1)) : 'One row: ' + esc(e.g)}</div>` : ''}${e.k.length ? `<div class="keys">${e.k.slice(0,14).map(k => `<span>${esc(k)}</span>`).join('')}${e.k.length > 14 ? `<span>and ${e.k.length - 14} more</span>` : ''}</div>` : ''}</div>`).join('')).join('')}</div>`;
+  const os = (OPP.byT[t] || []).slice().sort((a, b) => (b.c.yr || '').localeCompare(a.c.yr || '') || a.c.org.localeCompare(b.c.org)), u = oppUse(t);
+  if(!groups.length && os.length) etab = 'o'; else if(groups.length && !os.length) etab = 'p';
+  const grain = g => g ? `<div class="grain">${/^one row/i.test(g) ? esc(g.charAt(0).toUpperCase() + g.slice(1)) : 'One row: ' + esc(g)}</div>` : '';
+  const projRecs = groups.map(([pid, rs]) => rs.map(e => `<div class="erec"><div class="proj">${P[pid] ? `<a href="#/projects/${pid}">${esc(P[pid].client)}: ${esc(P[pid].name)}</a>` : 'Project ' + esc(pid)}</div><b>${esc(e.n)}<span class="src ${e.s}">${SRC[e.s] || ''}</span></b>${e.d ? `<p>${esc(e.d)}</p>` : ''}${grain(e.g)}${e.k.length ? `<div class="keys">${e.k.slice(0,14).map(k => `<span>${esc(k)}</span>`).join('')}${e.k.length > 14 ? `<span>and ${e.k.length - 14} more</span>` : ''}</div>` : ''}</div>`).join('')).join('');
+  const oppRecs = os.map(e => `<div class="erec"><div class="proj"><a href="#/opportunities/${esc(e.c.oid)}">${esc(e.c.org)}</a>${e.c.yr ? ` · ${esc(e.c.yr)}` : ''}${e.c.status ? ` · ${esc(e.c.status)}` : ''}</div><b>${esc(e.n)}<span class="fit ${e.f}">${OFIT[e.f] || ''}</span>${e.f0 === 'none' ? '<span class="fit new">Added after the check</span>' : ''}</b>${e.d ? `<p>${esc(e.d)}</p>` : ''}${grain(e.g)}${e.gap && e.f === 'partial' ? `<p class="gapnote"><span>Extra fields needed:</span> ${esc(e.gap)}</p>` : ''}</div>`).join('');
+  const tab = (k, l, n) => `<button type="button" role="tab" id="etab-${k}" data-tab="${k}" aria-controls="epanel-${k}" aria-selected="${etab === k}" tabindex="${etab === k ? 0 : -1}">${l} <span class="n">${n}</span></button>`;
+  return `<div class="edetail"><h2>${esc(TYPE_LABEL[t])}</h2>
+  <p class="eseen">${t === 'other' ? '' : `Kept by ${plural(groups.length, 'project')} and needed by ${plural(u.n, 'opportunity', 'opportunities')}${u.n ? ` (${u.exact} as is, ${u.partial} with extra fields)` : ''}.`}</p>
+  ${t === 'other' ? '' : fieldTable(t)}
+  <h3 class="erec-h">Where this type was seen</h3>
+  <div class="etabs" role="tablist" aria-label="Where this type was seen">${tab('p', 'Projects', groups.length)}${tab('o', 'Opportunities', u.n)}</div>
+  <div role="tabpanel" id="epanel-p" aria-labelledby="etab-p" data-panel="p"${etab === 'p' ? '' : ' hidden'}><p class="jsub">${es.length ? `${plural(es.length, 'record')} across ${plural(groups.length, 'project')}, newest first.` : 'No cataloged project has kept this yet.'}</p>${projRecs}</div>
+  <div role="tabpanel" id="epanel-o" aria-labelledby="etab-o" data-panel="o"${etab === 'o' ? '' : ' hidden'}><p class="jsub">${os.length ? `${plural(os.length, 'record')} the client's system would have kept, across ${plural(u.n, 'opportunity', 'opportunities')} that didn't become projects, newest first.` : 'None of the opportunities checked needed this.'}</p>${oppRecs}</div></div>`;
 }
 /* ---------- live data and editing (runs inside bootCatalog, so it sees DATA, P, O, label, esc, drawList, drawPane, view, sel) ---------- */
 const SB = KB.sb, KN = () => SB.schema('knowledge');
@@ -1943,7 +2093,7 @@ async function all(q, size = 1000){ // page past the API's row limit
 const AM = [['organisations','organizations'],['Organisation','Organization'],['organisation','organization'],['Programmes','Programs'],['programmes','programs'],['Programme','Program'],['programme','program'],['enrolment','enrollment'],['Enrolment','Enrollment'],['behaviour','behavior'],['centre','center']];
 const am = x => typeof x !== 'string' ? x : AM.reduce((s, [a, b]) => s.split(a).join(b), x).replace(/([a-z])isation/g, '$1ization');
 const MT_ORDER = ['originated', 'showcase', 'pm_added', 'ai_suggested'];
-function assemble(S, projects, opps, ents, matches){
+function assemble(S, projects, opps, ents, matches, checks = [], oents = []){
   const PR = Object.fromEntries(projects.map(r => [String(r.wms_project_id), r]));
   const OR = Object.fromEntries(opps.map(r => [String(r.wms_opportunity_id), r]));
   const MB = {}; matches.forEach(m => (MB[String(m.wms_opportunity_id)] ||= []).push(m));
@@ -1961,7 +2111,10 @@ function assemble(S, projects, opps, ents, matches){
         need: '', approach: '', history: '', outputs: [], sl: [], dom: [], bg: [], geo: [], proposals: []}; }),
     ents: ents.filter(e => e.in_ids !== false).map(e => ({id: e.id, pid: String(e.wms_project_id), t: e.entity_type, o: e.original_entity_type, r: e.entity_role,
       n: am(e.client_entity_name + (e.entity_type === 'other' && e.proposed_entity_type ? ` [${e.proposed_entity_type.replace(/_/g, ' ')}]` : '')),
-      d: am(e.description), g: am(e.grain), s: e.system_status, k: e.key_fields || []}))};
+      d: am(e.description), g: am(e.grain), s: e.system_status, k: e.key_fields || []})),
+    // How the IDS model was tested against opportunities that didn't become projects (one row per check, one per record).
+    ochecks: checks.map(c => ({key: c.check_key, ids: (c.wms_opportunity_ids || []).map(String), kind: am(c.project_kind), fit: c.fit, why: am(c.why), gaps: (c.relationship_gaps || []).map(am), on: c.checked_on})),
+    oents: oents.map(e => ({key: e.check_key, n: am(e.client_entity_name), d: am(e.description), g: am(e.grain), f0: e.fit_at_check, gap: am(e.gap_note), p: e.proposed_type, t: e.ids_type, f: e.ids_fit}))};
 }
 
 async function start(session){
@@ -1973,15 +2126,17 @@ async function start(session){
   card(`<p class="gate-load">Loading the KMS</p>`);
   const kn = () => sb.schema('knowledge');
   try {
-    const [snap, projects, opps, terms, ents, matches] = await Promise.all([
+    const [snap, projects, opps, terms, ents, matches, checks, oents] = await Promise.all([
       all(() => kn().from('catalog_snapshot').select('seq,chunk,built_at').order('seq')),
       all(() => kn().from('project_catalog').select(window.GK.psel + ',client_name,project_name,start_date,end_date,drive_project_folder_url,notes,enr_cov:enrichment_sources->>coverage_note,enr_src:enrichment_sources->sources').order('wms_project_id')),
       all(() => kn().from('opportunity').select(window.GK.osel + ',opportunity_name,org_name,offering_pitched,status,stage,amount,first_contact_date,proposal_sent_date,proposal_status,proposal_note,partners,call_notes,slack_threads,notes').eq('catalog_status', 'catalogued').order('wms_opportunity_id')),
       all(() => kn().from('taxonomy_term').select('facet,code,label').eq('is_active', true)),
       all(() => kn().from('project_entity').select('id,wms_project_id,entity_type,original_entity_type,proposed_entity_type,entity_role,client_entity_name,description,grain,system_status,key_fields,in_ids').order('id')),
-      all(() => kn().from('opportunity_match').select('wms_opportunity_id,wms_project_id,match_type,similarity,why').order('id'))]);
+      all(() => kn().from('opportunity_match').select('wms_opportunity_id,wms_project_id,match_type,similarity,why').order('id')),
+      all(() => kn().from('opportunity_model_check').select('check_key,wms_opportunity_ids,project_kind,fit,why,relationship_gaps,checked_on').order('check_key')),
+      all(() => kn().from('opportunity_entity').select('id,check_key,client_entity_name,description,grain,fit_at_check,gap_note,proposed_type,ids_type,ids_fit').order('id'))]);
     if(!snap.length) throw new Error('The KMS has no data for this account yet.');
-    const DATA = assemble(JSON.parse(snap.map(s => s.chunk).join('')), projects, opps, ents, matches);
+    const DATA = assemble(JSON.parse(snap.map(s => s.chunk).join('')), projects, opps, ents, matches, checks, oents);
     window.bootCatalog(DATA, { sb, email, projects, opps, terms });
   } catch(e){
     card(`<h1>The KMS didn't load</h1><p>${esc(e.message || e)}</p><p class="gate-small">If this keeps happening, tell the KMS admin and mention this message.</p><button type="button" class="eb" id="retry">Try again</button>`);

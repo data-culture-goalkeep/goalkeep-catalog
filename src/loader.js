@@ -30,7 +30,7 @@ async function all(q, size = 1000){ // page past the API's row limit
 const AM = [['organisations','organizations'],['Organisation','Organization'],['organisation','organization'],['Programmes','Programs'],['programmes','programs'],['Programme','Program'],['programme','program'],['enrolment','enrollment'],['Enrolment','Enrollment'],['behaviour','behavior'],['centre','center']];
 const am = x => typeof x !== 'string' ? x : AM.reduce((s, [a, b]) => s.split(a).join(b), x).replace(/([a-z])isation/g, '$1ization');
 const MT_ORDER = ['originated', 'showcase', 'pm_added', 'ai_suggested'];
-function assemble(S, projects, opps, ents, matches){
+function assemble(S, projects, opps, ents, matches, checks = [], oents = []){
   const PR = Object.fromEntries(projects.map(r => [String(r.wms_project_id), r]));
   const OR = Object.fromEntries(opps.map(r => [String(r.wms_opportunity_id), r]));
   const MB = {}; matches.forEach(m => (MB[String(m.wms_opportunity_id)] ||= []).push(m));
@@ -48,7 +48,10 @@ function assemble(S, projects, opps, ents, matches){
         need: '', approach: '', history: '', outputs: [], sl: [], dom: [], bg: [], geo: [], proposals: []}; }),
     ents: ents.filter(e => e.in_ids !== false).map(e => ({id: e.id, pid: String(e.wms_project_id), t: e.entity_type, o: e.original_entity_type, r: e.entity_role,
       n: am(e.client_entity_name + (e.entity_type === 'other' && e.proposed_entity_type ? ` [${e.proposed_entity_type.replace(/_/g, ' ')}]` : '')),
-      d: am(e.description), g: am(e.grain), s: e.system_status, k: e.key_fields || []}))};
+      d: am(e.description), g: am(e.grain), s: e.system_status, k: e.key_fields || []})),
+    // How the IDS model was tested against opportunities that didn't become projects (one row per check, one per record).
+    ochecks: checks.map(c => ({key: c.check_key, ids: (c.wms_opportunity_ids || []).map(String), kind: am(c.project_kind), fit: c.fit, why: am(c.why), gaps: (c.relationship_gaps || []).map(am), on: c.checked_on})),
+    oents: oents.map(e => ({key: e.check_key, n: am(e.client_entity_name), d: am(e.description), g: am(e.grain), f0: e.fit_at_check, gap: am(e.gap_note), p: e.proposed_type, t: e.ids_type, f: e.ids_fit}))};
 }
 
 async function start(session){
@@ -60,15 +63,17 @@ async function start(session){
   card(`<p class="gate-load">Loading the KMS</p>`);
   const kn = () => sb.schema('knowledge');
   try {
-    const [snap, projects, opps, terms, ents, matches] = await Promise.all([
+    const [snap, projects, opps, terms, ents, matches, checks, oents] = await Promise.all([
       all(() => kn().from('catalog_snapshot').select('seq,chunk,built_at').order('seq')),
       all(() => kn().from('project_catalog').select(window.GK.psel + ',client_name,project_name,start_date,end_date,drive_project_folder_url,notes,enr_cov:enrichment_sources->>coverage_note,enr_src:enrichment_sources->sources').order('wms_project_id')),
       all(() => kn().from('opportunity').select(window.GK.osel + ',opportunity_name,org_name,offering_pitched,status,stage,amount,first_contact_date,proposal_sent_date,proposal_status,proposal_note,partners,call_notes,slack_threads,notes').eq('catalog_status', 'catalogued').order('wms_opportunity_id')),
       all(() => kn().from('taxonomy_term').select('facet,code,label').eq('is_active', true)),
       all(() => kn().from('project_entity').select('id,wms_project_id,entity_type,original_entity_type,proposed_entity_type,entity_role,client_entity_name,description,grain,system_status,key_fields,in_ids').order('id')),
-      all(() => kn().from('opportunity_match').select('wms_opportunity_id,wms_project_id,match_type,similarity,why').order('id'))]);
+      all(() => kn().from('opportunity_match').select('wms_opportunity_id,wms_project_id,match_type,similarity,why').order('id')),
+      all(() => kn().from('opportunity_model_check').select('check_key,wms_opportunity_ids,project_kind,fit,why,relationship_gaps,checked_on').order('check_key')),
+      all(() => kn().from('opportunity_entity').select('id,check_key,client_entity_name,description,grain,fit_at_check,gap_note,proposed_type,ids_type,ids_fit').order('id'))]);
     if(!snap.length) throw new Error('The KMS has no data for this account yet.');
-    const DATA = assemble(JSON.parse(snap.map(s => s.chunk).join('')), projects, opps, ents, matches);
+    const DATA = assemble(JSON.parse(snap.map(s => s.chunk).join('')), projects, opps, ents, matches, checks, oents);
     window.bootCatalog(DATA, { sb, email, projects, opps, terms });
   } catch(e){
     card(`<h1>The KMS didn't load</h1><p>${esc(e.message || e)}</p><p class="gate-small">If this keeps happening, tell the KMS admin and mention this message.</p><button type="button" class="eb" id="retry">Try again</button>`);
