@@ -60,6 +60,7 @@ async function start(session){
   document.getElementById('out').addEventListener('click', signOut);
   if(!GOALKEEP.test(email)){ card(`<h1>This account can't open the KMS</h1><p>You're signed in as ${esc(email)}. The KMS is open to goalkeep.net and goalkeep.org Google accounts only.</p><button type="button" class="eb primary" id="sw">Sign in with another account</button>`);
     document.getElementById('sw').addEventListener('click', signOut); return; }
+  document.getElementById('bar').hidden = false; // the top bar is only for people who can use it
   card(`<p class="gate-load">Loading the KMS</p>`);
   const kn = () => sb.schema('knowledge');
   try {

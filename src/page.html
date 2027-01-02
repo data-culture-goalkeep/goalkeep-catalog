@@ -47,6 +47,7 @@ button,input,select{font:inherit;color:inherit}
 
 /* ---------- top bar ---------- */
 .bar{display:flex;align-items:center;gap:28px;padding:12px 28px;border-bottom:1px solid var(--rule);background:var(--sheet);position:sticky;top:0;z-index:5}
+.bar[hidden]{display:none} /* until loader.js confirms a Goalkeep sign-in */
 .brand{display:flex;align-items:center;gap:10px;font:800 19px/1 var(--display);letter-spacing:-.01em;white-space:nowrap;text-decoration:none;color:var(--ink)}
 .brand::before{content:"";width:16px;height:24px;flex:none;background:var(--mark) center/contain no-repeat}
 .brand span{font-weight:600;color:var(--slate)}
@@ -330,7 +331,7 @@ details.more[open] summary{margin-bottom:8px}
 </style>
 </head>
 <body>
-<header class="bar">
+<header class="bar" id="bar" hidden>
   <a class="brand" href="#/" title="Goalkeep Knowledge Management System">Goalkeep <span>KMS</span></a>
   <button type="button" class="menubtn" id="menuBtn" aria-label="Open the menu" aria-expanded="false" aria-controls="navPanel"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="navpanel" id="navPanel">
