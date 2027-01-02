@@ -43,7 +43,7 @@ signed-in account.
 
 ## Look
 
-The Goalkeep Data design system: Nunito Sans for text, Nunito for titles, Goalkeep blue for the active tab and main buttons, light and dark themes. The theme button in the top bar cycles auto (follow the device) → light → dark and remembers the choice in the browser. The Goalkeep mark is in `img/` (`mark-light.png` for light backgrounds, `mark-dark.png` for dark).
+The Goalkeep Data design system: Nunito Sans for text, Nunito for titles, Goalkeep blue for the active tab and main buttons, light and dark themes. The theme button in the top bar cycles auto (follow the device) → light → dark and remembers the choice in the browser. The top bar, theme button included, stays hidden until someone signs in with a Goalkeep account; the sign-in page uses the remembered theme, or follows the device. The Goalkeep mark is in `img/` (`mark-light.png` for light backgrounds, `mark-dark.png` for dark).
 
 ## How it's put together
 

@@ -47,6 +47,7 @@ button,input,select{font:inherit;color:inherit}
 
 /* ---------- top bar ---------- */
 .bar{display:flex;align-items:center;gap:28px;padding:12px 28px;border-bottom:1px solid var(--rule);background:var(--sheet);position:sticky;top:0;z-index:5}
+.bar[hidden]{display:none} /* until loader.js confirms a Goalkeep sign-in */
 .brand{display:flex;align-items:center;gap:10px;font:800 19px/1 var(--display);letter-spacing:-.01em;white-space:nowrap;text-decoration:none;color:var(--ink)}
 .brand::before{content:"";width:16px;height:24px;flex:none;background:var(--mark) center/contain no-repeat}
 .brand span{font-weight:600;color:var(--slate)}
@@ -346,7 +347,7 @@ details.more[open] summary{margin-bottom:8px}
   @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
 /* ---------- sign-in gate ---------- */
-.gate{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:24px}
+.gate{min-height:calc(100vh - var(--bar-h,0px));min-height:calc(100dvh - var(--bar-h,0px));display:grid;place-items:center;padding:24px}
 .gate-card{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-pane);padding:32px 30px;max-width:420px;width:100%}
 .gate-card h1{font:800 24px/1.2 var(--display);margin:0 0 10px}
 .gate-mark{display:block;width:40px;height:60px;margin:0 0 16px;background:var(--mark) center/contain no-repeat}
@@ -355,6 +356,10 @@ details.more[open] summary{margin-bottom:8px}
 .gate-small{font-size:13px;margin:14px 0 0!important}
 .gate-load{margin:0!important}
 .who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--slate)}
+/* laptops: tighten the bar, and shorten a long email, so the theme button always fits */
+@media (min-width:821px){.who{min-width:0}.who span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who .eb{flex:none}}
+@media (min-width:821px) and (max-width:1400px){.bar{gap:16px}.views a{padding:7px 11px}}
+@media (min-width:821px) and (max-width:1240px){.bar{padding:12px 16px;gap:10px}.views{gap:0}.views a{padding:7px 8px;font-size:14px}.stamp{display:none}.who{margin-left:auto}}
 /* ---------- buttons ---------- */
 .eb{border:1px solid var(--rule);background:var(--sheet);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px;font-weight:550}
 .eb:hover{border-color:var(--slate)}
@@ -632,7 +637,7 @@ mark.hit{background:#ffe28a;color:#1b1b1b;border-radius:2px;padding:0 1px}
 </style>
 </head>
 <body>
-<header class="bar">
+<header class="bar" id="bar" hidden>
   <a class="brand" href="#/" title="Goalkeep Knowledge Management System">Goalkeep <span>KMS</span></a>
   <button type="button" class="menubtn" id="menuBtn" aria-label="Open the menu" aria-expanded="false" aria-controls="navPanel"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <div class="navpanel" id="navPanel">
@@ -2123,6 +2128,7 @@ async function start(session){
   document.getElementById('out').addEventListener('click', signOut);
   if(!GOALKEEP.test(email)){ card(`<h1>This account can't open the KMS</h1><p>You're signed in as ${esc(email)}. The KMS is open to goalkeep.net and goalkeep.org Google accounts only.</p><button type="button" class="eb primary" id="sw">Sign in with another account</button>`);
     document.getElementById('sw').addEventListener('click', signOut); return; }
+  document.getElementById('bar').hidden = false; // the top bar is only for people who can use it
   card(`<p class="gate-load">Loading the KMS</p>`);
   const kn = () => sb.schema('knowledge');
   try {

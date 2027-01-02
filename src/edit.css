@@ -1,5 +1,5 @@
 /* ---------- sign-in gate ---------- */
-.gate{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:24px}
+.gate{min-height:calc(100vh - var(--bar-h,0px));min-height:calc(100dvh - var(--bar-h,0px));display:grid;place-items:center;padding:24px}
 .gate-card{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-pane);padding:32px 30px;max-width:420px;width:100%}
 .gate-card h1{font:800 24px/1.2 var(--display);margin:0 0 10px}
 .gate-mark{display:block;width:40px;height:60px;margin:0 0 16px;background:var(--mark) center/contain no-repeat}
@@ -8,6 +8,10 @@
 .gate-small{font-size:13px;margin:14px 0 0!important}
 .gate-load{margin:0!important}
 .who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--slate)}
+/* laptops: tighten the bar, and shorten a long email, so the theme button always fits */
+@media (min-width:821px){.who{min-width:0}.who span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who .eb{flex:none}}
+@media (min-width:821px) and (max-width:1400px){.bar{gap:16px}.views a{padding:7px 11px}}
+@media (min-width:821px) and (max-width:1240px){.bar{padding:12px 16px;gap:10px}.views{gap:0}.views a{padding:7px 8px;font-size:14px}.stamp{display:none}.who{margin-left:auto}}
 /* ---------- buttons ---------- */
 .eb{border:1px solid var(--rule);background:var(--sheet);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px;font-weight:550}
 .eb:hover{border-color:var(--slate)}
